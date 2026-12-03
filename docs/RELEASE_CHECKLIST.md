@@ -63,7 +63,7 @@ that cannot be automated.
    the live card page, so a network failure stops it rather than producing a stale picture.
 5. Tag the version and let the release workflow build and publish it. **Not** a local
    build: the archive in a release has to come from the tag, or the SHA-256 printed in the
-   release notes describes something nobody installed.
+   release workflow's run (the release notes point to it) describes something nobody installed.
 
 ## Store uploads
 

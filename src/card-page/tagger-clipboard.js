@@ -156,7 +156,9 @@
       remove.textContent = '×';
       remove.setAttribute('aria-label', `${'Remove'} ${card.name}`);
       remove.addEventListener('click', async () => {
-        cards = cards.filter(c => c.name !== card.name);
+        // By printing, as everywhere else: two printings of one card are two entries.
+        const key = entryKey(card);
+        cards = cards.filter(c => entryKey(c) !== key);
         await persist();
       });
       row.append(link);

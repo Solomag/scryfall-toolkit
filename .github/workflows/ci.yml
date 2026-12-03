@@ -47,6 +47,8 @@ jobs:
       - name: Keep the archive
         uses: actions/upload-artifact@v7
         with:
-          name: scryfall-toolkit-${{ github.ref_name }}
+          # Not the ref name: on a pull request that is `<n>/merge`, and an artifact name may
+          # not contain a slash, so every PR run failed here after the tests had passed.
+          name: scryfall-toolkit-${{ github.sha }}
           path: dist/*.zip
           if-no-files-found: error

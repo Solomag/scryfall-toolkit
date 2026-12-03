@@ -76,8 +76,14 @@ function sortByName() {
 
 function sortByPrimaryCardType() {
   return sortByCardDigest((first, second) => {
-    const a = TYPE_ORDER.indexOf(getPrimaryType(first));
-    const b = TYPE_ORDER.indexOf(getPrimaryType(second));
+    // A type not in the list (a Battle) sorts last, as the list's own comment says; indexOf's
+    // -1 used to put it above the creatures.
+    const rank = card => {
+      const at = TYPE_ORDER.indexOf(getPrimaryType(card));
+      return at === -1 ? TYPE_ORDER.length : at;
+    };
+    const a = rank(first);
+    const b = rank(second);
     return a > b ? 1 : a < b ? -1 : 0;
   });
 }

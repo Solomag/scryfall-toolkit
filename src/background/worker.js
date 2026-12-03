@@ -489,7 +489,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
         body: JSON.stringify({ identifiers: ids.map(id => ({ id })) })
       });
       return Object.fromEntries((result.data || []).map(card => [card.id, {
-        finishes: card.finishes || [], promoTypes: card.promo_types || []
+        finishes: card.finishes || [], promoTypes: card.promo_types || [],
+        // The printing's own platforms, for the prints-table filter (decided per printing).
+        games: Array.isArray(card.games) ? card.games.filter(game => /^[a-z]{1,16}$/.test(game)) : []
       }]));
     }
     if (message.type === "cardBySet") {
@@ -652,17 +654,23 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       //
       // Anything outside this set is still counted as no answer, because a value this
       // build has never seen is not one to invent a meaning for.
-      const REFUSED = new Set(['not_legal', 'banned', 'restricted']);
+      //
+      // `restricted` is not one of the refusals: it means one copy may be played (Vintage's
+      // Black Lotus), so listing it under "not legal" told a Vintage player their legal deck
+      // was not. It is kept apart instead, in its own list, so the panel can still say which
+      // cards are limited to a single copy.
+      const REFUSED = new Set(['not_legal', 'banned']);
       // Kept apart from the rest rather than folded into either list, because "refused" and
       // "no answer" are different findings and a reader acting on them does different
       // things: one replaces a card, the other is a card Scryfall has no verdict on.
       const notLegal = [];
+      const restricted = [];
       let unknown = 0;
       for (const card of cards) {
         const verdict = card.legalities?.[FORMAT];
         if (verdict === 'legal') continue;
-        if (!REFUSED.has(verdict)) { unknown += 1; continue; }
-        notLegal.push({
+        if (verdict !== 'restricted' && !REFUSED.has(verdict)) { unknown += 1; continue; }
+        (verdict === 'restricted' ? restricted : notLegal).push({
           name: card.name,
           set: card.set,
           collector_number: card.collector_number,
@@ -670,18 +678,23 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
           uri: card.scryfall_uri
         });
       }
+      // Banned first, then not legal: a card you cannot play at all in this format is
+      // a harder stop than one that is simply outside it, and the list is sorted by
+      // name inside each so the reader can find their own card either way. Ranked
+      // rather than compared pairwise, so the order is the same whatever the engine's sort.
+      const RANK = { banned: 0, not_legal: 1, restricted: 2 };
+      const listed = list => list
+        .filter(card => /^https:\/\/scryfall\.com\//.test(card.uri || ''))
+        .sort((a, b) => (RANK[a.verdict] - RANK[b.verdict]) || String(a.name).localeCompare(String(b.name)));
+      // A printing the collection call did not find has no verdict either; leaving it out of
+      // the count let a deck with one read as "every card is legal".
+      unknown += Math.max(0, message.entries.length - cards.length);
       return {
         format: FORMAT,
         checked: cards.length,
         unknown,
-        notLegal: notLegal
-          .filter(card => /^https:\/\/scryfall\.com\//.test(card.uri || ''))
-          // Banned first, then not legal: a card you cannot play at all in this format is
-          // a harder stop than one that is simply outside it, and the list is sorted by
-          // name inside each so the reader can find their own card either way.
-          .sort((a, b) => (a.verdict === b.verdict
-            ? a.name.localeCompare(b.name)
-            : (a.verdict === 'banned' ? -1 : 1)))
+        notLegal: listed(notLegal),
+        restricted: listed(restricted)
       };
     }
     // What the deck does, by Tagger oracle tag: for each tag asked for, the deck's cards
@@ -836,7 +849,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       // rather than trusted.
       const query = String(message.query || "").trim();
       const page = Math.min(200, Math.max(1, Number(message.page) || 1));
-      if (!query || query.length > 300 || /[<>\u0000-\u001f]/.test(query)) throw new Error("Invalid search query");
+      // `<` and `>` are Scryfall syntax (`cmc<=3`, and the `id<=` the commander's-colours box
+      // adds), so only control characters are refused; the query is URL-encoded below.
+      if (!query || query.length > 300 || /[\u0000-\u001f]/.test(query)) throw new Error("Invalid search query");
       const result = await scryfallJSON(
         `https://api.scryfall.com/cards/search?q=${encodeURIComponent(query)}&unique=cards&page=${page}`
       );
@@ -861,7 +876,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       // MAX_PAGES rather than letting a search for "t:creature" run for minutes.
       const MAX_PAGES = 10;
       const query = String(message.query || '').trim();
-      if (!query || query.length > 1000 || /[<>\u0000-\u001f]/.test(query)) throw new Error('Invalid search query');
+      // Comparison operators are Scryfall syntax and allowed; see scryfallSearch above.
+      if (!query || query.length > 1000 || /[\u0000-\u001f]/.test(query)) throw new Error('Invalid search query');
       const unique = ['cards', 'prints', 'art'].includes(message.unique) ? message.unique : 'cards';
       const params = new URLSearchParams({ q: query, unique });
       if (/^[a-z]{1,20}$/.test(String(message.order || ''))) params.set('order', message.order);

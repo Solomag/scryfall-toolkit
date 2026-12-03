@@ -116,6 +116,10 @@
 
   // --- the two calls the deck modules need ----------------------------------
 
+  // A read that never calls back must not hold up whatever waits on it (Scryfall's own clean up
+  // among them). Writes are not timed out: answering "failed" while the write still lands would
+  // invite the reader to do it twice.
+  const READ_TIMEOUT_MS = 10000;
   function callDeck(method, buildArgs) {
     return activeDeckId().then(id => new Promise(resolve => {
       const decks = decksApi();
@@ -125,6 +129,12 @@
       }
       let settled = false;
       const done = value => { if (!settled) { settled = true; resolve(value); } };
+      if (method === 'get') {
+        setTimeout(() => {
+          if (!settled) report('ScryfallAPI.decks.' + method + ' did not answer');
+          done(null);
+        }, READ_TIMEOUT_MS);
+      }
       try {
         decks[method].apply(decks, buildArgs(id).concat(done));
       } catch (error) {
@@ -210,10 +220,16 @@
     hooksInstalled = true;
 
     // totalCount is a method on the Vue instance. Wrapping it is how upstream
-    // learns the total changed.
+    // learns the total changed. Priming it can throw (the deck not loaded yet); that loses
+    // the first comparison, not the hooks below it.
     if (typeof db.totalCount === 'function' && !db.totalCount.__stkWrapped) {
       const originalTotal = db.totalCount;
-      let cached = originalTotal.call(db);
+      let cached;
+      try {
+        cached = originalTotal.call(db);
+      } catch (error) {
+        report('deckbuilder.totalCount threw', error);
+      }
       const wrapped = function () {
         const next = originalTotal.call(db);
         if (next !== cached) {

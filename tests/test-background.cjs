@@ -86,7 +86,7 @@ const setsResponse = {
 
 const deckFormatQueries = [];
 const collectionResponse = { data: [
-  { id: FIN_ID_1, finishes: ['foil'], promo_types: ['textured'] },
+  { id: FIN_ID_1, finishes: ['foil'], promo_types: ['textured'], games: ['paper', 'arena', 'Bad Value'] },
   { id: FIN_ID_2, finishes: ['nonfoil'], promo_types: [] }
 ] };
 
@@ -211,7 +211,9 @@ async function fetchMock(url, init) {
         vma: { commander: 'banned' },
         // A verdict outside the four. A value this build has never seen is not one to
         // invent a meaning for, so it is counted as no answer and nothing else.
-        odd: { commander: 'perhaps' }
+        odd: { commander: 'perhaps' },
+        // Black Lotus in Vintage: restricted, which is legal as one copy, not a refusal.
+        lea: { commander: 'banned', vintage: 'restricted', legacy: 'banned' }
       };
       return jsonResponse({ data: identifiers.map(item => ({
         id: 'deck-card-' + item.set + '-' + item.collector_number,
@@ -701,6 +703,18 @@ async function firefoxBackgroundTest() {
         type: 'deckLegality',
         entries: [{ set: 'odd', collector_number: '1' }]
       });
+      const vintage = await send({
+        type: 'deckLegality', format: 'vintage',
+        entries: [{ set: 'lea', collector_number: '232' }, { set: 'penny', collector_number: '1' }]
+      });
+      assertEqual(vintage.data.notLegal, [], 'a restricted card is not filed as not legal');
+      assertEqual(vintage.data.restricted.map(card => card.set), ['lea'], 'it is listed as restricted instead');
+      assertEqual(vintage.data.unknown, 1, 'and a card with no Vintage verdict is still no answer');
+      const legacy = await send({
+        type: 'deckLegality', format: 'legacy',
+        entries: [{ set: 'lea', collector_number: '232' }]
+      });
+      assertEqual(legacy.data.notLegal.map(card => card.verdict), ['banned'], 'the same card banned elsewhere is still refused');
       assertEqual(odd.data.notLegal, [], 'a verdict outside Scryfall\'s vocabulary is not acted on');
       assertEqual(odd.data.unknown, 1, 'and is counted as no answer rather than guessed at');
     }
@@ -1182,9 +1196,9 @@ console.log('background.js: setCategories caching');
     console.log('background.js: finishes message');
     const finishes = await send({ type: 'finishes', ids: [FIN_ID_1, FIN_ID_2] });
     assertEqual(finishes.data, {
-      [FIN_ID_1]: { finishes: ['foil'], promoTypes: ['textured'] },
-      [FIN_ID_2]: { finishes: ['nonfoil'], promoTypes: [] }
-    }, 'finishes are mapped with promo types renamed');
+      [FIN_ID_1]: { finishes: ['foil'], promoTypes: ['textured'], games: ['paper', 'arena'] },
+      [FIN_ID_2]: { finishes: ['nonfoil'], promoTypes: [], games: [] }
+    }, 'finishes are mapped with promo types renamed, and the printing\'s own games (malformed ones dropped)');
     const badFinishes = await send({ type: 'finishes', ids: ['not-a-uuid'] });
     assertEqual(badFinishes, { ok: false, error: 'Invalid printing IDs' }, 'malformed ids are rejected');
     const tooMany = await send({ type: 'finishes', ids: Array.from({ length: 76 }, () => FIN_ID_1) });
@@ -1198,6 +1212,14 @@ console.log('background.js: searchAll message');
       'saved in the clipboard shape, with the tracking query taken off the link');
     assertEqual([all.data.total, all.data.truncated], [4, false], 'with the total, and not cut short');
     assertEqual(await send({ type: 'searchAll', query: '' }), { ok: false, error: 'Invalid search query' }, 'an empty query is refused');
+    // `<` and `>` are Scryfall syntax: the deck editor's commander-colours box adds `id<=`,
+    // and refusing them made every colour-limited search fail.
+    const compared = await send({ type: 'scryfallSearch', query: 't:creature cmc<=3 id<=wubg' });
+    assert(compared.error !== 'Invalid search query', 'a deck search with comparison operators is not refused');
+    const comparedAll = await send({ type: 'searchAll', query: 'cmc>=7 pow>5' });
+    assert(comparedAll.error !== 'Invalid search query', 'nor is "add all" for one');
+    assertEqual(await send({ type: 'scryfallSearch', query: 'a\u0000b' }), { ok: false, error: 'Invalid search query' },
+      'a control character still is');
 
 console.log('background.js: allPrints message');
     const badOracle = await send({ type: 'allPrints', oracleId: 'nope' });

@@ -87,13 +87,16 @@
     // put on the page comes off. Reporting `off: true` while the wrapped clean up button and the
     // two toolbar buttons were still there was the page saying one thing and doing another: the
     // settings page and the diagnostics both read "off" while the editor kept changing the deck.
+    // Problems are gathered and sent with the one status report at the end: the receiver keeps
+    // only the latest status, so a report sent here and followed by another would be lost.
+    const problems = [];
     const setModule = (module, wanted) => {
       if (!module) return;
       try {
         if (wanted) module.apply(s);
         else module.disable?.();
       } catch (error) {
-        reportStatus({ problems: ['a deck module threw while being set: ' + (error && error.message || error)] });
+        problems.push('a deck module threw while being set: ' + (error && error.message || error));
       }
     };
 
@@ -103,7 +106,7 @@
       setModule(self.STK_DECK_CLEANUP, false);
       setModule(self.STK_DECK_EDHREC, false);
       setModule(self.STK_DECK_SEARCH, false);
-      reportStatus({ off: true });
+      reportStatus(problems.length ? { off: true, problems: problems } : { off: true });
       return;
     }
 
@@ -113,11 +116,17 @@
       return;
     }
 
-    adapter.install();
+    // Scryfall's internals can change under it; a throw here must not take the modules below
+    // and the status report with it.
+    try {
+      adapter.install();
+    } catch (error) {
+      problems.push('installing the hooks into Scryfall threw: ' + (error && error.message || error));
+    }
     setModule(self.STK_DECK_CLEANUP, wantCleanUp);
     setModule(self.STK_DECK_EDHREC, wantEdhrec);
     setModule(self.STK_DECK_SEARCH, wantSearch);
-    reportStatus();
+    reportStatus(problems.length ? { problems: problems } : null);
   }
 
   self.addEventListener('message', event => {

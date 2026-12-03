@@ -89,6 +89,8 @@
       const printsVisible = platformSetVisible(categories, platforms, chosenPlatforms);
       const main = document.querySelector('#main');
       if (!main) return;
+      const gamesById = new Map();
+      const { printingOnPlatform } = window.STK_SET_FILTERS;
       const apply = () => {
         const rows = [...main.querySelectorAll('#js-checklist tbody tr')];
         for (const row of rows) {
@@ -109,8 +111,15 @@
           try { path = new URL(link?.getAttribute('href') || '', location.href).pathname; }
           catch { /* Ignore malformed unrelated links. */ }
           const set = path?.match(/^\/card\/([^/]+)\//)?.[1];
-          row.classList.toggle('stk-digital-set-hidden', Boolean(!row.classList.contains('current') &&
-            set && !printsVisible(set)));
+          // Per printing, from its own `games`, once they are in: a paper set whose cards are
+          // also on Arena is not hidden from a reader who keeps Arena. The set answers only
+          // until then, or for a row whose printing could not be looked up.
+          const id = row.querySelector('a[data-card-id]')?.dataset.cardId;
+          const games = id && gamesById.get(id);
+          const off = games
+            ? !printingOnPlatform({ games }, [...chosenPlatforms])
+            : Boolean(set && !printsVisible(set));
+          row.classList.toggle('stk-digital-set-hidden', Boolean(!row.classList.contains('current') && off));
         }
         // Scryfall repeats the counter above and below the list, so both are
         // rewritten; the label is found by what it labels, not by its place.
@@ -122,6 +131,20 @@
       apply();
       const table = main.querySelector('#js-checklist') || main.querySelector('.prints-table');
       if (table) new MutationObserver(apply).observe(table, {childList:true,subtree:true});
+      // The printings' own platforms, for the table: one collection call for the rows on the
+      // page, only when the table is filtered at all.
+      if (printsFilterOn()) {
+        const ids = [...new Set([...main.querySelectorAll('.prints-table tbody tr a[data-card-id]')]
+          .map(link => link.dataset.cardId).filter(Boolean))];
+        if (ids.length && ids.length <= 75) {
+          request({ type: 'finishes', ids }).then(byId => {
+            for (const [id, entry] of Object.entries(byId || {})) {
+              if (Array.isArray(entry?.games) && entry.games.length) gamesById.set(id, entry.games);
+            }
+            apply();
+          }).catch(() => {});
+        }
+      }
     });
   }
 
@@ -156,9 +179,12 @@
       const shared = [...ticked].filter(name => chosenForSearch.has(name));
       return new Set(shared.length ? shared : ticked);
     };
+    // Written only on a change: setting `disabled` again to the same value still queues a
+    // mutation record, and the observer below on the Games field would answer it with
+    // another pass, for ever, if that field ever came to contain this select.
     const hide = (node, hidden) => {
-      node.hidden = hidden;
-      if (node.tagName === 'OPTION') node.disabled = hidden;
+      if (node.hidden !== hidden) node.hidden = hidden;
+      if (node.tagName === 'OPTION' && node.disabled !== hidden) node.disabled = hidden;
     };
     // Every option carries the set symbol of its set, which names the code.
     const setCodeOf = item => {
