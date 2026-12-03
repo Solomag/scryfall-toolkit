@@ -113,7 +113,13 @@
       return;
     }
 
-    adapter.install();
+    // Scryfall's internals can change under it; a throw here must not take the modules below
+    // and the status report with it.
+    try {
+      adapter.install();
+    } catch (error) {
+      reportStatus({ problems: ['installing the hooks into Scryfall threw: ' + (error && error.message || error)] });
+    }
     setModule(self.STK_DECK_CLEANUP, wantCleanUp);
     setModule(self.STK_DECK_EDHREC, wantEdhrec);
     setModule(self.STK_DECK_SEARCH, wantSearch);

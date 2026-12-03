@@ -222,7 +222,8 @@
   function install() {
     const db = deckbuilder();
     if (!db || typeof db.cleanUp !== 'function') {
-      scryfall.report('Scryfall.deckbuilder.cleanUp is not available');
+      // Reported once, when the retries below have run out, not on every attempt.
+      if (installRetries >= 30) scryfall.report('Scryfall.deckbuilder.cleanUp is not available');
       return false;
     }
     if (installed) return true;
@@ -263,6 +264,10 @@
     db.cleanUp = function () {
       const args = arguments;
       const scope = this;
+      // With nothing of ours to do first, Scryfall's own clean up runs at once. Reading the deck
+      // regardless made the button wait on ScryfallAPI even with the feature off, and an API
+      // that never called back left Scryfall's own button doing nothing.
+      if (!(liveConfig && liveConfig.cleanUpLandsInSingleton)) return original.apply(scope, args);
       return scryfall.getDeck().then(deck => {
         if (liveConfig && liveConfig.cleanUpLandsInSingleton) return correctLandNonLandColumns(deck);
       }).catch(error => {
@@ -270,6 +275,23 @@
       }).then(() => original.apply(scope, args));
     };
     return true;
+  }
+
+  let installRetries = 0;
+  let installTimer = null;
+  function retryInstall() {
+    if (installTimer || installRetries >= 30) return;
+    installTimer = setTimeout(() => {
+      installTimer = null;
+      installRetries += 1;
+      if (!liveConfig || !wanted(liveConfig) || installed) return;
+      try {
+        if (!install()) retryInstall();
+      } catch (error) {
+        scryfall.report('wiring the clean up button failed', error);
+        installed = false;
+      }
+    }, 1000);
   }
 
   // --- the outside interface ------------------------------------------------
@@ -292,9 +314,12 @@
     }
     liveConfig = config;
     if (wanted(config)) {
-      scryfall.install();
       try {
-        install();
+        scryfall.install();
+        // The editor can mount after the settings arrive. The adapter retries its own hooks
+        // for half a minute for that reason; the clean up button is retried alongside it
+        // instead of being given up on for the whole page load.
+        if (!install()) retryInstall();
       } catch (error) {
         scryfall.report('wiring the clean up button failed', error);
         installed = false;

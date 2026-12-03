@@ -844,7 +844,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       // rather than trusted.
       const query = String(message.query || "").trim();
       const page = Math.min(200, Math.max(1, Number(message.page) || 1));
-      if (!query || query.length > 300 || /[<>\u0000-\u001f]/.test(query)) throw new Error("Invalid search query");
+      // `<` and `>` are Scryfall syntax (`cmc<=3`, and the `id<=` the commander's-colours box
+      // adds), so only control characters are refused; the query is URL-encoded below.
+      if (!query || query.length > 300 || /[\u0000-\u001f]/.test(query)) throw new Error("Invalid search query");
       const result = await scryfallJSON(
         `https://api.scryfall.com/cards/search?q=${encodeURIComponent(query)}&unique=cards&page=${page}`
       );
@@ -869,7 +871,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       // MAX_PAGES rather than letting a search for "t:creature" run for minutes.
       const MAX_PAGES = 10;
       const query = String(message.query || '').trim();
-      if (!query || query.length > 1000 || /[<>\u0000-\u001f]/.test(query)) throw new Error('Invalid search query');
+      // Comparison operators are Scryfall syntax and allowed; see scryfallSearch above.
+      if (!query || query.length > 1000 || /[\u0000-\u001f]/.test(query)) throw new Error('Invalid search query');
       const unique = ['cards', 'prints', 'art'].includes(message.unique) ? message.unique : 'cards';
       const params = new URLSearchParams({ q: query, unique });
       if (/^[a-z]{1,20}$/.test(String(message.order || ''))) params.set('order', message.order);

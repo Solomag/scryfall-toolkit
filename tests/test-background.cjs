@@ -1212,6 +1212,14 @@ console.log('background.js: searchAll message');
       'saved in the clipboard shape, with the tracking query taken off the link');
     assertEqual([all.data.total, all.data.truncated], [4, false], 'with the total, and not cut short');
     assertEqual(await send({ type: 'searchAll', query: '' }), { ok: false, error: 'Invalid search query' }, 'an empty query is refused');
+    // `<` and `>` are Scryfall syntax: the deck editor's commander-colours box adds `id<=`,
+    // and refusing them made every colour-limited search fail.
+    const compared = await send({ type: 'scryfallSearch', query: 't:creature cmc<=3 id<=wubg' });
+    assert(compared.error !== 'Invalid search query', 'a deck search with comparison operators is not refused');
+    const comparedAll = await send({ type: 'searchAll', query: 'cmc>=7 pow>5' });
+    assert(comparedAll.error !== 'Invalid search query', 'nor is "add all" for one');
+    assertEqual(await send({ type: 'scryfallSearch', query: 'a\u0000b' }), { ok: false, error: 'Invalid search query' },
+      'a control character still is');
 
 console.log('background.js: allPrints message');
     const badOracle = await send({ type: 'allPrints', oracleId: 'nope' });

@@ -166,7 +166,10 @@
   // background worker caches it. Cards EDHREC does not list simply get nothing.
   const canonical = name => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
+  // Kept per commander, and only while it worked: one EDHREC refusal or a commander swapped
+  // in the editor used to leave every later search without percentages until a reload.
   let ratesPromise = null;
+  let ratesFor = '';
   let edhrecAllowed = false;
 
   function commanderRates() {
@@ -174,10 +177,12 @@
     // policy says the card and commander names go there only when it is. A
     // search asking EDHREC on its own would break that, so it does not.
     if (!edhrecAllowed) return Promise.resolve(new Map());
-    if (ratesPromise) return ratesPromise;
-    ratesPromise = commanderNames().then(names => {
+    return commanderNames().then(names => {
       if (!names.length) return new Map();
-      return bridge().request('edhrecCommander', { name: names[0] }).then(reply => {
+      if (ratesPromise && ratesFor === names[0]) return ratesPromise;
+      ratesFor = names[0];
+      let failed = false;
+      const promise = bridge().request('edhrecCommander', { name: names[0] }).then(reply => {
         const lists = unwrap(reply);
         const map = new Map();
         for (const list of (Array.isArray(lists) ? lists : [])) {
@@ -188,9 +193,14 @@
           }
         }
         return map;
-      }).catch(() => new Map());
+      }).catch(() => {
+        failed = true;
+        if (ratesPromise === promise) ratesPromise = null;
+        return new Map();
+      });
+      if (!failed) ratesPromise = promise;
+      return promise;
     }).catch(() => new Map());
-    return ratesPromise;
   }
 
   // --- this deck's saved searches -------------------------------------------

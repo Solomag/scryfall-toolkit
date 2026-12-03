@@ -225,7 +225,11 @@
     const entries = deckEntries();
     if (!entries.length || !document.querySelector('#main .sidebar, #main .deck-list')) return;
 
-    const formats = [...DECK_FORMATS, ...EXTRA_DECK_FORMATS.filter(([key]) => settings[key])];
+    // The same switch the card page's legality block reads: the settings page writes
+    // `formatVisibility`; the old per-format booleans only count where it has no entry.
+    const shown = key => Object.prototype.hasOwnProperty.call(settings.formatVisibility || {}, key)
+      ? Boolean(settings.formatVisibility[key]) : Boolean(settings[key]);
+    const formats = [...DECK_FORMATS, ...EXTRA_DECK_FORMATS.filter(([key]) => shown(key))];
     const nameOf = key => (formats.find(([k]) => k === key) || [key, key])[1];
     const button = document.createElement('button');
     button.type = 'button';
