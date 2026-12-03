@@ -53,10 +53,13 @@
   function deckEntries() {
     if (!/^\/@[^/]+\/decks\//.test(location.pathname)) return [];
     const anchors = [...document.querySelectorAll('.deck-list-entry .deck-list-entry-name a, a.card-grid-item-card[href]')];
-    return [...new Map(anchors.map(a => {
+    const all = [...new Map(anchors.map(a => {
       const path = new URL(a.href, location.href).pathname.match(/^\/card\/([^/]+)\/([^/]+)/);
       return path && [path[1] + '/' + path[2], { set: path[1], collector_number: decodeURIComponent(path[2]) }];
-    }).filter(Boolean)).values()].slice(0, 150);
+    }).filter(Boolean)).values()];
+    // The worker takes 150 printings; how many were left out is carried along, so the
+    // legality panel can count them as unchecked rather than as legal.
+    return Object.assign(all.slice(0, 150), { skipped: Math.max(0, all.length - 150) });
   }
 
   // Where a deck page's buttons go, which is not always the same place.
@@ -285,6 +288,8 @@
           return;
         }
         const restricted = Array.isArray(answer.restricted) ? answer.restricted : [];
+        // Printings past the 150 sent are no answer either, not legal ones.
+        const unknown = (answer.unknown || 0) + (entries.skipped || 0);
         const cardList = cards => {
           const list = document.createElement('ul');
           list.className = 'stk-legality-list';
@@ -309,7 +314,7 @@
           }
           return list;
         };
-        if (!answer.notLegal.length && !answer.unknown) {
+        if (!answer.notLegal.length && !unknown) {
           content.append(line('Scryfall counts every card in the deck as legal in %f.'.replace('%f', name)));
         } else if (answer.notLegal.length) {
           content.append(line('Scryfall counts these cards as not legal in %f:'.replace('%f', name)));
@@ -320,8 +325,8 @@
           content.append(line('Restricted in %f, legal as a single copy:'.replace('%f', name)));
           content.append(cardList(restricted));
         }
-        if (answer.unknown) {
-          content.append(line('Scryfall said nothing about %s cards; that is not the same as “legal”.'.replace('%s', String(answer.unknown))));
+        if (unknown) {
+          content.append(line('Scryfall said nothing about %s cards; that is not the same as “legal”.'.replace('%s', String(unknown))));
         }
         // Always last, and never omitted: it is the half of the answer a list of card
         // names cannot give.

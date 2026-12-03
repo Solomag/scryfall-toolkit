@@ -86,7 +86,7 @@ const setsResponse = {
 
 const deckFormatQueries = [];
 const collectionResponse = { data: [
-  { id: FIN_ID_1, finishes: ['foil'], promo_types: ['textured'] },
+  { id: FIN_ID_1, finishes: ['foil'], promo_types: ['textured'], games: ['paper', 'arena', 'Bad Value'] },
   { id: FIN_ID_2, finishes: ['nonfoil'], promo_types: [] }
 ] };
 
@@ -1196,9 +1196,9 @@ console.log('background.js: setCategories caching');
     console.log('background.js: finishes message');
     const finishes = await send({ type: 'finishes', ids: [FIN_ID_1, FIN_ID_2] });
     assertEqual(finishes.data, {
-      [FIN_ID_1]: { finishes: ['foil'], promoTypes: ['textured'] },
-      [FIN_ID_2]: { finishes: ['nonfoil'], promoTypes: [] }
-    }, 'finishes are mapped with promo types renamed');
+      [FIN_ID_1]: { finishes: ['foil'], promoTypes: ['textured'], games: ['paper', 'arena'] },
+      [FIN_ID_2]: { finishes: ['nonfoil'], promoTypes: [], games: [] }
+    }, 'finishes are mapped with promo types renamed, and the printing\'s own games (malformed ones dropped)');
     const badFinishes = await send({ type: 'finishes', ids: ['not-a-uuid'] });
     assertEqual(badFinishes, { ok: false, error: 'Invalid printing IDs' }, 'malformed ids are rejected');
     const tooMany = await send({ type: 'finishes', ids: Array.from({ length: 76 }, () => FIN_ID_1) });

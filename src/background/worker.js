@@ -489,7 +489,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
         body: JSON.stringify({ identifiers: ids.map(id => ({ id })) })
       });
       return Object.fromEntries((result.data || []).map(card => [card.id, {
-        finishes: card.finishes || [], promoTypes: card.promo_types || []
+        finishes: card.finishes || [], promoTypes: card.promo_types || [],
+        // The printing's own platforms, for the prints-table filter (decided per printing).
+        games: Array.isArray(card.games) ? card.games.filter(game => /^[a-z]{1,16}$/.test(game)) : []
       }]));
     }
     if (message.type === "cardBySet") {
@@ -684,6 +686,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       const listed = list => list
         .filter(card => /^https:\/\/scryfall\.com\//.test(card.uri || ''))
         .sort((a, b) => (RANK[a.verdict] - RANK[b.verdict]) || String(a.name).localeCompare(String(b.name)));
+      // A printing the collection call did not find has no verdict either; leaving it out of
+      // the count let a deck with one read as "every card is legal".
+      unknown += Math.max(0, message.entries.length - cards.length);
       return {
         format: FORMAT,
         checked: cards.length,

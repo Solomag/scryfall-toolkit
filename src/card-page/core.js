@@ -470,7 +470,15 @@
     if (!settings.clipboard || !settings.printAddButtons || cell.querySelector('.stk-native-print-add')) return null;
     const add = button('+', async () => {
       add.disabled = true;
-      try { await window.STK_ADD_PRINT(payload); }
+      // The clipboard defines this once it has read its lists, which can be after the button is
+      // drawn; a click in between waits a moment for it instead of throwing.
+      try {
+        for (let tries = 0; typeof window.STK_ADD_PRINT !== 'function' && tries < 20; tries++) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        if (typeof window.STK_ADD_PRINT === 'function') await window.STK_ADD_PRINT(payload);
+        else add.title = 'The clipboard is not ready; reload the page';
+      }
       finally { add.disabled = false; refreshPrintButtons(); }
     });
     add.className = 'stk-native-print-add';
