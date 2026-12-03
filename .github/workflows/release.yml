@@ -65,7 +65,8 @@ jobs:
       - name: Report what is being published
         run: |
           sha256sum dist/*.zip
-          unzip -l dist/*.zip | tail -n 5
+          # One archive at a time: given two, unzip reads the second as a member of the first.
+          for z in dist/*.zip; do unzip -l "$z" | tail -n 3; done
 
       # The release notes are the changelog's own section for this tag, so the one document that
       # says "the detail lives in the release notes" is where the detail comes from. A tag with no
@@ -112,7 +113,10 @@ jobs:
       # review and appears on the listing once it passes. The step does not wait for that.
       - name: Submit to addons.mozilla.org
         # Runs even when the Chrome upload failed: the two stores do not depend on each other.
-        if: ${{ !cancelled() && steps.publish.outcome != 'failure' && steps.stores.outputs.amo == 'true' }}
+        # Only after the GitHub release exists: `!= 'failure'` was also true when the publish step
+        # was skipped because packaging failed, and then a Firefox archive that failed its own
+        # checks went to AMO.
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' && steps.stores.outputs.amo == 'true' }}
         env:
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}

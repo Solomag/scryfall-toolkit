@@ -396,6 +396,9 @@ def main(argv: list[str] | None = None) -> int:
 
     prev = load_state()
     now = datetime.now().isoformat(timespec="seconds")
+    # Whether the failure alert went out. A state file from before this key existed counts as
+    # alerted once it has FAIL_ALERT_AFTER failures, which is when the old code sent it.
+    alerted = bool(prev.get("alerted", int(prev.get("failures", 0)) >= FAIL_ALERT_AFTER))
     try:
         cur = check(args.source)
     except CheckError as e:
@@ -403,12 +406,15 @@ def main(argv: list[str] | None = None) -> int:
         log.error("Проверка не удалась (%d подряд): %s", fails, e)
         if args.dry_run:
             return 1
-        prev.update(failures=fails, lastError=str(e), lastAttempt=now)
-        if fails == FAIL_ALERT_AFTER:
+        # `>=` and a flag set only after a successful send: an alert Telegram refused at the
+        # third failure is tried again at the fourth instead of never.
+        if fails >= FAIL_ALERT_AFTER and not alerted:
             try:
                 telegram(f"{NAME}: проверка статуса Chrome Web Store не удаётся {fails} раза подряд.\nПоследняя ошибка: {e}")
+                alerted = True
             except CheckError as te:
                 log.error("Telegram: %s", te)
+        prev.update(failures=fails, alerted=alerted, lastError=str(e), lastAttempt=now)
         save_state(prev)
         return 1
 
@@ -420,27 +426,56 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     old = prev.get("status")
-    msgs = []
-    if prev.get("failures", 0) >= FAIL_ALERT_AFTER:
-        msgs.append(f"{NAME}: проверка CWS снова работает.")
+    # A page answer after an API one says nothing about the review state, only the published
+    # version. Saving it in place of the API snapshot used to drop `submitted`, so the next API
+    # answer (a REJECTED or STAGED) differed only "by source" and was never reported. The API
+    # snapshot is kept; only the published version is taken from the page, and only it is compared.
+    keep_api = cur["source"] == "page" and old is not None and old.get("source") == "api"
+    if keep_api:
+        page_version = (cur.get("published") or {}).get("version")
+        old_version = (old.get("published") or {}).get("version")
+        new_status = dict(old) if page_version == old_version else {**old, "published": cur.get("published")}
+        new_status.pop("apiError", None)
+    else:
+        new_status = cur
+
+    status_msg = None
     if old is None:
-        msgs.append(f"{NAME} — слежение за Chrome Web Store включено.\n{describe(cur)}")
+        status_msg = f"{NAME} — слежение за Chrome Web Store включено.\n{describe(cur)}"
+    elif keep_api:
+        if new_status.get("published") != old.get("published"):
+            status_msg = f"{NAME}: опубликованная версия изменилась.\nБыло:\n{describe(old)}\n\nСтало:\n{describe(cur)}"
     elif fingerprint(old) != fingerprint(cur) and not (old.get("source") != cur["source"]
                                                        and old.get("published") == cur.get("published")):
-        # A switch between api and page alone (no version change) is not news.
-        msgs.append(f"{NAME}: статус в Chrome Web Store изменился.\nБыло:\n{describe(old)}\n\nСтало:\n{describe(cur)}")
+        # A switch from page to api alone (no version change) is not news.
+        status_msg = f"{NAME}: статус в Chrome Web Store изменился.\nБыло:\n{describe(old)}\n\nСтало:\n{describe(cur)}"
 
-    sent_ok = True
-    for m in msgs:
+    # An API that keeps failing while the page answers is not a success: without this the
+    # fallback hid a revoked refresh token for good, since every run reset the failure count.
+    api_fails = int(prev.get("apiFailures", 0)) + 1 if cur.get("apiError") else 0
+    api_alerted = bool(prev.get("apiAlerted")) and api_fails > 0
+
+    def send(text: str) -> bool:
         try:
-            telegram(m)
-            log.info("Отправлено в Telegram: %s", m.splitlines()[0])
+            telegram(text)
+            log.info("Отправлено в Telegram: %s", text.splitlines()[0])
+            return True
         except CheckError as e:
-            sent_ok = False
             log.error("Telegram: %s", e)
+            return False
+
+    if alerted and send(f"{NAME}: проверка CWS снова работает."):
+        alerted = False
+    if api_fails >= FAIL_ALERT_AFTER and not api_alerted and send(
+            f"{NAME}: API Chrome Web Store не отвечает {api_fails} раза подряд, статус проверки не виден "
+            f"(только версия с публичной страницы).\nОшибка: {cur.get('apiError')}\n"
+            "Лечение: --auth <client_secret.json> --full-scope"):
+        api_alerted = True
+    sent_ok = status_msg is None or send(status_msg)
     log.info("Статус: %s", describe(cur).replace("\n", " | "))
     # If the message could not go out, keep the old status so the next run tries again.
-    save_state({"status": cur if sent_ok else old, "failures": 0, "lastOk": now, "lastAttempt": now})
+    save_state({"status": new_status if sent_ok else old, "failures": 0, "alerted": alerted,
+                "apiFailures": api_fails, "apiAlerted": api_alerted, "lastOk": now, "lastAttempt": now})
     return 0
 
 

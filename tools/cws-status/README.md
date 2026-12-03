@@ -40,8 +40,10 @@ cmdkey /generic:TG_CHAT_ID        /user:x /pass
 ```
 
 - `CWS_CLIENT_ID` / `CWS_CLIENT_SECRET` / `CWS_REFRESH_TOKEN` — the same OAuth client and
-  refresh token as the release workflow's GitHub secrets (scope `chromewebstore` or
-  `chromewebstore.readonly`).
+  refresh token as the release workflow's GitHub secrets. This script needs only
+  `chromewebstore.readonly`, but a token shared with the release workflow must have the
+  upload scope `chromewebstore` — get it with `--auth <client_secret.json> --full-scope`;
+  a readonly token in the GitHub secret makes the upload fail.
 - `CWS_PUBLISHER_ID` — Developer Dashboard → Account (Publisher settings).
 - `TG_BOT_TOKEN` — from @BotFather; `TG_CHAT_ID` — your chat id with that bot.
 

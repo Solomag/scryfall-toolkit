@@ -120,6 +120,13 @@ async function collect() {
   const unseen = [...contract.keys()].filter(key => !seen.has(key)).sort();
 
   if (process.argv.includes('--update')) {
+    // A page that did not load would put every name only it carries into `unseen`, and from
+    // then on a change to those names would never be reported. A baseline is written from a
+    // complete run or not at all.
+    if (failed.length) {
+      console.error(`Not writing the baseline: ${failed.length} page(s) did not load:\n` + failed.join('\n'));
+      process.exit(2);
+    }
     // `stale` is kept as written: it is a judgement about a page, not something this run can make.
     const before = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
     const stale = (before.stale || []).filter(key => unseen.includes(key));
