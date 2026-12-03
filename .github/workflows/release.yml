@@ -17,14 +17,23 @@ jobs:
     # Store credentials, from the repository's secrets. Each store step runs only when its
     # secrets are set, so a fork, or this repository before they are added, still releases to
     # GitHub and simply skips the stores. See docs/RELEASE_CHECKLIST.md, "Store uploads".
+    #
+    # The secrets are given to the one step that uses each of them, not to the whole job: at job
+    # level `npm ci` (dependency install scripts), the tests and the other store's CLI could all
+    # read the Chrome Web Store refresh token, which can publish. Step conditions cannot read
+    # `secrets`, so the first step only says which stores are configured, without the values.
     env:
       CWS_EXTENSION_ID: ofpociogpmmgfjgjnfppnllabhjjnclf
-      CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
-      CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
-      CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
-      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
-      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
     steps:
+      - name: Which stores are configured
+        id: stores
+        env:
+          HAS_CWS: ${{ secrets.CWS_CLIENT_ID != '' && secrets.CWS_CLIENT_SECRET != '' && secrets.CWS_REFRESH_TOKEN != '' }}
+          HAS_AMO: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+        run: |
+          echo "cws=$HAS_CWS" >> "$GITHUB_OUTPUT"
+          echo "amo=$HAS_AMO" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
@@ -87,7 +96,11 @@ jobs:
       # The same archive the release carries goes to the Chrome Web Store and is submitted for
       # review there. Publishing waits on Google's review; nothing here can skip it.
       - name: Upload to the Chrome Web Store
-        if: env.CWS_CLIENT_ID != '' && env.CWS_CLIENT_SECRET != '' && env.CWS_REFRESH_TOKEN != ''
+        if: steps.stores.outputs.cws == 'true'
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
         # A secret set from a Windows shell can carry a trailing CR or newline, and Google then
         # answers "client not found". Strip whitespace before use.
         run: |
@@ -99,7 +112,10 @@ jobs:
       # review and appears on the listing once it passes. The step does not wait for that.
       - name: Submit to addons.mozilla.org
         # Runs even when the Chrome upload failed: the two stores do not depend on each other.
-        if: ${{ !cancelled() && steps.publish.outcome != 'failure' && env.AMO_JWT_ISSUER != '' && env.AMO_JWT_SECRET != '' }}
+        if: ${{ !cancelled() && steps.publish.outcome != 'failure' && steps.stores.outputs.amo == 'true' }}
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           trim() { printf '%s' "$1" | tr -d '[:space:]'; }
           mkdir -p amo-src

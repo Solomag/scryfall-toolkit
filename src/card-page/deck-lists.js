@@ -280,12 +280,11 @@
           content.append(line('Scryfall did not answer about a single card.'));
           return;
         }
-        if (!answer.notLegal.length && !answer.unknown) {
-          content.append(line('Scryfall counts every card in the deck as legal in %f.'.replace('%f', name)));
-        } else if (answer.notLegal.length) {
+        const restricted = Array.isArray(answer.restricted) ? answer.restricted : [];
+        const cardList = cards => {
           const list = document.createElement('ul');
           list.className = 'stk-legality-list';
-          for (const card of answer.notLegal) {
+          for (const card of cards) {
             const item = document.createElement('li');
             const link = document.createElement('a');
             link.href = card.uri;
@@ -304,8 +303,18 @@
             }
             list.append(item);
           }
+          return list;
+        };
+        if (!answer.notLegal.length && !answer.unknown) {
+          content.append(line('Scryfall counts every card in the deck as legal in %f.'.replace('%f', name)));
+        } else if (answer.notLegal.length) {
           content.append(line('Scryfall counts these cards as not legal in %f:'.replace('%f', name)));
-          content.append(list);
+          content.append(cardList(answer.notLegal));
+        }
+        // Restricted is legal, as one copy: said apart from the refusals, not among them.
+        if (restricted.length) {
+          content.append(line('Restricted in %f, legal as a single copy:'.replace('%f', name)));
+          content.append(cardList(restricted));
         }
         if (answer.unknown) {
           content.append(line('Scryfall said nothing about %s cards; that is not the same as “legal”.'.replace('%s', String(answer.unknown))));

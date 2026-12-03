@@ -211,7 +211,9 @@ async function fetchMock(url, init) {
         vma: { commander: 'banned' },
         // A verdict outside the four. A value this build has never seen is not one to
         // invent a meaning for, so it is counted as no answer and nothing else.
-        odd: { commander: 'perhaps' }
+        odd: { commander: 'perhaps' },
+        // Black Lotus in Vintage: restricted, which is legal as one copy, not a refusal.
+        lea: { commander: 'banned', vintage: 'restricted', legacy: 'banned' }
       };
       return jsonResponse({ data: identifiers.map(item => ({
         id: 'deck-card-' + item.set + '-' + item.collector_number,
@@ -701,6 +703,18 @@ async function firefoxBackgroundTest() {
         type: 'deckLegality',
         entries: [{ set: 'odd', collector_number: '1' }]
       });
+      const vintage = await send({
+        type: 'deckLegality', format: 'vintage',
+        entries: [{ set: 'lea', collector_number: '232' }, { set: 'penny', collector_number: '1' }]
+      });
+      assertEqual(vintage.data.notLegal, [], 'a restricted card is not filed as not legal');
+      assertEqual(vintage.data.restricted.map(card => card.set), ['lea'], 'it is listed as restricted instead');
+      assertEqual(vintage.data.unknown, 1, 'and a card with no Vintage verdict is still no answer');
+      const legacy = await send({
+        type: 'deckLegality', format: 'legacy',
+        entries: [{ set: 'lea', collector_number: '232' }]
+      });
+      assertEqual(legacy.data.notLegal.map(card => card.verdict), ['banned'], 'the same card banned elsewhere is still refused');
       assertEqual(odd.data.notLegal, [], 'a verdict outside Scryfall\'s vocabulary is not acted on');
       assertEqual(odd.data.unknown, 1, 'and is counted as no answer rather than guessed at');
     }

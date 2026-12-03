@@ -652,17 +652,23 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       //
       // Anything outside this set is still counted as no answer, because a value this
       // build has never seen is not one to invent a meaning for.
-      const REFUSED = new Set(['not_legal', 'banned', 'restricted']);
+      //
+      // `restricted` is not one of the refusals: it means one copy may be played (Vintage's
+      // Black Lotus), so listing it under "not legal" told a Vintage player their legal deck
+      // was not. It is kept apart instead, in its own list, so the panel can still say which
+      // cards are limited to a single copy.
+      const REFUSED = new Set(['not_legal', 'banned']);
       // Kept apart from the rest rather than folded into either list, because "refused" and
       // "no answer" are different findings and a reader acting on them does different
       // things: one replaces a card, the other is a card Scryfall has no verdict on.
       const notLegal = [];
+      const restricted = [];
       let unknown = 0;
       for (const card of cards) {
         const verdict = card.legalities?.[FORMAT];
         if (verdict === 'legal') continue;
-        if (!REFUSED.has(verdict)) { unknown += 1; continue; }
-        notLegal.push({
+        if (verdict !== 'restricted' && !REFUSED.has(verdict)) { unknown += 1; continue; }
+        (verdict === 'restricted' ? restricted : notLegal).push({
           name: card.name,
           set: card.set,
           collector_number: card.collector_number,
@@ -670,18 +676,20 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
           uri: card.scryfall_uri
         });
       }
+      // Banned first, then not legal: a card you cannot play at all in this format is
+      // a harder stop than one that is simply outside it, and the list is sorted by
+      // name inside each so the reader can find their own card either way. Ranked
+      // rather than compared pairwise, so the order is the same whatever the engine's sort.
+      const RANK = { banned: 0, not_legal: 1, restricted: 2 };
+      const listed = list => list
+        .filter(card => /^https:\/\/scryfall\.com\//.test(card.uri || ''))
+        .sort((a, b) => (RANK[a.verdict] - RANK[b.verdict]) || String(a.name).localeCompare(String(b.name)));
       return {
         format: FORMAT,
         checked: cards.length,
         unknown,
-        notLegal: notLegal
-          .filter(card => /^https:\/\/scryfall\.com\//.test(card.uri || ''))
-          // Banned first, then not legal: a card you cannot play at all in this format is
-          // a harder stop than one that is simply outside it, and the list is sorted by
-          // name inside each so the reader can find their own card either way.
-          .sort((a, b) => (a.verdict === b.verdict
-            ? a.name.localeCompare(b.name)
-            : (a.verdict === 'banned' ? -1 : 1)))
+        notLegal: listed(notLegal),
+        restricted: listed(restricted)
       };
     }
     // What the deck does, by Tagger oracle tag: for each tag asked for, the deck's cards

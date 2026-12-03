@@ -230,17 +230,31 @@ def api_ready() -> bool:
     return all(secret(n) for n in SECRET_NAMES[:4])
 
 
+def _json(raw: bytes, what: str) -> dict:
+    # A reply that is not the JSON object expected (an HTML error page, a proxy's answer) is a
+    # failed check like any other: counted, alerted on, and in "auto" mode a reason to try the page.
+    try:
+        value = json.loads(raw)
+    except ValueError:
+        raise CheckError(f"{what}: ответ не JSON") from None
+    if not isinstance(value, dict):
+        raise CheckError(f"{what}: неожиданный ответ")
+    return value
+
+
 def check_api() -> dict:
-    token = json.loads(http("https://oauth2.googleapis.com/token", data={
+    token = _json(http("https://oauth2.googleapis.com/token", data={
         "client_id": secret("CWS_CLIENT_ID"),
         "client_secret": secret("CWS_CLIENT_SECRET"),
         "refresh_token": secret("CWS_REFRESH_TOKEN"),
         "grant_type": "refresh_token",
-    }))["access_token"]
+    }), "OAuth").get("access_token")
+    if not token:
+        raise CheckError("OAuth: в ответе нет access_token")
     publisher = urllib.parse.quote(secret("CWS_PUBLISHER_ID") or "", safe="")
-    raw = json.loads(http(
+    raw = _json(http(
         f"https://chromewebstore.googleapis.com/v2/publishers/{publisher}/items/{ITEM_ID}:fetchStatus",
-        headers={"Authorization": f"Bearer {token}"}))
+        headers={"Authorization": f"Bearer {token}"}), "fetchStatus")
 
     def rev(key: str) -> dict | None:
         r = raw.get(key)
