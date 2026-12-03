@@ -170,6 +170,7 @@
   // in the editor used to leave every later search without percentages until a reload.
   let ratesPromise = null;
   let ratesFor = '';
+  let ratesCheckedAt = 0;
   let edhrecAllowed = false;
 
   function commanderRates() {
@@ -177,11 +178,14 @@
     // policy says the card and commander names go there only when it is. A
     // search asking EDHREC on its own would break that, so it does not.
     if (!edhrecAllowed) return Promise.resolve(new Map());
+    // The deck is read again for the commander at most once a minute, not before every search
+    // and every "more": a slow ScryfallAPI read would otherwise hold up each page of results.
+    if (ratesPromise && Date.now() - ratesCheckedAt < 60000) return ratesPromise;
     return commanderNames().then(names => {
       if (!names.length) return new Map();
+      ratesCheckedAt = Date.now();
       if (ratesPromise && ratesFor === names[0]) return ratesPromise;
       ratesFor = names[0];
-      let failed = false;
       const promise = bridge().request('edhrecCommander', { name: names[0] }).then(reply => {
         const lists = unwrap(reply);
         const map = new Map();
@@ -194,11 +198,11 @@
         }
         return map;
       }).catch(() => {
-        failed = true;
+        // Not kept after a failure: the next search asks again.
         if (ratesPromise === promise) ratesPromise = null;
         return new Map();
       });
-      if (!failed) ratesPromise = promise;
+      ratesPromise = promise;
       return promise;
     }).catch(() => new Map());
   }

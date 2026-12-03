@@ -445,9 +445,11 @@ def main(argv: list[str] | None = None) -> int:
     elif keep_api:
         if new_status.get("published") != old.get("published"):
             status_msg = f"{NAME}: опубликованная версия изменилась.\nБыло:\n{describe(old)}\n\nСтало:\n{describe(cur)}"
-    elif fingerprint(old) != fingerprint(cur) and not (old.get("source") != cur["source"]
-                                                       and old.get("published") == cur.get("published")):
-        # A switch from page to api alone (no version change) is not news.
+    elif fingerprint(old) != fingerprint(cur) and not (
+            old.get("source") != cur["source"] and old.get("published") == cur.get("published")
+            and cur.get("submitted") is None and not cur.get("takenDown") and not cur.get("warned")):
+        # A switch from page to api alone (same version, nothing the page could not see) is not
+        # news; a submission in review, rejected or staged, or a takedown, is.
         status_msg = f"{NAME}: статус в Chrome Web Store изменился.\nБыло:\n{describe(old)}\n\nСтало:\n{describe(cur)}"
 
     # An API that keeps failing while the page answers is not a success: without this the
