@@ -320,10 +320,17 @@
 
     // A small line beside the results rather than instead of them: what the
     // filter did not understand, how much was left out.
-    function note(text) {
+    function show(text) {
       const old = host.querySelector('.stk-results-aside');
       if (old) old.remove();
       if (text) bar.appendChild(el('span', 'stk-results-aside', text));
+    }
+    // The panel's own line (which list this is, the query it ran) is kept, so the filter's
+    // remarks go beside it and clearing the filter puts it back rather than wiping it.
+    let told = '';
+    function note(text) {
+      told = text || '';
+      show(told);
     }
 
     function setView(next, remember) {
@@ -345,9 +352,10 @@
       // than leaving an empty list and no reason.
       const unknown = [...new Set(cards.map(card => matches(card, filter.value.trim()).unknown).filter(Boolean))];
       if (filter.value.trim() && unknown.length) {
-        note('not understood here: ' + unknown.map(key => key + ':').join(' '));
+        const remark = 'not understood here: ' + unknown.map(key => key + ':').join(' ');
+        show(told ? told + ' · ' + remark : remark);
       } else {
-        note('');
+        show(told);
       }
     });
 

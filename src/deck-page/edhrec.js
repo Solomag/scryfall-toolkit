@@ -188,7 +188,17 @@
               id: row.id || card.id,
               image: row.image || card.image,
               typeLine: row.typeLine || card.typeLine,
-              manaCost: row.manaCost || card.manaCost
+              manaCost: row.manaCost || card.manaCost,
+              // What the panel's filter reads (o: cmc pow tou c: ci: r:). With the art in
+              // hand nothing looks the card up again, so these were never filled and the
+              // filter judged empty fields: cmc<3, o:, pow and r: kept nothing.
+              oracleText: row.oracleText,
+              cmc: row.cmc,
+              colors: row.colors,
+              colorIdentity: row.colorIdentity,
+              power: row.power,
+              toughness: row.toughness,
+              rarity: row.rarity
             });
           }),
           failed: false

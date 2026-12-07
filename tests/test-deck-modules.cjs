@@ -461,9 +461,12 @@ const card = (name, typeLine, id) => ({
           asked.push({ name, value });
           if (name === 'cardImages') return Promise.resolve({ ok: true, data: [
             { oracleId: 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', id: 'scry-evo',
-              image: 'https://cards.scryfall.io/normal/front/1/1/aaa.jpg', typeLine: 'Creature — Sage' },
+              image: 'https://cards.scryfall.io/normal/front/1/1/aaa.jpg', typeLine: 'Creature — Sage',
+              oracleText: 'Whenever a land you control enters, proliferate.', cmc: 3, colors: 'g', colorIdentity: 'g',
+              power: '2', toughness: '2', rarity: 'common' },
             { oracleId: 'bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb', id: 'scry-tek',
-              image: 'https://cards.scryfall.io/normal/front/2/2/bbb.jpg', typeLine: 'Creature — Phyrexian Praetox' }
+              image: 'https://cards.scryfall.io/normal/front/2/2/bbb.jpg', typeLine: 'Creature — Phyrexian Praetox',
+              oracleText: 'Flying', cmc: 5, colors: 'b', colorIdentity: 'b', power: '7', toughness: '5', rarity: 'mythic' }
             // Cankerbloom is deliberately absent, so the "could not look up" count
             // has something to count.
           ] });
@@ -535,6 +538,24 @@ const card = (name, typeLine, id) => ({
       assertEqual(w.document.querySelectorAll('.stk-results-noart').length, 1,
         'while the one Scryfall could not resolve says so instead of showing a blank');
       w.document.querySelectorAll('.stk-results-view')[1].dispatchEvent(new w.self.Event('click'));
+
+      // The filter reads what Scryfall told us about each card, not only its art and type.
+      const filter = w.document.querySelector('.stk-results-filter');
+      const shown = () => [...w.document.querySelectorAll('.stk-results-row-name')].map(n => n.textContent);
+      for (const [query, want] of [['cmc<4', ['Evolution Sage']], ['o:proliferate', ['Evolution Sage']],
+        ['pow>5', ['Tekuthal']], ['ci:b', ['Tekuthal']], ['r:m', ['Tekuthal']]]) {
+        filter.value = query;
+        filter.dispatchEvent(new w.self.Event('input'));
+        assertEqual(shown(), want, 'the filter answers ' + query + ' from Scryfall\'s details');
+      }
+      // What the filter cannot read goes beside the panel's own line, not in place of it.
+      filter.value = 'frame:2015';
+      filter.dispatchEvent(new w.self.Event('input'));
+      assertEqual(w.document.querySelector('.stk-results-aside').textContent,
+        'for this deck · 1 Scryfall could not look up · not understood here: frame:',
+        'a term the filter does not know is named beside which list this is');
+      filter.value = '';
+      filter.dispatchEvent(new w.self.Event('input'));
 
       const added = [];
       const removed = [];
