@@ -8,6 +8,20 @@ All releases: <https://github.com/Solomag/scryfall-toolkit/releases>
 
 ---
 
+### 2.4.8 - fixes from a full review
+
+**A question about the deck editor's tools.** After this update the settings page opens once to ask whether you use Clean Up, the Scryfall search and the EDHREC suggestions inside Scryfall's deck editor; we are thinking of removing them. "I don't need them" turns them off. Each answer opens a short form; nothing is sent unless you submit it.
+
+**EDHREC suggestions are off by default.** Turn them on in the settings: that is also where the browser asks for access to EDHREC, and without it the panel could only show the commander's general page, never suggestions for your deck. If you had turned them on yourself, they stay on.
+
+**Deck search.** The "Only the commander's colours" box shows up and works: the commander's colours were misread and the box stayed hidden, and a search with it would have been refused; its tick can now be seen, and with the light theme the search field is no longer black on black. "+ All" works on a search with `<` or `>` (`cmc>=3`, `id<=wub`). EDHREC percentages come back after a failed lookup or a new commander without a reload, and results no longer wait on a deck read for every page. The filter over EDHREC's suggestions answers `cmc`, `o:`, `pow`, `ci:` and rarity, and `c:` means the card's colours, not its identity; clearing it no longer wipes the line saying which list you are looking at.
+
+**Deck legality.** Restricted cards are listed apart as legal as a single copy, not as illegal (Black Lotus in Vintage). Cards that could not be checked are counted as unknown, so the panel no longer says every card is legal when it has not seen them all. The format picker follows the formats you keep visible in the settings.
+
+**Deck editor.** Scryfall's own Clean Up button acts at once when the extension has nothing to do first, and no longer goes dead if a deck read never answers; clean-up still starts when the editor loads after the settings. Sorting by name or card type, and the headings between types, now work, after Clean Up and as cards are added: the extension never heard when the editor changed its list. Types it does not know (Battle) sort last. A module that fails no longer stops the others, and the settings page shows what went wrong.
+
+**Card pages.** The prints-table platform filter decides per printing: with Paper off and Arena kept, Arena printings in paper sets stay. The native + no longer does nothing when clicked before the page has finished loading. On Tagger, × removes only that printing from the clipboard, not every printing with the name.
+
 ### 2.4.7 - your collection, deck tags, and more from the clipboard
 
 **Your collection.** Load a CSV export (Moxfield, Manabox, Archidekt, Deckbox…) under Collection in the settings; one reader finds the columns by their headers and only the counts are kept, in the browser. Card pages say how many copies of the card and this printing you own, search results carry a count, and deck rows show owned against played, marking what is short (basic lands are left out).
