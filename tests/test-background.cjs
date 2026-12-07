@@ -151,6 +151,10 @@ async function fetchMock(url, init) {
     if (registryBehavior === 'fail') throw new Error('Tagger unavailable');
     return jsonResponse(registryResponse);
   }
+  // A commander, as Scryfall answers for one: colours in capitals.
+  if (target.startsWith('https://api.scryfall.com/cards/named?exact=')) {
+    return jsonResponse({ object: 'card', name: 'Tameshi, Reality Architect', color_identity: ['U', 'G'] });
+  }
   if (target === 'https://api.scryfall.com/bulk-data/oracle_tags') {
     return jsonResponse({ download_uri: 'https://data.scryfall.io/bulk/oracle-tags.json' });
   }
@@ -1220,6 +1224,9 @@ console.log('background.js: searchAll message');
     assert(comparedAll.error !== 'Invalid search query', 'nor is "add all" for one');
     assertEqual(await send({ type: 'scryfallSearch', query: 'a\u0000b' }), { ok: false, error: 'Invalid search query' },
       'a control character still is');
+    // Scryfall answers ["U", "G"]; reading only lower case gave "" and hid the colours box.
+    assertEqual(await send({ type: 'cardIdentity', name: 'Tameshi, Reality Architect' }), { ok: true, data: { colorIdentity: 'ug' } },
+      "a commander's colours are read from Scryfall's capitals");
 
 console.log('background.js: allPrints message');
     const badOracle = await send({ type: 'allPrints', oracleId: 'nope' });

@@ -528,9 +528,14 @@ const card = (name, typeLine, id) => ({
         request: name => name === 'edhrecCommander'
           ? Promise.resolve([{ header: 'Creatures', cards: [
               { id: 'a1', name: 'Evolution Sage', numDecks: 9, potentialDecks: 10 },
-              { id: 'a2', name: 'Cankerbloom', numDecks: 5, potentialDecks: 10 }
+              { id: 'a2', name: 'Cankerbloom', numDecks: 5, potentialDecks: 10 },
+              { id: 'a3', name: 'Ohran Frostfang', numDecks: 4, potentialDecks: 10 }
             ] }])
-          : Promise.resolve([])
+          // Colours come with the art, as the worker hands them over: lower case, and the
+          // identity apart from the colours.
+          : name === 'cardImages'
+            ? Promise.resolve([{ id: 'a3', name: 'Ohran Frostfang', manaCost: '{3}{G}{G}', colors: 'g', colorIdentity: 'gr' }])
+            : Promise.resolve([])
       };
       w.self.STK_DECK_EDHREC.apply({ edhrecSuggestions: true });
       w.document.getElementById('stk-edhrec-button').dispatchEvent(new w.self.Event('click'));
@@ -542,6 +547,20 @@ const card = (name, typeLine, id) => ({
       filter.dispatchEvent(new w.self.Event('input'));
       assertEqual([...w.document.querySelectorAll('.stk-results-name')].map(n => n.textContent),
         ['Evolution Sage'], 'and it leaves only what matches');
+
+      // `c:` is a card's colours, `ci:` its identity: a green card with a red ability is not red.
+      filter.value = 'c:r';
+      filter.dispatchEvent(new w.self.Event('input'));
+      assertEqual([...w.document.querySelectorAll('.stk-results-name')].map(n => n.textContent),
+        [], 'c: reads the colours, not the identity');
+      filter.value = 'ci:r';
+      filter.dispatchEvent(new w.self.Event('input'));
+      assertEqual([...w.document.querySelectorAll('.stk-results-name')].map(n => n.textContent),
+        ['Ohran Frostfang'], 'ci: reads the identity');
+      filter.value = 'c:g';
+      filter.dispatchEvent(new w.self.Event('input'));
+      assertEqual([...w.document.querySelectorAll('.stk-results-name')].map(n => n.textContent),
+        ['Ohran Frostfang'], 'and c: finds the colour a card has');
 
       filter.value = 'nothing at all';
       filter.dispatchEvent(new w.self.Event('input'));

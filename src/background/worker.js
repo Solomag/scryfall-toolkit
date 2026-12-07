@@ -413,6 +413,11 @@ chrome.runtime.onInstalled.addListener(() => {
   refreshIndexes().catch(() => {});
 });
 
+// Scryfall's colour arrays (`colors`, `color_identity`) hold capitals: ["W", "U"]. Everything
+// here that reads them (the commander's-colours box, `id<=`, the results filter) uses lower case.
+const colourLetters = list => (Array.isArray(list) ? list : [])
+  .map(c => String(c).toLowerCase()).filter(c => /^[wubrg]$/.test(c)).join("");
+
 // Searching Scryfall from outside it: the right-click menu on selected text, and the
 // address bar after the keyword "sf". Both open an ordinary search page in a new tab;
 // nothing is fetched here and nothing about the selection is kept.
@@ -558,8 +563,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
           manaCost: String(card.mana_cost || "").slice(0, 60),
           oracleText: String(card.oracle_text || "").slice(0, 2000),
           cmc: Number.isFinite(card.cmc) ? card.cmc : null,
-          colors: (card.colors || []).filter(c => /^[wubrg]$/.test(c)).join(""),
-          colorIdentity: (card.color_identity || []).filter(c => /^[wubrg]$/.test(c)).join(""),
+          colors: colourLetters(card.colors),
+          colorIdentity: colourLetters(card.color_identity),
           power: String(card.power ?? "").slice(0, 8),
           toughness: String(card.toughness ?? "").slice(0, 8),
           rarity: String(card.rarity || "").slice(0, 20),
@@ -840,8 +845,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       const name = String(message.name || "").trim();
       if (!name || name.length > 120 || /[<>\u0000-\u001f]/.test(name)) throw new Error("Invalid card name");
       const card = await scryfallJSON(`https://api.scryfall.com/cards/named?exact=${encodeURIComponent(name)}`);
-      const identity = Array.isArray(card.color_identity) ? card.color_identity : [];
-      return { colorIdentity: identity.filter(c => /^[wubrg]$/.test(c)).join("") };
+      // Scryfall writes colours in capitals ("U"), and the box and `id<=` use lower case.
+      return { colorIdentity: colourLetters(card.color_identity) };
     }
     if (message.type === "scryfallSearch") {
       // A search typed into the deck editor. The query is the user's own, but it

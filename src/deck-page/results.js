@@ -69,7 +69,10 @@
       const text = String(card.oracleText || '').toLowerCase();
       const cost = String(card.manaCost || '');
       const name = String(card.name || '').toLowerCase();
-      const identity = String(card.colorIdentity || '') + coloursIn(cost).join('');
+      // `c:` is the card's colours, `ci:` its colour identity (which also counts colours in its
+      // rules text). The mana cost stands in for either when the search did not say.
+      const colours = String(card.colors || '') + coloursIn(cost).join('');
+      const identity = String(card.colorIdentity || '') + colours;
       let found = true;
       switch (word.key) {
         case '': case 'name':
@@ -82,7 +85,7 @@
           found = text.includes(word.value);
           break;
         case 'c': case 'color':
-          found = [...word.value].every(colour => identity.includes(colour));
+          found = [...word.value].every(colour => colours.includes(colour));
           break;
         case 'ci': case 'identity':
           found = [...word.value].every(colour => identity.includes(colour));
