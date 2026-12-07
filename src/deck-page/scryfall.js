@@ -246,10 +246,28 @@
     // edited. This is the most fragile line in the project: it assumes entries
     // is a plain own property of the deckbuilder object. If it is not, the
     // hook gives up and says so instead of breaking the editor.
+    //
+    // The deck editor is a Vue 2 component, and Vue makes every data field an accessor that
+    // reads through to its own store, so `entries` never was a plain property there and the
+    // hook below never went in: the sort and headings after Clean Up did nothing. Vue's own
+    // `$watch` sees the same thing the setter was for - the list replaced, as Clean Up and a
+    // reload do - so it comes first. Shallow on purpose: the sort reorders the lists in place,
+    // and a deep watch would be told about its own work.
     try {
       const descriptor = Object.getOwnPropertyDescriptor(db, 'entries');
       const current = db.entries;
-      if (current && (!descriptor || !descriptor.get)) {
+      if (typeof db.$watch === 'function') {
+        const changed = () => emit('deck-entries-updated', { entries: db.entries });
+        db.$watch('entries', changed);
+        // A card added, removed or moved between columns changes one section in place, which
+        // the shallow watch above does not see. How many cards each section holds does change,
+        // and the sort never changes it, so watching that cannot loop on our own reordering.
+        db.$watch(() => {
+          const entries = db.entries || {};
+          return (Array.isArray(db.flatSections) ? db.flatSections : Object.keys(entries))
+            .map(section => section + ':' + (Array.isArray(entries[section]) ? entries[section].length : 0)).join(',');
+        }, changed);
+      } else if (current && (!descriptor || !descriptor.get)) {
         Object.defineProperty(db, 'entries', {
           configurable: true,
           get() { return this._stkEntries; },
@@ -260,7 +278,7 @@
         });
         db._stkEntries = current;
       } else if (descriptor && descriptor.get) {
-        report('deckbuilder.entries is a computed property; the deck edits hook is not installed');
+        report('deckbuilder.entries is a computed property and there is no $watch; the deck edits hook is not installed');
       }
     } catch (error) {
       report('could not hook deckbuilder.entries', error);

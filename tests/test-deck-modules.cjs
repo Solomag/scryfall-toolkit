@@ -78,6 +78,32 @@ function makeWorld({ withScryfall = true, html = '', deck = null, opts = {} } = 
         $nextTick(fn) { fn(); }
       }
     };
+    if (opts.vue) {
+      // What scryfall.com really has (Vue 2.6): `entries` is an accessor into the component's
+      // store, and `$watch` is how a change is seen. The watcher runs when the list is
+      // replaced, as Clean Up does, not when it is reordered in place.
+      const db = self.Scryfall.deckbuilder;
+      const store = { entries: db.entries };
+      const watchers = [];
+      delete db.entries;
+      Object.defineProperty(db, 'entries', {
+        configurable: true, enumerable: true,
+        get() { return store.entries; },
+        set(value) { store.entries = value; watchers.forEach(fn => fn(value)); }
+      });
+      // A watched function is re-read when the test says Vue would have (`$flush`), and its
+      // callback runs only if the value changed, as Vue's does.
+      const computed = [];
+      db.$watch = (what, fn) => {
+        calls.watch = (calls.watch || 0) + 1;
+        if (what === 'entries') watchers.push(fn);
+        else if (typeof what === 'function') computed.push({ what, fn, last: what() });
+      };
+      db.$flush = () => computed.forEach(w => {
+        const next = w.what();
+        if (next !== w.last) { w.last = next; w.fn(next); }
+      });
+    }
     if (opts.entriesSetter === false) {
       // A future Scryfall could make entries a computed property instead of a
       // plain one; the hook must then give up quietly.
@@ -368,6 +394,35 @@ const card = (name, typeLine, id) => ({
       assertEqual([last.off, last.cleanUp, last.edhrecSuggestions, last.deckSearch],
         [true, false, false, false],
         'and the report says nothing is on, which is now true of the page as well');
+    }
+
+    console.log('deck-clean-up: on the real editor (Vue, entries an accessor) sorting still runs');
+    {
+      const w = makeWorld({ deck: {
+        id: 'deck-vue',
+        sections: { primary: ['nonlands'], secondary: [] },
+        entries: { nonlands: [card('Zz', 'Instant'), card('Aa', 'Creature — Bear'), card('Mm', 'Sorcery')] }
+      }, opts: { vue: true } });
+      w.boot();
+      w.self.STK_DECK_CLEANUP.apply({ cleanUpLandsInSingleton: false, sortEntriesPrimary: 'name' });
+      assertEqual(w.calls.watch, 2, 'the hook goes in through $watch: the list, and how many cards each section holds');
+      assertEqual(w.self.STK_DECK_SCRYFALL.status().problems, [], 'and reports no problem');
+      const db = w.self.Scryfall.deckbuilder;
+      // Clean Up hands the component a new list.
+      db.entries = { nonlands: w.target.entries.nonlands.slice() };
+      db.$flush();
+      const names = () => db.entries.nonlands.map(c => c.card_digest.name);
+      assertEqual(names(), ['Aa', 'Mm', 'Zz'], 'and the replaced list is sorted');
+      assert(w.calls.forceUpdate >= 1, 'and Scryfall was asked to redraw');
+      // A card added in place: the list is the same object, one section grew.
+      const redraws = w.calls.forceUpdate;
+      db.entries.nonlands.push(card('Bb', 'Sorcery'));
+      db.$flush();
+      assertEqual(names(), ['Aa', 'Bb', 'Mm', 'Zz'], 'a card added in place is sorted in too');
+      assertEqual(w.calls.forceUpdate, redraws + 1, 'with one redraw');
+      // The sort itself changes no count, so it does not set the watch off again.
+      db.$flush();
+      assertEqual(w.calls.forceUpdate, redraws + 1, 'and reordering alone does not run it again');
     }
 
     console.log('deck-clean-up: a future Scryfall with no entries setter does not break');
