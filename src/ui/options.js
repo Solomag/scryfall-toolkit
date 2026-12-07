@@ -21,7 +21,7 @@ const defaults = {
   setFilters: null, setFiltersMigrated: false,
   taggerSearchLinks: false, cardSearchLinks: true, searchAutocomplete: true, savedSearches: true, defaultSearchFilter: '', extraShopLinks: true, queryBuilder: true, deckTagSummary: true, deckTagList: '', showOwned: true, deckNoPrices: true, stackedDeckCards: true, deckLegality: true,
   deckCleanUpImprover: true, cleanUpLandsInSingleton: true, sortEntriesPrimary: 'none', insertSortingHeadings: true,
-  edhrecSuggestions: true, deckSearch: true,
+  edhrecSuggestions: false, deckSearch: true,
   legalities: true, exportFormat: "moxfield", formatOrder: null, formatVisibility: null,
   discoveredFormats: [], premodern: true, heritage: false, classic: false, peak: false
 };

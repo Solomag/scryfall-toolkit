@@ -72,7 +72,7 @@
     formatOrder: null, formatVisibility: null,
     deckCleanUpImprover: true, cleanUpLandsInSingleton: true,
     sortEntriesPrimary: 'none', insertSortingHeadings: true,
-    edhrecSuggestions: true, deckSearch: true, deckResultsView: 'images',
+    edhrecSuggestions: false, deckSearch: true, deckResultsView: 'images',
     exportFormat: "moxfield", cards: null,
     // Read with no default, on purpose: passing one here would make every old key look
     // as though it had a value, and the migration reads those keys to decide what the

@@ -325,7 +325,7 @@ The module is written to fail soft: if Scryfall reshapes any of the things it to
 that hook simply does not happen and the deck editor keeps working — the feature stops
 rather than breaking anything.
 
-**EDHREC suggestions** *(on by default)*. On a commander deck, an EDHREC button in the
+**EDHREC suggestions** *(off by default; turning it on asks for access to EDHREC)*. On a commander deck, an EDHREC button in the
 toolbar opens the card lists EDHREC shows for that commander — its own grouping, its own
 ranking — with the share of the commander's decks that play each card, and a button that
 adds one to the deck through Scryfall.

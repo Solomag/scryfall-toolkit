@@ -2663,7 +2663,7 @@ async function cardtraderRowTest() {
 // the script that switch configures boots nothing is the quietest kind of wrong.
 async function deckDefaultsTest() {
   console.log('settings: the deck editor tools are on by default');
-  const ids = ['deckNoPrices', 'stackedDeckCards', 'deckLegality', 'deckCleanUpImprover', 'edhrecSuggestions', 'deckSearch'];
+  const ids = ['deckNoPrices', 'stackedDeckCards', 'deckLegality', 'deckCleanUpImprover', 'deckSearch'];
   const page = await loadOptions({ settingsLanguage: 'en' });
   for (const id of ids) {
     assertEqual(page.document.getElementById(id).checked, true, `${id} is on out of the box`);
@@ -2673,6 +2673,15 @@ async function deckDefaultsTest() {
     assert(new RegExp(key + ':\\s*true').test(content),
       `and the content defaults turn ${key} on too, so the switch and the script agree`);
   }
+  // EDHREC suggestions are the exception (2.4.8): they need edhrec.com, which the browser
+  // grants only when the switch is turned on, so on by default meant a panel that could
+  // never answer for the deck. Off in all three defaults.
+  assertEqual(page.document.getElementById('edhrecSuggestions').checked, false,
+    'edhrecSuggestions is off out of the box');
+  assert(/edhrecSuggestions:\s*false/.test(content),
+    'and the content defaults agree');
+  assert(/get\(\{ edhrecSuggestions: false \}\)/.test(read('src/background/worker.js')),
+    'and so does the worker, which reads it before anything goes to EDHREC');
 }
 
 (async () => {

@@ -80,9 +80,10 @@ show, and the two had been disagreeing since before the extension had a release.
 > Scryfall has no verdict on is counted apart again, because no verdict is not a verdict of
 > "legal".
 >
-> **In the deck editor.** Three more tools, on by default: a Clean Up button
-> that sorts the deck and puts lands back in their column, EDHREC's own card lists for your
-> commander, and a Scryfall search that adds cards without leaving the editor.
+> **In the deck editor.** Three more tools: a Clean Up button that sorts the deck and puts
+> lands back in their column and a Scryfall search that adds cards without leaving the
+> editor, both on by default, and EDHREC's own card lists for your commander, off until you
+> turn them on.
 >
 > **Your data stays yours.** Settings and the clipboard live in your browser. There is no
 > account, no analytics and no server of ours. The extension asks Scryfall, Scryfall
@@ -147,7 +148,7 @@ The store asks why each permission is needed. These are the answers, matched to
 | `https://api.scryfall.com/*` | card, print, set and search lookups, and the tag bulk files | `src/background/worker.js` |
 | `https://data.scryfall.io/*` | the tag bulk files Scryfall serves from this host | `src/background/worker.js` (through the URL Scryfall returns) |
 | `https://tagger.scryfall.com/*` | live tag and related-card data for the card on the page | `src/background/worker.js` |
-| `https://json.edhrec.com/*` | **optional permission.** EDHREC usage and Salt Meter (off by default) and the deck editor's EDHREC suggestions (on by default). The host is asked for from the feature's own row, not at install. | `src/background/worker.js` |
+| `https://json.edhrec.com/*` | **optional permission.** EDHREC usage and Salt Meter (off by default) and the deck editor's EDHREC suggestions (off by default). The host is asked for from the feature's own row, not at install. | `src/background/worker.js` |
 | `https://edhrec.com/*` | **optional permission.** The deck-specific EDHREC recommendations. Separate host from the one above, and for the same reason. Asked for from the EDHREC suggestions row, not at install. | `src/background/worker.js` |
 | `https://api.cardtrader.com/*` | **optional permission.** Optional CardTrader prices, off by default. The host is asked for when the user turns CardTrader on, not at install. Needs the user's own token as well. | `src/background/worker.js` |
 

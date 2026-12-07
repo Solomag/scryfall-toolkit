@@ -41,8 +41,9 @@ that cannot be automated.
       position the format list asks for.
 - [ ] **Clipboard.** `+` on a printing, the list follows to another tab, copy works in both
       formats.
-- [ ] **Deck editor.** All three modules. They are **on by default**, so the buttons are there
-      on a fresh profile; this is the step most likely to find something, because they run
+- [ ] **Deck editor.** All three modules. Clean Up and search are **on by default**, so their
+      buttons are there on a fresh profile; EDHREC suggestions are off until turned on in the
+      settings, which is also what asks for edhrec.com; this is the step most likely to find something, because they run
       through Scryfall's application internals.
 - [ ] **Tagger page.** Clipboard and the Tagger link on search results.
 - [ ] **A Scryfall page in the light theme**, if the dark theme has just changed: the theme

@@ -758,7 +758,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     // The deck editor's EDHREC requests: only with the feature on. The content script's
     // bridge already checks; this is the same rule where the request actually leaves.
     if ((message.type === 'edhrecRecs' || message.type === 'edhrecCommander') &&
-        !(await chrome.storage.local.get({ edhrecSuggestions: true })).edhrecSuggestions) {
+        !(await chrome.storage.local.get({ edhrecSuggestions: false })).edhrecSuggestions) {
       throw new Error('EDHREC suggestions are off');
     }
     if (message.type === 'edhrecRecs') {

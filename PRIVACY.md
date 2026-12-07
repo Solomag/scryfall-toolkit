@@ -85,7 +85,7 @@ requests, and so does each service named below.
 
 - When you turn on EDHREC usage or Salt Meter, the extension requests
   `json.edhrec.com/pages/cards/<card-name>.json` for the card on the page you are viewing.
-- When you click the EDHREC button in the deck editor — the suggestions are on by default —
+- When you click the EDHREC button in the deck editor — the suggestions are off until you turn them on —
   it makes one request of two kinds:
   - `json.edhrec.com/pages/commanders/<commander-name>.json`, the commander's page;
   - `edhrec.com/api/recs/`, which is the endpoint EDHREC's own site posts to when it
@@ -163,8 +163,9 @@ Content scripts run only on `scryfall.com`, `www.scryfall.com` and `tagger.scryf
 
 ## Your choices
 
-The deck editor's tools are on by default, like the core clipboard and theme features;
-EDHREC usage and Salt Meter, and CardTrader, are off until you turn them on. You can turn
+The deck editor's Clean Up and Scryfall search are on by default, like the core clipboard
+and theme features; EDHREC usage, Salt Meter and the deck editor's EDHREC suggestions, and
+CardTrader, are off until you turn them on. You can turn
 any feature off at any time; turning EDHREC or CardTrader off stops the requests. Removing
 the stored CardTrader token stops the token being used immediately. To delete everything at
 once, remove the extension: Chrome deletes its local storage with it.

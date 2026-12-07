@@ -604,6 +604,9 @@ async function firefoxBackgroundTest() {
       assertEqual(await send({ type: 'edhrecRecs', commanders: ['Tameshi'], cards: ['1 Counterspell'] }),
         { ok: false, error: 'EDHREC suggestions are off' }, 'with EDHREC suggestions off, the worker sends nothing to EDHREC');
       delete mock.state.edhrecSuggestions;
+      // Off until the reader turns it on (2.4.8): turning it on is what asks for edhrec.com.
+      assertEqual(await send({ type: 'edhrecRecs', commanders: ['Tameshi'], cards: ['1 Counterspell'] }),
+        { ok: false, error: 'EDHREC suggestions are off' }, 'and never set counts as off, which is the default');
     }
 
     {
@@ -881,6 +884,7 @@ async function firefoxBackgroundTest() {
       // used to be the commanders and the *number* of cards, so they coalesced into one request
       // and the second reader got the first deck's suggestions.
       const posted = [];
+      mock.state.edhrecSuggestions = true;
       const realFetch = ctx.fetch;
       ctx.fetch = async (url, init) => {
         if (String(url) === 'https://edhrec.com/api/recs/') {
@@ -896,6 +900,7 @@ async function firefoxBackgroundTest() {
         ]);
       } finally {
         ctx.fetch = realFetch;
+        delete mock.state.edhrecSuggestions;
       }
       assertEqual(posted.length, 2,
         'two decks of the same size and commander are two requests, not one');
