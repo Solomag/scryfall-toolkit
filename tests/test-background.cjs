@@ -553,6 +553,29 @@ async function firefoxBackgroundTest() {
     assertEqual(mock.changeListeners.length, 1, 'storage.onChanged listener registered');
     assert(ctx.STK_FORMAT_OVERRIDES, 'format-overrides.js loaded through importScripts');
 
+    console.log('background.js: the deck tools poll after an update');
+    {
+      const opened = mock.openOptionsPageCalls.length;
+      await ctx.askDeckPoll();
+      assertEqual(mock.state.deckPollPending, true, 'an update marks the poll as waiting');
+      assertEqual(mock.openOptionsPageCalls.length, opened + 1, 'and opens the settings page, where it is asked');
+      await ctx.askDeckPoll();
+      assertEqual([mock.state.deckPollPending, mock.openOptionsPageCalls.length], [true, opened + 1],
+        'a later update with no answer yet leaves the question waiting but opens no page again');
+      delete mock.state.deckPollAsked;
+      mock.state.deckPollAnswer = { answer: 'yes', at: 1 };
+      mock.state.deckPollPending = false;
+      await ctx.askDeckPoll();
+      assertEqual([mock.state.deckPollPending, mock.openOptionsPageCalls.length], [false, opened + 1],
+        'once answered, a later update asks nothing and opens nothing');
+      delete mock.state.deckPollAnswer;
+      delete mock.state.deckPollPending;
+      delete mock.state.deckPollAsked;
+      assert(/onInstalled\.addListener\(details => \{[\s\S]*?details\.reason === "update"\) askDeckPoll\(\)/
+        .test(fs.readFileSync(path.join(__dirname, '..', 'src/background/worker.js'), 'utf8')),
+        'it is asked on an update only, not on a fresh install');
+    }
+
     console.log('background.js: searching Scryfall from the menu and the address bar');
     ctx.ensureSearchMenu();
     assertEqual(mock.menus.map(item => [item.id, item.contexts.join()]), [['stk-search-selection', 'selection']],

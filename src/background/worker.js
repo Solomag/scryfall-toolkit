@@ -407,11 +407,24 @@ function ensureRefreshAlarm() {
 }
 ensureRefreshAlarm();
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(details => {
   chrome.alarms.create("stk-tags-refresh", { periodInMinutes: 7 * 24 * 60 });
   ensureSearchMenu();
   refreshIndexes().catch(() => {});
+  if (details && details.reason === "update") askDeckPoll().catch(() => {});
 });
+
+// After an update, once: the settings page opens with a question about the deck editor's tools
+// (whether anyone uses them). Not on a fresh install, where nobody has used them yet, and the
+// page is opened only once: a reader who closes it unanswered still finds the question there
+// (deckPollPending stays set) but is not sent to it again. Nothing is sent from here; see the
+// deckPoll section of options.html.
+async function askDeckPoll() {
+  const { deckPollAnswer, deckPollAsked } = await chrome.storage.local.get({ deckPollAnswer: null, deckPollAsked: false });
+  if (deckPollAnswer || deckPollAsked) return;
+  await chrome.storage.local.set({ deckPollPending: true, deckPollAsked: true });
+  if (chrome.runtime.openOptionsPage) await chrome.runtime.openOptionsPage();
+}
 
 // Scryfall's colour arrays (`colors`, `color_identity`) hold capitals: ["W", "U"]. Everything
 // here that reads them (the commander's-colours box, `id<=`, the results filter) uses lower case.

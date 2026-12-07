@@ -23,8 +23,18 @@ const defaults = {
   deckCleanUpImprover: true, cleanUpLandsInSingleton: true, sortEntriesPrimary: 'none', insertSortingHeadings: true,
   edhrecSuggestions: false, deckSearch: true,
   legalities: true, exportFormat: "moxfield", formatOrder: null, formatVisibility: null,
-  discoveredFormats: [], premodern: true, heritage: false, classic: false, peak: false
+  discoveredFormats: [], premodern: true, heritage: false, classic: false, peak: false,
+  deckPollPending: false, deckPollAnswer: null
 };
+// The poll about the deck editor's tools (see the deckPoll section in options.html).
+const DECK_EDITOR_TOOLS = ['deckCleanUpImprover', 'deckSearch', 'edhrecSuggestions'];
+// A Google Form's pre-filled link, with {answer} where the chosen option goes. The values are
+// the form's own option texts, in English whatever the page language, so every answer lands
+// on the same option. Empty: the buttons still work here and no form is opened.
+const DECK_POLL_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSe8jK793stzCB4WxvkOEbGgMHtl2iPJs1KIpQc21PtVwoSVEQ/viewform?usp=pp_url&entry.1642237035={answer}';
+const DECK_POLL_VALUES = { no: "I don't need them", yes: 'I need them', indifferent: "Don't care" };
+const deckPollFormUrl = answer => DECK_POLL_FORM && DECK_POLL_VALUES[answer]
+  ? DECK_POLL_FORM.replace('{answer}', encodeURIComponent(DECK_POLL_VALUES[answer])) : '';
 // Two separate things, and one storage key.
 //
 // `setFilters` holds the whole hiding group; the page saves it as one value, so a
@@ -609,6 +619,48 @@ chrome.storage.local.get(defaults, values => {
     };
     master.addEventListener('change', apply);
     apply();
+  }
+  // The question about the deck editor's tools, asked once after an update. The worker sets
+  // deckPollPending when it opens this page; answering or declining clears it, so the card
+  // does not come back. "Not needed" turns the three tools off through their own switches, so
+  // the page, the locks and the stored values all agree. The answer itself leaves only through
+  // the form, and only if the reader sends it there.
+  const deckPoll = document.getElementById('deckPoll');
+  if (deckPoll && values.deckPollPending === true && !values.deckPollAnswer) {
+    deckPoll.hidden = false;
+    // One answer per page: a second click would overwrite the first and open another form.
+    let answered = false;
+    const finish = answer => {
+      answered = true;
+      chrome.storage.local.set({ deckPollPending: false, deckPollAnswer: { answer, at: Date.now() } });
+      deckPoll.querySelector('.deck-poll-answers').hidden = true;
+      deckPoll.querySelector('.deck-poll-note').hidden = true;
+      deckPoll.querySelector('.deck-poll-close').hidden = true;
+    };
+    for (const button of deckPoll.querySelectorAll('[data-answer]')) {
+      button.addEventListener('click', () => {
+        if (answered) return;
+        const answer = button.dataset.answer;
+        if (answer === 'no') {
+          for (const key of DECK_EDITOR_TOOLS) {
+            const box = document.getElementById(key);
+            if (box && box.checked) {
+              box.checked = false;
+              box.dispatchEvent(new Event('change'));
+            }
+          }
+        }
+        finish(answer);
+        deckPoll.querySelector('.deck-poll-thanks').hidden = false;
+        const url = deckPollFormUrl(answer);
+        if (url) window.open(url, '_blank', 'noopener');
+      });
+    }
+    deckPoll.querySelector('.deck-poll-close').addEventListener('click', () => {
+      if (answered) return;
+      finish('declined');
+      deckPoll.hidden = true;
+    });
   }
   // The deck modules run against Scryfall's application internals, and every hook they need is
   // optional. When one does not take, the module says so — and that report is the only way to

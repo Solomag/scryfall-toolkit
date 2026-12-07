@@ -279,4 +279,4 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .format-item.is-hidden{opacity:.48}
 .format-item .handle{color:#bba9c2;font-size:15px;line-height:1}.format-item label{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .format-item:focus-visible{outline:2px solid #c9a4d5}
-@media(max-width:520px){main{padding:12px 9px}section{padding:13px}.hero{padding:18px 15px}h1{font-size:23px}#formatList{gap:4px}.format-item{font-size:12px;padding:5px 3px}.token-row{flex-wrap:wrap}.token-row input{flex-basis:100%}}
+@media(max-width:520px){main{padding:12px 9px}section{padding:13px}.hero{padding:18px 15px}h1{font-size:23px}#formatList{gap:4px}.format-item{font-size:12px;padding:5px 3px}.token-row{flex-wrap:wrap}.token-row input{flex-basis:100%}}.deck-poll{border-color:#c9a4d5;background:#3a3044}.deck-poll h2{margin-top:0}.deck-poll-answers{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.deck-poll-answers button{font-weight:600}.deck-poll-note,.deck-poll-thanks{color:#d7c8d8;font-size:13px}.deck-poll-close{background:transparent;border-color:#6d5f72}.deck-poll [hidden]{display:none}

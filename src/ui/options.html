@@ -12,6 +12,15 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scryfall Toolkit</title><link rel="stylesheet" href="options.css"></head>
 <body><header class="hero"><h1>Scryfall Toolkit</h1><p>Настройки расширения для Scryfall</p></header><main>
+<!-- Asked once, after an update (the worker sets deckPollPending and opens this page). The
+     answer goes nowhere on its own: a button opens a form with it filled in, and only sending
+     that form tells us anything. "Not needed" also turns the three tools off right here. -->
+<section id="deckPoll" class="deck-poll" hidden><h2>Нужны ли вам инструменты в редакторе колод?</h2>
+<p>Clean Up с сортировкой, поиск Scryfall и подсказки EDHREC внутри редактора колод Scryfall. Мы не знаем, пользуется ли ими кто-нибудь, и думаем убрать их из расширения.</p>
+<div class="deck-poll-answers"><button type="button" data-answer="no">Мне не нужны</button><button type="button" data-answer="yes">Нужны</button><button type="button" data-answer="indifferent">Не важно</button></div>
+<p class="deck-poll-note">Кнопка откроет короткую форму с вашим ответом; он дойдёт до нас, только если вы её отправите. «Мне не нужны» сразу выключит эти инструменты — включить их можно ниже, в разделе Scryfall Deckbuilder.</p>
+<p class="deck-poll-thanks" hidden>Спасибо! Если форма не открылась, ничего страшного: ваш выбор в расширении уже сохранён.</p>
+<button type="button" class="deck-poll-close">Не отвечать</button></section>
 <section><h2>Общее</h2>
 <label for="settingsLanguage">Язык настроек</label>
 <select id="settingsLanguage"><option value="auto">Как в браузере</option><option value="ru">Русский</option><option value="en">Английский</option></select>

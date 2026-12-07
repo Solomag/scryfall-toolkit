@@ -896,7 +896,7 @@ function sectionOrderTest() {
   console.log('options.html: section order and grouping');
   const html = read('src/ui/options.html');
   const headings = [...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
-  assertEqual(headings, ['Общее', 'Tags', 'CardClip', 'Поиск', 'Видимость', 'Дополнительная информация',
+  assertEqual(headings, ['Нужны ли вам инструменты в редакторе колод?', 'Общее', 'Tags', 'CardClip', 'Поиск', 'Видимость', 'Дополнительная информация',
     'Легальность', 'Scryfall Deckbuilder', 'Коллекция', 'Диагностика', 'Авторы и сторонние проекты'],
     'sections follow the agreed order, with the experimental card gone and diagnostics before ' +
     'the credits block');
@@ -2661,6 +2661,67 @@ async function cardtraderRowTest() {
 // The deck editor's tools are on out of the box, and the two defaults objects — the content
 // scripts' and the settings page's — have to agree about that: a page showing a switch on while
 // the script that switch configures boots nothing is the quietest kind of wrong.
+// The question about the deck editor's tools, asked once after an update.
+async function deckPollTest() {
+  console.log('settings: the deck tools poll');
+  const press = (page, answer) => page.document.querySelector(`#deckPoll [data-answer="${answer}"]`)
+    .dispatchEvent(new page.window.Event('click'));
+
+  const quiet = loadOptions({ settingsLanguage: 'en' });
+  await settle();
+  assertEqual(quiet.document.getElementById('deckPoll').hidden, true,
+    'nothing is asked unless an update asked for it');
+
+  const no = loadOptions({ settingsLanguage: 'en', deckPollPending: true, edhrecSuggestions: true });
+  await settle();
+  const opened = [];
+  no.window.open = (...args) => { opened.push(args); return null; };
+  const poll = no.document.getElementById('deckPoll');
+  assertEqual(poll.hidden, false, 'after an update the settings page opens with the question');
+  assertEqual(poll.querySelector('h2').textContent, 'Do you use the deck editor tools?', 'in the page language');
+  assertEqual([...poll.querySelectorAll('[data-answer]')].map(b => b.textContent),
+    ["I don't need them", 'I need them', "Don't care"], 'with the three answers');
+  press(no, 'no');
+  await settle();
+  assertEqual([no.mock.state.deckCleanUpImprover, no.mock.state.deckSearch, no.mock.state.edhrecSuggestions],
+    [false, false, false], '"I don\'t need them" turns the three editor tools off');
+  assertEqual(no.document.getElementById('deckCleanUpImprover').checked, false, 'and the switches on the page say so');
+  assertEqual(no.document.getElementById('cleanUpLandsInSingleton').disabled, true,
+    'with the settings that hang off Clean Up locked, as when it is switched off by hand');
+  assertEqual(no.mock.state.deckPollPending, false, 'the question is not asked again');
+  assertEqual(no.mock.state.deckPollAnswer.answer, 'no', 'and the answer is kept');
+  assertEqual(poll.querySelector('.deck-poll-thanks').hidden, false, 'the card thanks the reader');
+  assertEqual(poll.querySelector('.deck-poll-answers').hidden, true, 'and takes the buttons away');
+  assert(/\.deck-poll \[hidden\]\{display:none\}/.test(fs.readFileSync(path.join(__dirname, '..', 'src/ui/options.css'), 'utf8')),
+    'and the stylesheet lets them go: the row is a flex box, which would otherwise outrank [hidden]');
+  press(no, 'yes');
+  await settle();
+  assertEqual(no.mock.state.deckPollAnswer.answer, 'no', 'a second click does not change the answer');
+  assertEqual(opened.length, 1, 'the form opens once');
+  assert(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform\?/.test(opened[0][0]),
+    'on Google Forms');
+  assert(opened[0][0].includes(encodeURIComponent("I don't need them")),
+    'with the answer filled in, in the form\'s own words');
+
+  const yes = loadOptions({ settingsLanguage: 'en', deckPollPending: true });
+  await settle();
+  yes.window.open = () => null;
+  press(yes, 'yes');
+  await settle();
+  assertEqual([yes.mock.state.deckCleanUpImprover, yes.mock.state.deckSearch], [undefined, undefined],
+    '"I need them" changes no setting');
+  assertEqual(yes.mock.state.deckPollAnswer.answer, 'yes', 'and is kept');
+
+  const declined = loadOptions({ settingsLanguage: 'en', deckPollPending: true });
+  await settle();
+  declined.window.open = () => { throw new Error('opened'); };
+  declined.document.querySelector('#deckPoll .deck-poll-close').dispatchEvent(new declined.window.Event('click'));
+  await settle();
+  assertEqual([declined.mock.state.deckPollPending, declined.mock.state.deckPollAnswer.answer,
+    declined.document.getElementById('deckPoll').hidden], [false, 'declined', true],
+    '"Don\'t answer" closes the card for good and opens nothing');
+}
+
 async function deckDefaultsTest() {
   console.log('settings: the deck editor tools are on by default');
   const ids = ['deckNoPrices', 'stackedDeckCards', 'deckLegality', 'deckCleanUpImprover', 'deckSearch'];
@@ -2713,6 +2774,7 @@ async function deckDefaultsTest() {
     await grantHostsTest();
     await deckbuilderSectionTest();
     await deckDefaultsTest();
+    await deckPollTest();
     featureShotsTest();
     await featureRowsTest();
     await cardtraderRowTest();

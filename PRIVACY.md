@@ -161,6 +161,15 @@ nothing. Where a fallback is in use, the panel names which of the two it is show
 
 Content scripts run only on `scryfall.com`, `www.scryfall.com` and `tagger.scryfall.com`.
 
+## The question about the deck editor's tools
+
+After an update the settings page opens once with a question: do you use the tools inside
+Scryfall's deck editor? The extension sends nothing. Your answer is kept in its local
+storage so the question is not asked again, and "I don't need them" turns those tools off.
+Each answer button also opens a Google Form in a new tab with that answer filled in; opening
+the page tells Google which answer the link carries, and the answer is recorded only if you
+press Submit there. Google's own privacy policy covers that form.
+
 ## Your choices
 
 The deck editor's Clean Up and Scryfall search are on by default, like the core clipboard
