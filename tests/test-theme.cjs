@@ -554,6 +554,22 @@ function panelSurfaceTest() {
       contrast(surface, value).toFixed(1) + ':1, needs 3:1)');
   }
 
+  // The search field sits on that surface too, and needs a surface and ink of its own: in the
+  // light theme Scryfall's input was black text on a transparent box over the dark panel.
+  const field = (css.match(/(?:^|[}/])\s*\.stk-search-input\{([^}]*)\}/) || [])[1] || '';
+  const fieldSurface = hexIn(field, 'background-color');
+  const fieldInk = hexIn(field, 'color');
+  assert(fieldSurface && fieldInk, 'the search field names its own surface and text colour, on every theme');
+  if (fieldSurface && fieldInk) {
+    assert(contrast(fieldSurface, fieldInk) >= 4.5,
+      `and its text reads on it (${fieldSurface} vs ${fieldInk}, ${contrast(fieldSurface, fieldInk).toFixed(1)}:1)`);
+  }
+  // Scryfall's reset and the dark theme's checkbox rule both take a box's appearance and give it
+  // no size; in the panel that left "Only the commander's colours" as an invisible dot.
+  const box = (css.match(/\.stk-search-options input\[type=checkbox\]\{([^}]*)\}/) || [])[1] || '';
+  assert(/appearance:auto!important/.test(box) && /width:14px!important/.test(box) && /height:14px!important/.test(box),
+    'the search panel\'s checkboxes are drawn by the browser at a size that can be seen');
+
   // And the deck editor is dark whatever our setting says, so the clipboard is styled
   // there from Scryfall's own root rather than from the theme switch.
   assert(/body:has\(#deckbuilder\)\s*#scryfall-toolkit-clipboard/.test(css),

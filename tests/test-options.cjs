@@ -2658,9 +2658,6 @@ async function cardtraderRowTest() {
 }
 
 
-// The deck editor's tools are on out of the box, and the two defaults objects — the content
-// scripts' and the settings page's — have to agree about that: a page showing a switch on while
-// the script that switch configures boots nothing is the quietest kind of wrong.
 // The question about the deck editor's tools, asked once after an update.
 async function deckPollTest() {
   console.log('settings: the deck tools poll');
@@ -2722,6 +2719,10 @@ async function deckPollTest() {
     '"Don\'t answer" closes the card for good and opens nothing');
 }
 
+// The deck editor's tools are on out of the box (EDHREC suggestions aside, see below), and the
+// two defaults objects — the content scripts' and the settings page's — have to agree about that:
+// a page showing a switch on while the script that switch configures boots nothing is the
+// quietest kind of wrong.
 async function deckDefaultsTest() {
   console.log('settings: the deck editor tools are on by default');
   const ids = ['deckNoPrices', 'stackedDeckCards', 'deckLegality', 'deckCleanUpImprover', 'deckSearch'];
