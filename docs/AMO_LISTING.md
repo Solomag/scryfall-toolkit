@@ -16,6 +16,13 @@ from the Chrome one, so the two cannot drift — see section 3.
 
 That is the name in `manifest.json`, and AMO shows it on the listing.
 
+**Default locale:** English (en-US)
+
+The manifest has no `default_locale`, so AMO takes the listing's language from the Developer Hub
+instead — the site language of whoever filled the form in. The listing went up with Russian as its
+default and the English text filed under it, so AMO had no English page at all. Set it under
+**Edit Product Page → Default Locale**, and check it again after any new submission.
+
 **Summary** (shown in search and used by reviewers — this is the manifest's own `description`,
 verbatim, and a test asserts the two are the same):
 
