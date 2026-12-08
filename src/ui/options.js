@@ -214,7 +214,7 @@ chrome.storage.local.get(defaults, values => {
     cardtraderMain.classList.toggle('is-unconnected', !stored);
     cardtraderToggle.textContent = t(stored ? 'Настроить' : 'Подключить');
     label.textContent = t('Личный API-токен CardTrader');
-    token.placeholder = t(stored ? 'Введите новый токен для замены сохранённого' : 'Вставь личный токен');
+    token.placeholder = t(stored ? 'Введите новый токен для замены сохранённого' : 'Вставьте личный токен');
     save.textContent = t('Сохранить');
     tokenRow.hidden = stored && !replacing;
     tokenActions.hidden = !stored;
@@ -238,7 +238,7 @@ chrome.storage.local.get(defaults, values => {
     language = window.STK_I18N.resolveSettingsLanguage(selected);
     window.STK_I18N.localizeOptions(language);
     showTokenState(tokenStatus.dataset.stored === 'yes', !tokenRow.hidden);
-    document.querySelectorAll('#formatList .format-item').forEach(row => { row.title = language === 'ru' ? `Перетащи ${formats.get(row.dataset.key)} в нужную колонку` : `Drag ${formats.get(row.dataset.key)} to either column`; });
+    document.querySelectorAll('#formatList .format-item').forEach(row => { row.title = language === 'ru' ? `Перетащите ${formats.get(row.dataset.key)} в нужную колонку` : `Drag ${formats.get(row.dataset.key)} to either column`; });
     status.textContent = t('Сохранено');
     chrome.storage.local.set({ settingsLanguage: selected });
   });
@@ -469,11 +469,11 @@ chrome.storage.local.get(defaults, values => {
     button.addEventListener('click', () => openDialog(entry));
   };
   document.querySelectorAll('.shot-button').forEach(button => {
-    button.setAttribute('aria-label', t('Показать, как это выглядит'));
+    window.STK_I18N.setAttribute(button, 'aria-label', 'Показать, как это выглядит', language);
     wireDialogButton(button, SHOTS, button.dataset.shot);
   });
   document.querySelectorAll('.feature-help').forEach(button => {
-    button.setAttribute('aria-label', t('Что это'));
+    window.STK_I18N.setAttribute(button, 'aria-label', 'Что это', language);
     wireDialogButton(button, FEATURE_HELP, button.dataset.help);
   });
   // Clicking the dimmed page behind the dialog closes it, the way a dialog is
@@ -552,7 +552,7 @@ chrome.storage.local.get(defaults, values => {
     if (missing.length) {
       const named = [...new Set(missing.map(key => (OPTIONAL_HOST_NAMES[key] || key)))];
       status.textContent = t('Не выдан доступ к хостам для: ') + named.join(', ') +
-        t('. Выключи и включи нужную функцию, чтобы запросить доступ.');
+        t('. Выключите и включите нужную функцию, чтобы запросить доступ.');
     }
     refreshPermissions();
   });
@@ -694,7 +694,7 @@ chrome.storage.local.get(defaults, values => {
         lines.push(p);
       };
       if (!s) {
-        add(t('Проверка ещё не выполнена: открой редактор колоды Scryfall с включённым модулем.'), 'diagnostic-state');
+        add(t('Проверка ещё не выполнена: откройте редактор колоды Scryfall с включённым модулем.'), 'diagnostic-state');
         deckStatus.replaceChildren(...lines);
         return;
       }
@@ -817,7 +817,7 @@ for (const name of FILTERS.PLATFORM_NAMES) {
     const cell = document.createElement('td');
     const wrap = document.createElement('label');
     wrap.className = 'stk-cell-check';
-    box.setAttribute('aria-label', `${label}: ${t(aria)}`);
+    window.STK_I18N.setAttribute(box, 'aria-label', `${label}: ${aria}`, language);
     wrap.append(box);
     cell.append(wrap);
     return cell;
@@ -918,7 +918,7 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
     box.id = 'price-' + kind;
     box.dataset.which = kind;
     box.checked = filters.prices[kind] !== false;
-    box.setAttribute('aria-label', `${entry.label}: ${t('показывать')}`);
+    window.STK_I18N.setAttribute(box, 'aria-label', `${entry.label}: показывать`, language);
     box.addEventListener('change', () => {
       // The CardTrader column is the one price with a host of its own behind it, so its box asks
       // for that host the moment it is ticked and a refusal turns it back off rather than saving a
@@ -1115,7 +1115,7 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
       // it goes. The words are in the markup rather than invented here.
       if (button.dataset.toggleText) {
         const [closed, opened] = button.dataset.toggleText.split('|');
-        button.textContent = t(open ? opened : closed);
+        window.STK_I18N.setText(button, open ? opened : closed, language);
       }
     });
   });
@@ -1164,7 +1164,7 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
       row.draggable = true;
       row.tabIndex = 0;
       row.dataset.key = key;
-      row.title = language === 'ru' ? `Перетащи ${formats.get(key)} в нужную колонку` : `Drag ${formats.get(key)} to either column`;
+      row.title = language === 'ru' ? `Перетащите ${formats.get(key)} в нужную колонку` : `Drag ${formats.get(key)} to either column`;
       const handle = document.createElement('span');
       handle.className = 'handle';
       handle.textContent = '⠿';

@@ -28,7 +28,7 @@
 <select id="darkTheme"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
 <p class="hint">По умолчанию тема повторяет системную тему компьютера или телефона и переключается вместе с ней.</p>
 </section>
-<section><div class="section-head"><h2>Tags</h2>
+<section><div class="section-head"><h2>Теги</h2>
 <button type="button" class="shot-button" data-shot="tags" aria-haspopup="dialog" title="Показать, как это выглядит">?</button></div>
 <label><input type="checkbox" id="tags"> Теги</label>
 <p class="hint">Таблицы тегов и связанных карт на странице карты. Пока выключено, настройки ниже заблокированы.</p>
@@ -128,7 +128,7 @@
 </div>
 <div class="feature-panel" id="cardtraderPanel" hidden>
 <label id="cardtraderTokenLabel" for="cardtraderToken">Личный API-токен CardTrader</label>
-<div class="token-row" id="cardtraderTokenRow"><input id="cardtraderToken" type="password" autocomplete="off" spellcheck="false" placeholder="Вставь личный токен"><button id="saveToken" type="button">Сохранить</button></div>
+<div class="token-row" id="cardtraderTokenRow"><input id="cardtraderToken" type="password" autocomplete="off" spellcheck="false" placeholder="Вставьте личный токен"><button id="saveToken" type="button">Сохранить</button></div>
 <div class="feature-actions" id="cardtraderTokenActions" hidden>
 <button type="button" id="replaceToken">Заменить токен</button>
 <button type="button" id="removeToken">Удалить токен</button>
@@ -157,7 +157,7 @@
 </div>
 
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" class="stk-check" id="cardSearchLinks"> Клик по типу и мана-стоимости для поиска</label>
+<label class="feature-main"><input type="checkbox" class="stk-check" id="cardSearchLinks"> Поиск по клику на тип и мановую стоимость</label>
 </div>
 
 <div class="feature-row">
@@ -185,7 +185,7 @@
 </div>
 <div class="feature-panel" id="edhrecSaltPanel" hidden>
 <label class="feature-main"><input type="checkbox" class="stk-check" id="showSaltScale"> Показывать шкалу «/4»</label>
-<div class="salt-thresholds"><label for="saltMediumThreshold">Жёлтый с <input type="number" id="saltMediumThreshold" min="0" max="4" step="0.1"></label><label for="saltHighThreshold">Красный с <input type="number" id="saltHighThreshold" min="0" max="4" step="0.1"></label></div>
+<div class="salt-thresholds"><label for="saltMediumThreshold">Жёлтый: от <input type="number" id="saltMediumThreshold" min="0" max="4" step="0.1"></label><label for="saltHighThreshold">Красный: от <input type="number" id="saltHighThreshold" min="0" max="4" step="0.1"></label></div>
 <div class="feature-actions">
 <button type="button" class="feature-help" data-help="salt" aria-haspopup="dialog" title="Что это">?</button>
 <button type="button" class="feature-reset" id="resetSalt">Вернуть стандартные настройки</button>
@@ -205,7 +205,7 @@
 <fieldset><legend>Форматы: показывать и порядок</legend>
 <div class="columns-header"><span>Левая колонка</span><span>Правая колонка</span></div>
 <div id="formatList"></div>
-<p class="hint">Перетащи формат в нужную позицию любой колонки; чекбокс скрывает его. Порядок на карте: слева направо, сверху вниз.</p>
+<p class="hint">Перетащите формат в нужное место любой колонки; снятая галочка скрывает его. Порядок на карте: слева направо, сверху вниз.</p>
 </fieldset>
 </section><section id="deckbuilderGroup"><h2>Scryfall Deckbuilder</h2>
 <!-- One line per feature: a switch and the feature's name on the left, its help and any
@@ -269,7 +269,7 @@
 </div>
 </div>
 </section>
-<p class="hint">После изменения настроек обнови открытые страницы Scryfall и Tagger.</p>
+<p class="hint">После изменения настроек обновите открытые страницы Scryfall и Tagger.</p>
 <button id="openOptions" type="button">Открыть настройки во вкладке</button>
 <!-- Diagnostics: the report the deck modules give about themselves, moved off the deck section
      and behind a disclosure. It is closed when the page opens, and opening it changes nothing

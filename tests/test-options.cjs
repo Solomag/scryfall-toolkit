@@ -896,7 +896,7 @@ function sectionOrderTest() {
   console.log('options.html: section order and grouping');
   const html = read('src/ui/options.html');
   const headings = [...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
-  assertEqual(headings, ['Нужны ли вам инструменты в редакторе колод?', 'Общее', 'Tags', 'CardClip', 'Поиск', 'Видимость', 'Дополнительная информация',
+  assertEqual(headings, ['Нужны ли вам инструменты в редакторе колод?', 'Общее', 'Теги', 'CardClip', 'Поиск', 'Видимость', 'Дополнительная информация',
     'Легальность', 'Scryfall Deckbuilder', 'Коллекция', 'Диагностика', 'Авторы и сторонние проекты'],
     'sections follow the agreed order, with the experimental card gone and diagnostics before ' +
     'the credits block');
@@ -934,9 +934,9 @@ function sectionOrderTest() {
   };
   assertEqual(sectionOf('settingsLanguage'), 'Общее', 'the settings language sits in Общее');
   assertEqual(sectionOf('darkTheme'), 'Общее', 'the theme selector sits in Общее');
-  assertEqual(sectionOf('tags'), 'Tags', 'card page tags got their own category');
-  assertEqual(sectionOf('cardTags'), 'Tags', 'the tag kinds stay with the tag switch');
-  assertEqual(sectionOf('taggerSearchLinks'), 'Tags', 'the Tagger link on search results stays in Tags');
+  assertEqual(sectionOf('tags'), 'Теги', 'card page tags got their own category');
+  assertEqual(sectionOf('cardTags'), 'Теги', 'the tag kinds stay with the tag switch');
+  assertEqual(sectionOf('taggerSearchLinks'), 'Теги', 'the Tagger link on search results stays in Tags');
   assertEqual(sectionOf('clipboard'), 'CardClip', 'the shared buffer moved to CardClip');
   assertEqual(sectionOf('exportFormat'), 'CardClip', 'the copy format stays in CardClip');
   assertEqual(sectionOf('printAddButtons'), 'CardClip', 'the per-printing plus button moved to CardClip');
@@ -2196,6 +2196,51 @@ async function languageTest() {
   assertEqual(document.getElementById('status').textContent, 'Saved', 'status is translated on the fly');
 }
 
+// What a reader hears or sees on hover is in attributes, and those were left in Russian on
+// the English page — and the ones written at load were not touched by a switch at all.
+async function attributeLanguageTest() {
+  console.log('options.js: titles, accessible names and placeholders follow the language');
+  const page = loadOptions({});
+  await groupReady(page);
+  const { document } = page;
+  const help = document.querySelector('.feature-help');
+  const shot = document.querySelector('.shot-button');
+  const close = document.querySelector('[aria-label="Закрыть"]');
+  const token = document.getElementById('cardtraderToken');
+  const price = document.getElementById('price-usd');
+  const toggle = document.getElementById('diagnosticsToggle');
+  const cyrillic = /[Ѐ-ӿ]/;
+  assert(cyrillic.test(help.getAttribute('aria-label')) && cyrillic.test(shot.title),
+    'the Russian page starts with Russian names');
+  fireEvent(toggle, 'click');
+  assertEqual(toggle.textContent, 'Скрыть', 'the diagnostics button says it will hide');
+
+  const settingsLanguage = document.getElementById('settingsLanguage');
+  settingsLanguage.value = 'en';
+  fireEvent(settingsLanguage, 'change');
+  const leftovers = [...document.querySelectorAll('body *')].flatMap(node =>
+    ['title', 'aria-label', 'placeholder'].map(name => node.getAttribute(name))
+      .filter(value => value && cyrillic.test(value)));
+  assertEqual(leftovers, [], 'no Russian title, accessible name or placeholder is left on the English page');
+  assertEqual(help.title, 'What this does', 'a help button\'s tooltip is English');
+  assertEqual(help.getAttribute('aria-label'), 'What this does', 'and so is its accessible name');
+  assertEqual(shot.getAttribute('aria-label'), 'Show what it looks like', 'a picture button is English');
+  assertEqual(close.getAttribute('aria-label'), 'Close', 'the dialog\'s close button is English');
+  assertEqual(token.placeholder, 'Paste your personal token', 'the token placeholder is English');
+  assertEqual(price.getAttribute('aria-label'), 'USD: show', 'a price box keeps its name and translates the rest');
+  assertEqual(toggle.textContent, 'Hide', 'the open diagnostics button is English');
+
+  settingsLanguage.value = 'ru';
+  fireEvent(settingsLanguage, 'change');
+  assertEqual(help.title, 'Что это', 'switching back brings the Russian tooltip back');
+  assertEqual(close.getAttribute('aria-label'), 'Закрыть', 'and the Russian close button');
+  assertEqual(token.placeholder, 'Вставьте личный токен', 'and the Russian placeholder');
+  assertEqual(price.getAttribute('aria-label'), 'USD: показывать', 'and the Russian price box name');
+  assertEqual(toggle.textContent, 'Скрыть', 'and the Russian diagnostics button');
+  fireEvent(toggle, 'click');
+  assertEqual(toggle.textContent, 'Показать', 'which still turns back to "show" when closed');
+}
+
 async function discoveredFormatsTest() {
   console.log('options.js: discovered formats');
   const page = loadOptions({ discoveredFormats: [{ key: 'myformat', label: 'My Format' }] });
@@ -2379,7 +2424,10 @@ function featureShotsTest() {
   assert(helpText.length >= 10,
     'the help table carries a caption and its paragraphs (' + helpText.length + ' strings)');
   const i18n = read('src/core/i18n.js');
-  const untranslated = [...captions, ...helpText].filter(text => !i18n.includes(text));
+  // The notes under a picture are read by the same reader; one of them was once left out.
+  const shotNotes = [...shotsBlock.matchAll(/'([^']{5,})'/g)].map(match => match[1])
+    .filter(text => /[Ѐ-ӿ]/.test(text));
+  const untranslated = [...captions, ...shotNotes, ...helpText].filter(text => !i18n.includes(text));
   assertEqual(untranslated, [], 'and every caption and every help paragraph is in the dictionary, ' +
     'so an English page is not half Russian');
 }
@@ -2789,6 +2837,7 @@ async function deckDefaultsTest() {
     await themeModeTest();
     await lockedDependentsTest();
     await languageTest();
+    await attributeLanguageTest();
     await discoveredFormatsTest();
     await deckModuleStatusTest();
     await grantHostsTest();

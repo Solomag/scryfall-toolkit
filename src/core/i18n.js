@@ -85,6 +85,7 @@ const resolveSettingsLanguage = value => {
     'Каждая платформа включается отдельно в каждом из трёх мест: «Издания», «Поиск» и «Список сетов». Снимите галочку «Показывать», чтобы выключить платформу целиком, — её места запомнятся и вернутся вместе с ней.': 'Each platform is switched on separately in each of three places: Prints table, Search and Sets list. Clear “Show” to turn a platform off everywhere — its places are remembered and come back with it.',
     'Издание может быть на нескольких платформах. Если выключена Arena, карты, доступные ещё и на Paper, остаются.': 'A printing can be on several platforms. With Arena off, cards that are also on Paper stay.',
     'Набор, у которого платформу определить не удалось, остаётся видимым.': 'A set whose platform could not be determined stays visible.',
+    'Цена в евро — это цена Cardmarket; её можно скрыть так же, как доллары и билеты.': 'The euro price is the Cardmarket price; it can be hidden the same way as dollars and tickets.',
     'Дополнительная информация': 'Additional info',
     // No second 'Издания' key here. There was one, and it said 'Prints', which is why the table's
     // third column came out reading "Prints" instead of the "Prints table" its own heading
@@ -104,7 +105,7 @@ const resolveSettingsLanguage = value => {
     'Сохранённые поиски': 'Saved searches',
     'Звёздочка рядом с числом найденных карт сохраняет поиск. Сохранённые поиски появляются, когда пустое поле поиска в фокусе.': 'The star beside the result count saves a search. Saved searches appear when the empty search box is focused.',
     'Фильтр для каждого поиска': 'Filter added to every search',
-    '. Выключи и включи нужную функцию, чтобы запросить доступ.': '. Turn the feature off and on again to ask for access.',
+    '. Выключите и включите нужную функцию, чтобы запросить доступ.': '. Turn the feature off and on again to ask for access.',
     'Коллекция': 'Collection',
     'Показывать, сколько у вас копий': 'Show how many copies you own',
     'Загрузите CSV-экспорт коллекции из Moxfield, Manabox, Archidekt, Deckbox или похожего сервиса. Нужные колонки (название, количество, сет, номер) находятся по заголовкам. Коллекция хранится только в этом браузере и никуда не отправляется. На страницах карт, в результатах поиска и в колодах появится, сколько у вас копий.': 'Load a CSV export of your collection from Moxfield, Manabox, Archidekt, Deckbox or a similar service. The columns it needs (name, count, set, number) are found by their headers. The collection is kept in this browser only and is not sent anywhere. Card pages, search results and decks then show how many copies you own.',
@@ -121,7 +122,7 @@ const resolveSettingsLanguage = value => {
     // The names are short because they are read as a list, and a list of paragraphs is not a
     // list — which is what this section was.
     'Доступная отделка изданий': 'Available printing finishes',
-    'Клик по типу и мана-стоимости для поиска': 'Click the type and mana cost to search',
+    'Поиск по клику на тип и мановую стоимость': 'Click a type or mana cost to search',
     'Популярность в Commander': 'Commander popularity',
     'Salt Meter': 'Salt Meter',
     'Предложения CardTrader': 'CardTrader offers',
@@ -145,7 +146,6 @@ const resolveSettingsLanguage = value => {
     'Дробь и процент': 'Fraction and percentage', 'Только дробь': 'Fraction only', 'Только процент': 'Percentage only',
     'Количеству колод': 'Deck count', 'Доле подходящих колод': 'Eligible deck percentage',
     'Жёлтый: от': 'Yellow: from', 'Жёлтый: более': 'Yellow: above', 'Красный: от': 'Red: from', 'колод': 'decks',
-    'Жёлтый с': 'Yellow from', 'Красный с': 'Red from',
     // The help. These paragraphs used to stand in the body under the switches they explain, and
     // a page that argues about thresholds before the reader has decided to change one reads as a
     // form to fill in. Every one of these settings works untouched, so the argument belongs
@@ -162,7 +162,7 @@ const resolveSettingsLanguage = value => {
     'Личный API-токен CardTrader': 'Personal CardTrader API token',
     'Легальность': 'Legality', 'Дополнительные форматы': 'Additional formats',
     'Форматы: показывать и порядок': 'Formats: visibility and order', 'Левая колонка': 'Left column', 'Правая колонка': 'Right column',
-    'Перетащи формат в нужную позицию любой колонки; чекбокс скрывает его. Порядок на карте: слева направо, сверху вниз.': 'Drag a format to either column; uncheck it to hide it. Cards display formats left to right, then top to bottom.',
+    'Перетащите формат в нужное место любой колонки; снятая галочка скрывает его. Порядок на карте: слева направо, сверху вниз.': 'Drag a format to either column; uncheck it to hide it. Cards display formats left to right, then top to bottom.',
     'Формат копирования': 'Clipboard export format',
     'Только название карты': 'Card name only', 'Название карты (SET) номер': 'Card name (SET) number',
     'Ссылка на Tagger поверх карт в результатах поиска': 'Tagger link on search result cards',
@@ -219,7 +219,7 @@ const resolveSettingsLanguage = value => {
     'Сортировка и заголовки работают, если выбраны в настройках. Содержимое колоды не меняется — только порядок и колонки.': 'Sorting and headings work when they are chosen in the settings. The deck’s contents do not change — only the order and the columns.',
     // Diagnostics. The state is named first and the technical detail is quieter, because the
     // state is what a reader came for and the rest is what they copy into a bug report.
-    'Проверка ещё не выполнена: открой редактор колоды Scryfall с включённым модулем.': 'Not checked yet: open a Scryfall deck editor with a module turned on.',
+    'Проверка ещё не выполнена: откройте редактор колоды Scryfall с включённым модулем.': 'Not checked yet: open a Scryfall deck editor with a module turned on.',
     'Проверка ещё не выполнена: ни один модуль редактора не включён.': 'Not checked yet: no deck module is turned on.',
     'Подходящая страница редактора не открыта. Это не ошибка: на других страницах Scryfall модули и не должны работать.': 'No suitable editor page is open. That is not an error: the modules are not meant to run on other Scryfall pages.',
     'Обнаружена ошибка на странице редактора.': 'An error was found on the editor page.',
@@ -227,13 +227,13 @@ const resolveSettingsLanguage = value => {
     'Модуль работает.': 'The module is working.',
     'Проверка ещё не выполнена.': 'Not checked yet.',
     'Данные последней проверки, страница': 'Data from the last check, page',
-    '. Выключи и включи нужную функцию, чтобы запросить доступ.': '. Turn the feature off and on again to request access.',
+    '. Выключите и включите нужную функцию, чтобы запросить доступ.': '. Turn the feature off and on again to request access.',
     // The deck page's own labels, aligned with the setting's wording: the button checks cards,
     // not the deck as a whole.
-    'После изменения настроек обнови открытые страницы Scryfall и Tagger.': 'Reload open Scryfall and Tagger tabs after changing settings.',
+    'После изменения настроек обновите открытые страницы Scryfall и Tagger.': 'Reload open Scryfall and Tagger tabs after changing settings.',
     'Открыть настройки во вкладке': 'Open settings in a tab',
     'Сохранить': 'Save', 'Удалить': 'Delete',
-    'Вставь личный токен': 'Paste your personal token',
+    'Вставьте личный токен': 'Paste your personal token',
     'Введите новый токен для замены сохранённого': 'Enter a new token to replace the saved token',
     'Вставь токен без пробелов': 'Paste a token without spaces',
     'Токен сохранён; цены проверятся на странице карты': 'Token saved; prices will load on the card page',
@@ -248,10 +248,47 @@ const resolveSettingsLanguage = value => {
   const languages = ['ru','en'];
   const originals = new WeakMap();
   const t = (source, language = 'ru') => language === 'en' ? en[source] || source : source;
+  // The words a reader sees on hover or hears from a screen reader live in attributes, not
+  // text nodes, so they are translated here too. Each attribute keeps its Russian source next
+  // to what was last written over it: when the page writes a new value (a different token
+  // placeholder, say), that value is the new source; when the value is still ours, the source
+  // is kept, so switching back to Russian finds the Russian again.
+  const ATTRIBUTES = ['title', 'aria-label', 'placeholder'];
+  const attributeSources = new WeakMap();
+  // "Paper: показывать" is a platform name and a translated word, so the part after the
+  // last ": " is looked up on its own when the whole string is not a key.
+  const translateAttribute = (source, language) => {
+    if (language !== 'en' || en[source]) return t(source, language);
+    const cut = source.lastIndexOf(': ');
+    const tail = cut > 0 ? source.slice(cut + 2) : '';
+    return tail && en[tail] ? source.slice(0, cut + 2) + en[tail] : source;
+  };
+  const setAttribute = (element, name, source, language) => {
+    let sources = attributeSources.get(element);
+    if (!sources) attributeSources.set(element, sources = {});
+    const written = translateAttribute(source, language);
+    sources[name] = { source, written };
+    element.setAttribute(name, written);
+  };
+  // Text written by the page after it was localized: the Russian is kept as the source of the
+  // new text node, the way localizeOptions keeps it for the nodes that were in the markup.
+  const setText = (element, source, language) => {
+    element.textContent = source;
+    const node = element.firstChild;
+    if (!node) return;
+    originals.set(node, source);
+    node.textContent = t(source, language);
+  };
   const localizeOptions = language => {
     if (!languages.includes(language)) language = 'ru';
     document.documentElement.lang = language;
     for (const node of document.querySelectorAll('body *')) {
+      for (const name of ATTRIBUTES) {
+        if (!node.hasAttribute(name)) continue;
+        const current = node.getAttribute(name);
+        const known = (attributeSources.get(node) || {})[name];
+        setAttribute(node, name, known && known.written === current ? known.source : current, language);
+      }
       if (node.matches('script,style')) continue;
       for (const child of node.childNodes) {
         if (child.nodeType !== 3 || !child.textContent.trim()) continue;
@@ -262,5 +299,5 @@ const resolveSettingsLanguage = value => {
       }
     }
   };
-  window.STK_I18N = { t, localizeOptions, resolveSettingsLanguage };
+  window.STK_I18N = { t, localizeOptions, resolveSettingsLanguage, setAttribute, setText };
 })();
