@@ -1221,9 +1221,11 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
   // What the line shows now, so a language switch can write the same line in the other language.
   let shown = null;
   let shownSkipped = 0;
+  let shownError = null;
   const paint = (collection, skipped = 0) => {
     shown = collection;
     shownSkipped = skipped;
+    shownError = null;
     if (collection && collection.byCard) {
       const when = collection.importedAt ? new Date(collection.importedAt).toLocaleDateString() : '';
       status.textContent = `${collection.copies} ${t('копий')}, ${collection.cards} ${t('разных карт')}` +
@@ -1236,7 +1238,11 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
     }
   };
   chrome.storage.local.get({ collection: null }).then(({ collection }) => paint(collection));
-  document.addEventListener('stk-language', () => paint(shown, shownSkipped));
+  const paintError = error => {
+    shownError = error;
+    status.textContent = t('Не удалось прочитать файл') + ': ' + (error && error.message || error);
+  };
+  document.addEventListener('stk-language', () => shownError ? paintError(shownError) : paint(shown, shownSkipped));
   file.addEventListener('change', async () => {
     const chosen = file.files && file.files[0];
     if (!chosen) return;
@@ -1247,7 +1253,7 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
       await chrome.storage.local.set({ collection });
       paint(collection, parsed.skipped);
     } catch (error) {
-      status.textContent = t('Не удалось прочитать файл') + ': ' + (error && error.message || error);
+      paintError(error);
     }
     file.value = '';
   });
