@@ -2671,8 +2671,23 @@ async function deckPollTest() {
 
   const no = loadOptions({ settingsLanguage: 'en', deckPollPending: true, edhrecSuggestions: true });
   await settle();
-  const opened = [];
-  no.window.open = (...args) => { opened.push(args); return null; };
+  // The form must open only after the answer is stored: opened at once, Firefox failed the
+  // writes still in flight. The write here lands a tick late, and the order is recorded.
+  const order = [];
+  const local = no.mock.chrome.storage.local;
+  const realSet = local.set;
+  local.set = (items, callback) => {
+    if (callback) return realSet.call(local, items, callback);
+    return new Promise(resolve => setTimeout(() => {
+      realSet.call(local, items);
+      if ('deckPollAnswer' in items) order.push('answer stored');
+      resolve();
+    }, 5));
+  };
+  no.window.open = () => { throw new Error('the form goes in a tab, not a window.open'); };
+  const tabsCreate = no.mock.chrome.tabs.create;
+  no.mock.chrome.tabs.create = options => { order.push('form opened'); return tabsCreate(options); };
+  const opened = no.mock.tabsOpened;
   const poll = no.document.getElementById('deckPoll');
   assertEqual(poll.hidden, false, 'after an update the settings page opens with the question');
   assertEqual(poll.querySelector('h2').textContent, 'Do you use the deck editor tools?', 'in the page language');
@@ -2680,6 +2695,8 @@ async function deckPollTest() {
     ["I don't need them", 'I need them', "Don't care"], 'with the three answers');
   press(no, 'no');
   await settle();
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assertEqual(order, ['answer stored', 'form opened'], 'the form opens once the answer is stored, not before');
   assertEqual([no.mock.state.deckCleanUpImprover, no.mock.state.deckSearch, no.mock.state.edhrecSuggestions],
     [false, false, false], '"I don\'t need them" turns the three editor tools off');
   assertEqual(no.document.getElementById('deckCleanUpImprover').checked, false, 'and the switches on the page say so');
@@ -2693,18 +2710,19 @@ async function deckPollTest() {
     'and the stylesheet lets them go: the row is a flex box, which would otherwise outrank [hidden]');
   press(no, 'yes');
   await settle();
+  await new Promise(resolve => setTimeout(resolve, 20));
   assertEqual(no.mock.state.deckPollAnswer.answer, 'no', 'a second click does not change the answer');
   assertEqual(opened.length, 1, 'the form opens once');
-  assert(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform\?/.test(opened[0][0]),
+  assert(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform\?/.test(opened[0].url),
     'on Google Forms');
-  assert(opened[0][0].includes(encodeURIComponent("I don't need them")),
+  assert(opened[0].url.includes(encodeURIComponent("I don't need them")),
     'with the answer filled in, in the form\'s own words');
 
   const yes = loadOptions({ settingsLanguage: 'en', deckPollPending: true });
   await settle();
-  yes.window.open = () => null;
   press(yes, 'yes');
   await settle();
+  assertEqual(yes.mock.tabsOpened.length, 1, '"I need them" opens the form too');
   assertEqual([yes.mock.state.deckCleanUpImprover, yes.mock.state.deckSearch], [undefined, undefined],
     '"I need them" changes no setting');
   assertEqual(yes.mock.state.deckPollAnswer.answer, 'yes', 'and is kept');
@@ -2714,6 +2732,7 @@ async function deckPollTest() {
   declined.window.open = () => { throw new Error('opened'); };
   declined.document.querySelector('#deckPoll .deck-poll-close').dispatchEvent(new declined.window.Event('click'));
   await settle();
+  assertEqual(declined.mock.tabsOpened.length, 0, '"Don\'t answer" opens no form');
   assertEqual([declined.mock.state.deckPollPending, declined.mock.state.deckPollAnswer.answer,
     declined.document.getElementById('deckPoll').hidden], [false, 'declined', true],
     '"Don\'t answer" closes the card for good and opens nothing');

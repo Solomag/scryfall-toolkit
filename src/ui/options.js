@@ -630,19 +630,22 @@ chrome.storage.local.get(defaults, values => {
     deckPoll.hidden = false;
     // One answer per page: a second click would overwrite the first and open another form.
     let answered = false;
-    const finish = answer => {
+    // Returns the write, so the form is opened only once it has landed (see below).
+    const finish = (answer, also = {}) => {
       answered = true;
-      chrome.storage.local.set({ deckPollPending: false, deckPollAnswer: { answer, at: Date.now() } });
       deckPoll.querySelector('.deck-poll-answers').hidden = true;
       deckPoll.querySelector('.deck-poll-note').hidden = true;
       deckPoll.querySelector('.deck-poll-close').hidden = true;
+      return Promise.resolve(chrome.storage.local.set({ ...also, deckPollPending: false, deckPollAnswer: { answer, at: Date.now() } }));
     };
     for (const button of deckPoll.querySelectorAll('[data-answer]')) {
       button.addEventListener('click', () => {
         if (answered) return;
         const answer = button.dataset.answer;
+        const off = {};
         if (answer === 'no') {
           for (const key of DECK_EDITOR_TOOLS) {
+            off[key] = false;
             const box = document.getElementById(key);
             if (box && box.checked) {
               box.checked = false;
@@ -650,15 +653,21 @@ chrome.storage.local.get(defaults, values => {
             }
           }
         }
-        finish(answer);
         deckPoll.querySelector('.deck-poll-thanks').hidden = false;
         const url = deckPollFormUrl(answer);
-        if (url) window.open(url, '_blank', 'noopener');
+        // The form opens after the answer and the switched-off tools are stored, in a tab of its
+        // own. Opened at once with window.open, Firefox failed every storage write still in
+        // flight ("An unexpected error occurred"): the page showed the tools off, nothing was
+        // saved, and the question came back. The tools go into the same write as the answer, so
+        // what the page shows is what is stored whatever became of the switches' own saves.
+        // A failed write still opens the form: the answer can be sent from there.
+        const open = () => { if (url) Promise.resolve(chrome.tabs.create({ url })).catch(() => {}); };
+        finish(answer, off).then(open, open);
       });
     }
     deckPoll.querySelector('.deck-poll-close').addEventListener('click', () => {
       if (answered) return;
-      finish('declined');
+      finish('declined').catch(() => {});
       deckPoll.hidden = true;
     });
   }
