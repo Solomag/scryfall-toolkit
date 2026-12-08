@@ -105,7 +105,6 @@ const resolveSettingsLanguage = value => {
     'Сохранённые поиски': 'Saved searches',
     'Звёздочка рядом с числом найденных карт сохраняет поиск. Сохранённые поиски появляются, когда пустое поле поиска в фокусе.': 'The star beside the result count saves a search. Saved searches appear when the empty search box is focused.',
     'Фильтр для каждого поиска': 'Filter added to every search',
-    '. Выключите и включите нужную функцию, чтобы запросить доступ.': '. Turn the feature off and on again to ask for access.',
     'Коллекция': 'Collection',
     'Показывать, сколько у вас копий': 'Show how many copies you own',
     'Загрузите CSV-экспорт коллекции из Moxfield, Manabox, Archidekt, Deckbox или похожего сервиса. Нужные колонки (название, количество, сет, номер) находятся по заголовкам. Коллекция хранится только в этом браузере и никуда не отправляется. На страницах карт, в результатах поиска и в колодах появится, сколько у вас копий.': 'Load a CSV export of your collection from Moxfield, Manabox, Archidekt, Deckbox or a similar service. The columns it needs (name, count, set, number) are found by their headers. The collection is kept in this browser only and is not sent anywhere. Card pages, search results and decks then show how many copies you own.',
@@ -177,7 +176,7 @@ const resolveSettingsLanguage = value => {
     'Поиск Scryfall': 'Scryfall search',
     'Внутренности Scryfall': 'Scryfall internals',
     'Что не так': 'What is wrong',
-    'Доступ к хосту выдан — перезагрузи открытые страницы.': 'Host access granted — reload any open Scryfall pages.',
+    'Доступ к хосту выдан — перезагрузите открытые страницы.': 'Host access granted — reload any open Scryfall pages.',
     'Доступ не выдан.': 'Access was not granted.',
     'Браузер не дал спросить: ': 'The browser would not let the extension ask: ',
     'Не выдан доступ к хостам для: ': 'No host access for: ',
@@ -235,12 +234,12 @@ const resolveSettingsLanguage = value => {
     'Сохранить': 'Save', 'Удалить': 'Delete',
     'Вставьте личный токен': 'Paste your personal token',
     'Введите новый токен для замены сохранённого': 'Enter a new token to replace the saved token',
-    'Вставь токен без пробелов': 'Paste a token without spaces',
+    'Вставьте токен без пробелов': 'Paste a token without spaces',
     'Токен сохранён; цены проверятся на странице карты': 'Token saved; prices will load on the card page',
     'Токен удалён': 'Token removed', 'Сохранено': 'Saved',
     'Пороги популярности: красный должен быть выше жёлтого': 'Popularity thresholds: red must be higher than yellow',
     'Пороги популярности сохранены': 'Popularity thresholds saved',
-    'Укажи пороги от 0 до 4; красный должен быть выше жёлтого': 'Use thresholds from 0 to 4; red must be higher than yellow',
+    'Укажите пороги от 0 до 4; красный должен быть выше жёлтого': 'Use thresholds from 0 to 4; red must be higher than yellow',
     'Пороги Salt сохранены': 'Salt thresholds saved',
     'Порядок и видимость сохранены': 'Format order and visibility saved',
     'Закрыть': 'Close'
@@ -279,25 +278,41 @@ const resolveSettingsLanguage = value => {
     originals.set(node, source);
     node.textContent = t(source, language);
   };
+  // A status line the page wrote as t('…') on an English page is English by the time it is
+  // seen here, and a switch back to Russian needs the Russian it came from. The dictionary
+  // read backwards gives it; text that is not a translation is its own source.
+  // Two keys share "Show"; the first, the visibility table's column, is the one written at
+  // run time. The diagnostics button's "Показать" keeps its own source through setText.
+  const russianOf = new Map();
+  for (const [source, english] of Object.entries(en)) if (!russianOf.has(english)) russianOf.set(english, source);
+  const sourceOf = (text, previous) => {
+    if (previous !== 'en') return text;
+    const match = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    return russianOf.has(match[2]) ? match[1] + russianOf.get(match[2]) + match[3] : text;
+  };
   const localizeOptions = language => {
     if (!languages.includes(language)) language = 'ru';
+    const previous = document.documentElement.lang;
     document.documentElement.lang = language;
     for (const node of document.querySelectorAll('body *')) {
       for (const name of ATTRIBUTES) {
         if (!node.hasAttribute(name)) continue;
         const current = node.getAttribute(name);
         const known = (attributeSources.get(node) || {})[name];
-        setAttribute(node, name, known && known.written === current ? known.source : current, language);
+        setAttribute(node, name, known && known.written === current ? known.source : sourceOf(current, previous), language);
       }
       if (node.matches('script,style')) continue;
       for (const child of node.childNodes) {
         if (child.nodeType !== 3 || !child.textContent.trim()) continue;
-        if (!originals.has(child)) originals.set(child, child.textContent);
+        if (!originals.has(child)) originals.set(child, sourceOf(child.textContent, previous));
         const original = originals.get(child);
         const match = original.match(/^(\s*)([\s\S]*?)(\s*)$/);
         child.textContent = match[1] + t(match[2], language) + match[3];
       }
     }
+    // Lines built from numbers and words ("12 copies, 9 different cards") are not a dictionary
+    // entry either way round, so the code that writes them is told to write them again.
+    if (previous && previous !== language) document.dispatchEvent(new CustomEvent('stk-language'));
   };
   window.STK_I18N = { t, localizeOptions, resolveSettingsLanguage, setAttribute, setText };
 })();

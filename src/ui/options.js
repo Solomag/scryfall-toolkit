@@ -244,7 +244,7 @@ chrome.storage.local.get(defaults, values => {
   });
   save.addEventListener('click', () => {
     const value = token.value.trim();
-    if (!value || /\s/.test(value)) { status.textContent = t('Вставь токен без пробелов'); return; }
+    if (!value || /\s/.test(value)) { status.textContent = t('Вставьте токен без пробелов'); return; }
     chrome.storage.local.set({ cardtraderToken: value }, () => {
       token.value = '';
       // The field is emptied as soon as the token is stored, so a stored token is never on
@@ -539,7 +539,7 @@ chrome.storage.local.get(defaults, values => {
             : t('Доступ не выдан.');
           return;
         }
-        status.textContent = t('Доступ к хосту выдан — перезагрузи открытые страницы.');
+        status.textContent = t('Доступ к хосту выдан — перезагрузите открытые страницы.');
         refreshPermission(row);
       });
     });
@@ -1077,7 +1077,7 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
     const medium = Number(saltMedium.value);
     const high = Number(saltHigh.value);
     if (!saltMedium.value || !saltHigh.value || !Number.isFinite(medium) || !Number.isFinite(high) || medium < 0 || high <= medium || high > 4) {
-      status.textContent = t('Укажи пороги от 0 до 4; красный должен быть выше жёлтого');
+      status.textContent = t('Укажите пороги от 0 до 4; красный должен быть выше жёлтого');
       return;
     }
     chrome.storage.local.set({ saltMediumThreshold: medium, saltHighThreshold: high }, () => {
@@ -1218,11 +1218,17 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
   const clear = document.getElementById('clearCollection');
   if (!file || !status || !clear || !self.STK_COLLECTION) return;
   const t = text => (window.STK_I18N && window.STK_I18N.t) ? window.STK_I18N.t(text, document.documentElement.lang === 'en' ? 'en' : 'ru') : text;
-  const paint = collection => {
+  // What the line shows now, so a language switch can write the same line in the other language.
+  let shown = null;
+  let shownSkipped = 0;
+  const paint = (collection, skipped = 0) => {
+    shown = collection;
+    shownSkipped = skipped;
     if (collection && collection.byCard) {
       const when = collection.importedAt ? new Date(collection.importedAt).toLocaleDateString() : '';
       status.textContent = `${collection.copies} ${t('копий')}, ${collection.cards} ${t('разных карт')}` +
         (collection.source ? ` · ${collection.source}` : '') + (when ? ` · ${when}` : '');
+      if (skipped) status.textContent += ` · ${t('пропущено строк')}: ${skipped}`;
       clear.hidden = false;
     } else {
       status.textContent = t('Коллекция не загружена');
@@ -1230,6 +1236,7 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
     }
   };
   chrome.storage.local.get({ collection: null }).then(({ collection }) => paint(collection));
+  document.addEventListener('stk-language', () => paint(shown, shownSkipped));
   file.addEventListener('change', async () => {
     const chosen = file.files && file.files[0];
     if (!chosen) return;
@@ -1238,8 +1245,7 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
       const collection = { byPrint: parsed.byPrint, byCard: parsed.byCard, copies: parsed.copies,
         cards: parsed.cards, skipped: parsed.skipped, source: chosen.name.slice(0, 80), importedAt: Date.now() };
       await chrome.storage.local.set({ collection });
-      paint(collection);
-      if (parsed.skipped) status.textContent += ` · ${t('пропущено строк')}: ${parsed.skipped}`;
+      paint(collection, parsed.skipped);
     } catch (error) {
       status.textContent = t('Не удалось прочитать файл') + ': ' + (error && error.message || error);
     }

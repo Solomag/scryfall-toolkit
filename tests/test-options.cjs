@@ -2229,6 +2229,9 @@ async function attributeLanguageTest() {
   assertEqual(token.placeholder, 'Paste your personal token', 'the token placeholder is English');
   assertEqual(price.getAttribute('aria-label'), 'USD: show', 'a price box keeps its name and translates the rest');
   assertEqual(toggle.textContent, 'Hide', 'the open diagnostics button is English');
+  // A line the page writes itself, after the switch, in English.
+  const report = document.getElementById('deckModuleStatus');
+  report.textContent = page.context.STK_I18N.t('Проверка ещё не выполнена.', 'en');
 
   settingsLanguage.value = 'ru';
   fireEvent(settingsLanguage, 'change');
@@ -2237,6 +2240,20 @@ async function attributeLanguageTest() {
   assertEqual(token.placeholder, 'Вставьте личный токен', 'and the Russian placeholder');
   assertEqual(price.getAttribute('aria-label'), 'USD: показывать', 'and the Russian price box name');
   assertEqual(toggle.textContent, 'Скрыть', 'and the Russian diagnostics button');
+  assertEqual(report.textContent, 'Проверка ещё не выполнена.',
+    'and a line the page wrote in English comes back in Russian');
+
+  // The visibility table drawn on an English page: its "Show" column must come back as
+  // «Показывать», not as the diagnostics button's «Показать», which is also "Show".
+  const english = loadOptions({ settingsLanguage: 'en' });
+  await groupReady(english);
+  const heads = () => [...english.document.querySelectorAll('#platformHead th')].map(cell => cell.textContent);
+  assert(heads().includes('Show'), 'the table drawn in English has a "Show" column');
+  const select = english.document.getElementById('settingsLanguage');
+  select.value = 'ru';
+  fireEvent(select, 'change');
+  assert(heads().includes('Показывать') && !heads().includes('Показать'),
+    'and switching to Russian names it «Показывать» (' + heads().join(', ') + ')');
   fireEvent(toggle, 'click');
   assertEqual(toggle.textContent, 'Показать', 'which still turns back to "show" when closed');
 }
