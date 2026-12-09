@@ -8,6 +8,12 @@ All releases: <https://github.com/Solomag/scryfall-toolkit/releases>
 
 ---
 
+### 2.4.9 - the settings page in either language
+
+**English settings.** Every "?" button, the close button of the help dialog and the names a screen reader hears are now in English on the English page; they were left in Russian. Switching the language on the page now changes them too, along with status lines such as the collection summary, which used to keep the old language until a reload.
+
+**Russian settings.** The text addresses the reader the same way throughout, the Tags section has a Russian heading, and the threshold labels read alike.
+
 ### 2.4.8 - fixes from a full review
 
 **A question about the deck editor's tools.** After this update the settings page opens once to ask whether you use Clean Up, the Scryfall search and the EDHREC suggestions inside Scryfall's deck editor; we are thinking of removing them. "I don't need them" turns them off. Each answer opens a short form; nothing is sent unless you submit it.
