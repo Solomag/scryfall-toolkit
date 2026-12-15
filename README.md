@@ -99,7 +99,7 @@ The toolbar button opens a popup with the switches you reach for most — theme,
 
 ## Privacy
 
-Settings, the clipboard and your collection stay in the browser's local storage. There is no account, no analytics and no server of ours. The extension talks only to Scryfall and Scryfall Tagger, and to EDHREC and CardTrader once you turn those on — the browser asks for that access at that moment. The deck editor question above opens a Google Form only when you answer it. Request by request: **[PRIVACY.md](PRIVACY.md)**.
+Settings, the clipboard and your collection stay in the browser's local storage. There is no account, no analytics and no server of ours. The extension talks only to Scryfall and Scryfall Tagger, and to EDHREC and CardTrader once you turn those on — the browser asks for that access at that moment. Request by request: **[PRIVACY.md](PRIVACY.md)**.
 
 ## FAQ and support
 

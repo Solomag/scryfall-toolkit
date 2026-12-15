@@ -80,10 +80,10 @@ show, and the two had been disagreeing since before the extension had a release.
 > Scryfall has no verdict on is counted apart again, because no verdict is not a verdict of
 > "legal".
 >
-> **In the deck editor.** Three more tools: a Clean Up button that sorts the deck and puts
-> lands back in their column and a Scryfall search that adds cards without leaving the
-> editor, both on by default, and EDHREC's own card lists for your commander, off until you
-> turn them on.
+> **In the deck editor.** Three more tools, in an optional module that is off until you turn it
+> on: a Clean Up button that sorts the deck and puts lands back in their column, a Scryfall
+> search that adds cards without leaving the editor, and EDHREC's own card lists for your
+> commander.
 >
 > **Your data stays yours.** Settings and the clipboard live in your browser. There is no
 > account, no analytics and no server of ours. The extension asks Scryfall, Scryfall

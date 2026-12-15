@@ -46,9 +46,9 @@ verbatim, and a test asserts the two are the same):
 > **Optional extras, off until you turn them on.** EDHREC deck usage and Salt Meter; CardTrader
 > prices for the exact printing, which need your own CardTrader API token.
 >
-> **In the deck editor.** A Clean Up button that sorts the deck and puts lands back in their
-> column, EDHREC's suggestions for your commander, and a Scryfall search that adds cards without
-> leaving the editor.
+> **In the deck editor, an optional module that is off until you turn it on.** A Clean Up button
+> that sorts the deck and puts lands back in their column, EDHREC's suggestions for your
+> commander, and a Scryfall search that adds cards without leaving the editor.
 >
 > Nothing is sent anywhere except to the services the features come from — Scryfall (including its
 > data host), Scryfall Tagger, EDHREC and CardTrader — and only for the card or the deck you are
