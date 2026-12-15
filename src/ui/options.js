@@ -53,13 +53,17 @@ const OPTIONAL_HOSTS = {
   // the recommendations for a deck come from the endpoint their own site posts
   // to. The deck list is what that request carries.
   edhrecSuggestions: ['https://json.edhrec.com/*', 'https://edhrec.com/*'],
-  cardtraderPrices: ['https://api.cardtrader.com/*']
+  cardtraderPrices: ['https://api.cardtrader.com/*'],
+  // Scryfall is not optional in the manifest, but a reader can still withdraw it (Firefox's site
+  // access, Chrome's "on click"). The module's scripts are registered for these hosts, so
+  // without them it is on and does nothing; listing it here gives its row the same chip.
+  deckEditorTools: ['https://scryfall.com/*', 'https://www.scryfall.com/*']
 };
 // What each of those is called in the interface. Every key is listed, so adding a
 // feature with a host cannot leave the message showing a storage key to a reader.
 const OPTIONAL_HOST_NAMES = {
   edhrecUsage: 'EDHREC', edhrecSalt: 'EDHREC',
-  edhrecSuggestions: 'EDHREC', cardtraderPrices: 'CardTrader'
+  edhrecSuggestions: 'EDHREC', cardtraderPrices: 'CardTrader', deckEditorTools: 'Scryfall'
 };
 // The hosts each optional feature needs, and what turns them on. The CardTrader
 // column is the one that is easy to miss: it is a price kind inside the hiding
@@ -553,7 +557,8 @@ chrome.storage.local.get(defaults, values => {
     { key: 'edhrecUsage', chip: 'edhrecUsagePermission', text: 'edhrecUsagePermissionText', grant: 'grantEdhrecUsage' },
     { key: 'edhrecSalt', chip: 'edhrecSaltPermission', text: 'edhrecSaltPermissionText', grant: 'grantEdhrecSalt' },
     { key: 'edhrecSuggestions', chip: 'edhrecSuggestPermission', text: 'edhrecPermissionText', grant: 'grantEdhrecSuggest' },
-    { key: 'cardtraderPrices', chip: 'cardtraderPermission', text: 'cardtraderPermissionText', grant: 'grantCardtrader' }
+    { key: 'cardtraderPrices', chip: 'cardtraderPermission', text: 'cardtraderPermissionText', grant: 'grantCardtrader' },
+    { key: 'deckEditorTools', chip: 'deckEditorPermission', text: 'deckEditorPermissionText', grant: 'grantDeckEditor' }
   ].map(row => ({
     ...row,
     box: document.getElementById(row.key),

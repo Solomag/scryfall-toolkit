@@ -12,7 +12,9 @@ All releases: <https://github.com/Solomag/scryfall-toolkit/releases>
 
 **Deck editor module.** Clean Up and sorting, the Scryfall search and the EDHREC suggestions inside Scryfall's deck editor are now one optional module, with its own switch on its own tab of the settings. It is off for new installs, and while it is off none of its code is loaded into Scryfall. If you are updating, nothing changes for you: the module is on if you used any of the three tools, and off if you had turned them all off.
 
-**Settings in tabs.** The settings page is split into tabs — General, Card page, Search, Prices and platforms, Legality, Decks, Deck editor, Collection, About — listed down the left, or along the top on a narrow window. The page remembers the last tab, and a link can open a given one (`options.html#deck-editor`). Every feature switch looks the same, and every explanation is behind its **?**.
+**Settings in tabs.** The settings page is split into tabs — General, Card page, Search, Prices and platforms, Legality, Decks, Deck editor, Collection, About — listed down the left, or along the top on a narrow window. The page remembers the last tab, and a link can open a given one (`options.html#deck-editor`). Every feature row looks the same: its name and **?** on the left, its switch and an arrow that opens its settings on the right. The **Example** picture next to a section heading is behind an eye icon.
+
+**Scryfall access.** If you withdraw the extension's access to scryfall.com in the browser's site settings, the deck editor module row now says so and has a button to give it back.
 
 **The deck tools poll is over.** Thank you for answering. The question no longer appears.
 

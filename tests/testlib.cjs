@@ -149,10 +149,15 @@ function createChrome(options = {}) {
     connect: () => ({ onDisconnect: { addListener() {} }, onMessage: { addListener() {} } })
   };
 
+  const SITE_ORIGINS = ['https://scryfall.com/*', 'https://www.scryfall.com/*'];
   // EDHREC and CardTrader take optional host permissions, granted when the user
   // turns them on. Set deny to watch what happens when it is refused.
   const permissions = {
     grantedOrigins: [],
+    // Scryfall itself is in the manifest's host_permissions, so it is granted at install. The
+    // reader can still take it away (Firefox's site access, Chrome's "on click"): empty this
+    // list to watch that. A request for it puts it back here, not in grantedOrigins.
+    siteOrigins: ['https://scryfall.com/*', 'https://www.scryfall.com/*'],
     deny: false,
     // When set, the browser refuses the question outright — which is what Chrome does
     // to a permission request made outside a user gesture.
@@ -166,7 +171,13 @@ function createChrome(options = {}) {
       permissions.requestCount = (permissions.requestCount || 0) + 1;
       const refusal = permissions.refuseWith;
       const granted = refusal ? false : permissions.deny !== true;
-      if (granted) permissions.grantedOrigins.push(...(options.origins || []));
+      if (granted) {
+        for (const origin of (options.origins || [])) {
+          const site = SITE_ORIGINS.includes(origin);
+          const list = site ? permissions.siteOrigins : permissions.grantedOrigins;
+          if (!site || !list.includes(origin)) list.push(origin);
+        }
+      }
 
       // The error is delivered by assignment and taken by reading — so whether it was
       // read is observable, and nothing else can tell.
@@ -193,7 +204,8 @@ function createChrome(options = {}) {
     },
     contains(options, callback) {
       const wanted = options.origins || [];
-      const has = wanted.every(origin => permissions.grantedOrigins.includes(origin));
+      const has = wanted.every(origin => permissions.grantedOrigins.includes(origin) ||
+        permissions.siteOrigins.includes(origin));
       if (typeof callback === 'function') { callback(has); return undefined; }
       return Promise.resolve(has);
     },

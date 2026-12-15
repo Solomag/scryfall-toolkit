@@ -1444,6 +1444,51 @@ async function grantHostsTest() {
     'and with the access already there the chip is not shown');
   assert(!/EDHREC/.test(granted.document.getElementById('status').textContent),
     'nor is anything named in the status line');
+  assert(granted.document.getElementById('deckEditorPermission').hidden === true,
+    'and Scryfall, granted at install, puts no chip on the module row');
+
+  // Scryfall's own access, taken away in the browser's site settings. The module is on and its
+  // scripts are registered, but they run nowhere: its row says so, and the chip asks for
+  // Scryfall's two hosts and nothing else.
+  const revoked = createPage({
+    url: 'chrome-extension://scryfall-toolkit/options.html',
+    html: read('src/ui/options.html'),
+    state: { deckEditorTools: true, settingsLanguage: 'en' }
+  });
+  revoked.mock.permissions.siteOrigins.length = 0;
+  revoked.script('src/core/set-filters.js');
+  revoked.script('src/core/i18n.js');
+  revoked.script('src/core/format-catalog.js');
+  revoked.script('src/ui/options.js');
+  await settle();
+  await settle();
+  const siteChip = revoked.document.getElementById('deckEditorPermission');
+  assert(siteChip.hidden === false, 'with Scryfall access withdrawn the module row shows the chip');
+  assert(/Scryfall/.test(revoked.document.getElementById('status').textContent),
+    'and the status line names Scryfall');
+  revoked.document.getElementById('grantDeckEditor').dispatchEvent(new revoked.window.Event('click'));
+  await settle();
+  await settle();
+  assertEqual([...revoked.mock.permissions.siteOrigins].sort(),
+    ['https://scryfall.com/*', 'https://www.scryfall.com/*'],
+    'pressing it asks for Scryfall back');
+  assertEqual(revoked.mock.permissions.grantedOrigins, [], 'and for nothing else');
+  assert(siteChip.hidden === true, 'and the chip goes once the access is back');
+
+  const revokedOff = createPage({
+    url: 'chrome-extension://scryfall-toolkit/options.html',
+    html: read('src/ui/options.html'),
+    state: { deckEditorTools: false, settingsLanguage: 'en' }
+  });
+  revokedOff.mock.permissions.siteOrigins.length = 0;
+  revokedOff.script('src/core/set-filters.js');
+  revokedOff.script('src/core/i18n.js');
+  revokedOff.script('src/core/format-catalog.js');
+  revokedOff.script('src/ui/options.js');
+  await settle();
+  await settle();
+  assert(revokedOff.document.getElementById('deckEditorPermission').hidden === true,
+    'with the module off there is nothing to warn about');
 }
 
 // The Scryfall Deckbuilder section: one line per feature, the settings that only matter while a
@@ -2264,6 +2309,7 @@ async function lockedDependentsTest() {
     'and its three tools and the cleanup\'s settings are locked under it');
   q('deckEditorTools').checked = true;
   fireEvent(q('deckEditorTools'), 'change');
+  await settle(); // turning the module on asks for Scryfall's own hosts first (granted at install)
   assertEqual(mock.state.deckEditorTools, true, 'the module switch persists');
   assertEqual([...locked(tools), ...locked(cleanUp)], [false, false, false, false, false, false],
     'turning the module on releases the tools, and the cleanup\'s settings with the cleanup on');
@@ -2277,6 +2323,7 @@ async function lockedDependentsTest() {
   fireEvent(q('deckEditorTools'), 'change');
   q('deckEditorTools').checked = true;
   fireEvent(q('deckEditorTools'), 'change');
+  await settle();
   assertEqual(locked(cleanUp), [true, true, true],
     'and the module going off and on again does not release settings whose own switch is off');
   assertEqual([mock.state.deckSearch, mock.state.deckCleanUpImprover], [undefined, false],
