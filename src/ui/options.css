@@ -245,7 +245,8 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 }
 .feature-toggle{padding:7px 10px}
 /* In a row the disclosure is an arrow, as in a settings expander: the word stays in the button
-   for a screen reader and is drawn as nothing, and the arrow turns down while it is open. A
+   for a screen reader and is drawn as nothing; the arrow points down while the panel is shut
+   and up while it is open. A
    CardTrader row without a token keeps its word, because "Подключить" is an action. */
 .feature-row .feature-toggle{position:relative;width:28px;height:28px;padding:0;border-color:transparent;font-size:0;color:transparent}
 .feature-row .feature-toggle::before{content:"";position:absolute;left:10px;top:8px;width:7px;height:7px;border:solid #cfc8d8;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
@@ -263,8 +264,8 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .feature-permission{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#ffd76a;white-space:nowrap}
 .feature-permission[hidden]{display:none}
 .feature-grant{padding:4px 8px;font-size:12px}
-/* The panel belongs to the row above it, so it is indented from it by a little more than the
-   box it sits under. `[hidden]` is written out because the page-wide `display` rules on the
+/* The panel belongs to the row above it: it sits on the card with no box or line of its own,
+   set in from the left under its row. `[hidden]` is written out because the page-wide `display` rules on the
    controls inside it would otherwise beat the browser's own hidden rule. */
 .feature-panel{margin:0 0 10px;padding:0 37px 4px 18px;display:block}
 .feature-panel[hidden]{display:none}
@@ -287,7 +288,9 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 /* A panel that belongs to a section rather than to a row, so it is not indented from a row it
    does not sit under. Diagnostics is the one. */
 .feature-panel-wide{margin-top:10px}
-/* The "?" next to a section heading, and the picture it opens. The illustrations
+/* The eye next to a section heading, and the picture it opens. The eye is a mask over the text
+   colour; in forced colours that background would be painted over, so it takes the button
+   text colour there instead. The illustrations
    are a reference and not a banner: they open over the settings at a size the panel
    can actually be read at, and never scale up past the size they were drawn at. */
 .section-head{display:flex;align-items:center;gap:8px}
@@ -296,6 +299,7 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .shot-button::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--eye) center/contain no-repeat;mask:var(--eye) center/contain no-repeat}
 .shot-button{--eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 .shot-button:hover,.shot-button:focus-visible{background:#3a3342;color:#fff}
+@media (forced-colors:active){.shot-button::before{forced-color-adjust:none;background:ButtonText}}
 /* The dialog scrolls. An illustration can be taller than the window — a card page's
    right column with a card that has printings in four dozen sets is several thousand
    pixels — and without this the image simply runs off the bottom of the dialog with no
