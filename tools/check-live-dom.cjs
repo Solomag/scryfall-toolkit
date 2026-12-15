@@ -79,10 +79,51 @@ function readContract() {
   return names;
 }
 
-async function collect() {
+// When the machine's own DNS resolver is down (for example a local resolver on the LAN is
+// offline), Chromium's resolver fails every page with ERR_NAME_NOT_RESOLVED even though the
+// internet is up. Resolve the pages' hosts ourselves through a public DNS and hand Chromium
+// the answers with --host-resolver-rules, so one dead resolver does not blind the check.
+// Returns a rules string, or null if even the public servers cannot resolve (truly offline).
+async function fallbackResolverRules() {
+  const { Resolver } = require('node:dns').promises;
+  const publicServers = [['1.1.1.1', '1.0.0.1'], ['8.8.8.8', '8.8.4.4']];
+  const resolve = async host => {
+    for (const servers of publicServers) {
+      for (const method of ['resolve4', 'resolve6']) {   // A first, then AAAA for an IPv6-only path
+        try {
+          const r = new Resolver();
+          r.setServers(servers);
+          const ips = await r[method](host);
+          if (ips && ips.length) return ips[0];
+        } catch { /* try the next method, then the next server */ }
+      }
+    }
+    return null;
+  };
+  const toRule = (host, ip) => 'MAP ' + host + ' ' + (ip.includes(':') ? '[' + ip + ']' : ip);
+  const hosts = [...new Set(PAGES.map(url => new URL(url).hostname))];
+  const rules = [];
+  let comIp = null;
+  for (const host of hosts) {                 // specific hosts first, so they win over wildcards
+    const ip = await resolve(host);
+    if (!ip) continue;                          // this host stays unresolved; the others can still work
+    rules.push(toRule(host, ip));
+    if (host === 'scryfall.com') comIp = ip;
+  }
+  if (!rules.length) return null;             // public DNS resolved nothing → truly offline
+  // Same-origin assets and any other Scryfall subdomain ride the same Cloudflare edge (SNI
+  // keeps TLS correct); scryfall.io carries images/icons some pages pull in.
+  if (comIp) {
+    const ioIp = (await resolve('scryfall.io')) || comIp;
+    rules.push(toRule('*.scryfall.io', ioIp), toRule('scryfall.io', ioIp), toRule('*.scryfall.com', comIp));
+  }
+  return rules.join(',');
+}
+
+async function collect(extraArgs = []) {
   const seen = new Set();
   const failed = [];
-  const session = new Session({});
+  const session = new Session({ extraArgs });
   await session.open();
   try {
     for (const url of PAGES) {
@@ -112,7 +153,17 @@ async function collect() {
 
 (async () => {
   const contract = readContract();
-  const { seen, failed } = await collect();
+  let { seen, failed } = await collect();
+  // A dead local DNS resolver, not Scryfall being down, is the signature when most pages
+  // fail to resolve. Retry once through a public DNS before giving up (one unrelated
+  // failure mixed in must not disable the retry).
+  if (failed.filter(f => /ERR_NAME_NOT_RESOLVED/.test(f)).length > PAGES.length / 3) {
+    const rules = await fallbackResolverRules().catch(() => null);
+    if (rules) {
+      console.error('No page resolved through the machine’s DNS; retrying once via public DNS.');
+      ({ seen, failed } = await collect(['--host-resolver-rules=' + rules]));
+    }
+  }
   if (failed.length > PAGES.length / 3) {
     console.error(`Too many pages did not load (${failed.length} of ${PAGES.length}); not judging the markup:\n` + failed.join('\n'));
     process.exit(2);
