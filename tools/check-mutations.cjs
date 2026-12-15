@@ -691,7 +691,7 @@ const MUTATIONS = [
     run: 'test-options',
     find: '        window.STK_I18N.setText(button, open ? opened : closed, language);',
     replace: '        window.STK_I18N.setText(button, closed, language);',
-    expect: 'and the button says which way it goes'
+    expect: 'the diagnostics button says it will hide'
   },
   {
     // And the adapter's complaints shown on a page that is not an editor, under a heading

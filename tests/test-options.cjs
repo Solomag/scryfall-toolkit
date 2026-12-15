@@ -1469,8 +1469,7 @@ async function grantHostsTest() {
   revoked.document.getElementById('grantDeckEditor').dispatchEvent(new revoked.window.Event('click'));
   await settle();
   await settle();
-  assertEqual([...revoked.mock.permissions.siteOrigins].sort(),
-    ['https://scryfall.com/*', 'https://www.scryfall.com/*'],
+  assertEqual([...revoked.mock.permissions.siteOrigins].sort(), ['https://scryfall.com/*'],
     'pressing it asks for Scryfall back');
   assertEqual(revoked.mock.permissions.grantedOrigins, [], 'and for nothing else');
   assert(siteChip.hidden === true, 'and the chip goes once the access is back');
@@ -1489,6 +1488,53 @@ async function grantHostsTest() {
   await settle();
   assert(revokedOff.document.getElementById('deckEditorPermission').hidden === true,
     'with the module off there is nothing to warn about');
+
+  // www.scryfall.com only redirects to scryfall.com, so with just that one withdrawn the module
+  // works and its row says nothing.
+  const wwwOnly = createPage({
+    url: 'chrome-extension://scryfall-toolkit/options.html',
+    html: read('src/ui/options.html'),
+    state: { deckEditorTools: true, settingsLanguage: 'en' }
+  });
+  wwwOnly.mock.permissions.siteOrigins.splice(0, Infinity, 'https://scryfall.com/*');
+  wwwOnly.script('src/core/set-filters.js');
+  wwwOnly.script('src/core/i18n.js');
+  wwwOnly.script('src/core/format-catalog.js');
+  wwwOnly.script('src/ui/options.js');
+  await settle();
+  await settle();
+  assert(wwwOnly.document.getElementById('deckEditorPermission').hidden === true,
+    'with only www.scryfall.com withdrawn the module row shows no chip');
+  assert(!/Scryfall/.test(wwwOnly.document.getElementById('status').textContent),
+    'and the status line does not name Scryfall');
+
+  // Refused while turning the module on: the switch goes back off, and so does everything that
+  // follows it, because setting `checked` by hand fires no change event of its own.
+  const refused = createPage({
+    url: 'chrome-extension://scryfall-toolkit/options.html',
+    html: read('src/ui/options.html'),
+    state: { deckEditorTools: false, settingsLanguage: 'en' }
+  });
+  refused.mock.permissions.siteOrigins.length = 0;
+  refused.mock.permissions.deny = true;
+  refused.script('src/core/set-filters.js');
+  refused.script('src/core/i18n.js');
+  refused.script('src/core/format-catalog.js');
+  refused.script('src/ui/options.js');
+  await settle();
+  const moduleBox = refused.document.getElementById('deckEditorTools');
+  moduleBox.checked = true;
+  moduleBox.dispatchEvent(new refused.window.Event('change'));
+  await settle();
+  await settle();
+  assertEqual(moduleBox.checked, false, 'a refused module switch goes back off');
+  assert(refused.mock.state.deckEditorTools !== true, 'and is not saved on');
+  assertEqual(['edhrecSuggestions', 'deckSearch', 'deckCleanUpImprover']
+    .map(id => refused.document.getElementById(id).disabled), [true, true, true],
+    'and its three tools are locked again under it');
+  assertEqual([refused.document.getElementById('deckEditorList').hidden,
+    refused.document.getElementById('deckEditorOff').hidden], [true, false],
+    'and the section is back to the one line saying the module is off');
 }
 
 // The Scryfall Deckbuilder section: one line per feature, the settings that only matter while a

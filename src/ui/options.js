@@ -55,9 +55,10 @@ const OPTIONAL_HOSTS = {
   edhrecSuggestions: ['https://json.edhrec.com/*', 'https://edhrec.com/*'],
   cardtraderPrices: ['https://api.cardtrader.com/*'],
   // Scryfall is not optional in the manifest, but a reader can still withdraw it (Firefox's site
-  // access, Chrome's "on click"). The module's scripts are registered for these hosts, so
-  // without them it is on and does nothing; listing it here gives its row the same chip.
-  deckEditorTools: ['https://scryfall.com/*', 'https://www.scryfall.com/*']
+  // access, Chrome's "on click"). The module's scripts run on scryfall.com, so without it the
+  // module is on and does nothing; listing it here gives its row the same chip. Only the bare
+  // host: www.scryfall.com redirects to it, so a missing www limits nothing and must not say so.
+  deckEditorTools: ['https://scryfall.com/*']
 };
 // What each of those is called in the interface. Every key is listed, so adding a
 // feature with a host cannot leave the message showing a storage key to a reader.
@@ -647,6 +648,9 @@ chrome.storage.local.get(defaults, values => {
             // while the store block is hidden; the revert has to reach that copy too, or a
             // later repaint would draw the box from the answer the permission was refused for.
             if (key === 'cardtraderPrices') { cardtraderWanted = element.checked; repaintCardtrader?.(); }
+            // Setting `checked` fires no change event, so what follows the switch is redrawn by
+            // hand: a refused module would otherwise stay off with its tools unlocked under it.
+            if (key === 'deckEditorTools') { applyLocks(); showDeckStatus(); }
             status.textContent = answer.reason
               ? t('Браузер не дал спросить: ') + answer.reason
               : t('Доступ не выдан.');
