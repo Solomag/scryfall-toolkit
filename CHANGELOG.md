@@ -8,6 +8,10 @@ All releases: <https://github.com/Solomag/scryfall-toolkit/releases>
 
 ---
 
+### 2.4.10 - legality back on redesigned card pages
+
+**Card legality.** Scryfall rebuilt the legality block on card pages, and the markup the extension read was gone — so the whole block, including the extra formats (Premodern, Heritage, Classic Legacy, Peak Legacy), was being hidden. It reads the new two-column layout now, and the block and its extra formats show again.
+
 ### 2.4.9 - the settings page in either language
 
 **English settings.** Every "?" button, the close button of the help dialog and the names a screen reader hears are now in English on the English page; they were left in Russian. Switching the language on the page now changes them too, along with status lines such as the collection summary, which used to keep the old language until a reload.
