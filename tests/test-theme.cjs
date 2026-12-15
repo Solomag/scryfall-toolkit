@@ -252,6 +252,10 @@ function cssCheck() {
     'stk-copied-pop', 'padding:14px 2px 16.5px 25px',
     '#main .card-text:has(.card-legality #stk-edhrec){padding-bottom:0!important}'
   ]) assert(css.includes(selector), `content.css styles ${selector}`);
+  // The tag icons are bare SVGs with only a viewBox. Scryfall's redesigned page stopped sizing an svg
+  // in a table cell, and one with no size fills its cell: hundreds of pixels for an icon.
+  assert(/#stk-tags \.stk-tag-icon svg\{width:16px;height:16px/.test(css),
+    'the tag icons carry their own 16px size rather than relying on Scryfall to give them one');
   assert(/stk-copied-pop \.15s/.test(css), 'copied pop animation is quick');
   // The note under the legality list says what the check did not do, and it has to stay
   // on screen while a hundred rows scroll under it. Rendered in Chrome with a deck of a
