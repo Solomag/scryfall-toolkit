@@ -252,9 +252,19 @@ const MEASURE = selector => `(() => {
 
     const dialog = await session.evaluate(MEASURE('#stk-deck-tokens'));
     const grid = await session.evaluate(MEASURE('.stk-token-grid'));
-    const image = await session.evaluate(`(() => {
+    // The pictures come from Scryfall's image server, and a page measured the moment it loads
+    // measures images still on their way: a box of nothing that reads as a broken grid. So the
+    // first one is given time to arrive (or fail) before it is measured.
+    const image = await session.evaluate(`(async () => {
       const img = document.querySelector('.stk-token-grid img');
       if (!img) return null;
+      if (!img.complete) {
+        await new Promise(done => {
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+          setTimeout(done, 8000);
+        });
+      }
       const r = img.getBoundingClientRect();
       return { width: r.width, height: r.height, naturalWidth: img.naturalWidth, alt: img.alt };
     })()`);

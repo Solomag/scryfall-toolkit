@@ -248,7 +248,9 @@
         cardImages: ['edhrecSuggestions', 'deckSearch'], setDeckResultsView: ['edhrecSuggestions', 'deckSearch']
       };
       if (!/^\/(?:@[^/]+\/)?decks\//.test(location.pathname)) return reply(false, 'Not a deck page');
-      if (!settings.deckEditorTools || !NEEDS[name].some(feature => settings[feature])) return reply(false, 'That feature is off');
+      // A name with no entry needs a feature that does not exist, so it is refused like one
+      // that is off, rather than thrown on inside the message listener.
+      if (!settings.deckEditorTools || !(NEEDS[name] || []).some(feature => settings[feature])) return reply(false, 'That feature is off');
       // And a ceiling on how often: the modules make a handful of requests per action, so a
       // page asking for more than 240 in a minute is not one of them.
       const now = Date.now();

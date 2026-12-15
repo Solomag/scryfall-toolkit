@@ -2413,6 +2413,8 @@ async function attributeLanguageTest() {
   const token = document.getElementById('cardtraderToken');
   const price = document.getElementById('price-usd');
   const toggle = document.getElementById('diagnosticsToggle');
+  assertEqual(document.getElementById('diagnosticsPanel').hidden, true,
+    'diagnostics starts closed, so the first click below opens it');
   const cyrillic = /[Ѐ-ӿ]/;
   assert(cyrillic.test(help.getAttribute('aria-label')) && cyrillic.test(shot.title),
     'the Russian page starts with Russian names');
