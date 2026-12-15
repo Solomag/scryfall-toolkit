@@ -2219,6 +2219,10 @@ async function lockedDependentsTest() {
   cardClip.checked = false;
   fireEvent(cardClip, 'change');
   assertEqual([format.disabled, plus.disabled], [true, true], 'turning CardClip off locks the copy format and the plus button');
+  assertEqual([document.getElementById('clipboardPanel').hidden, document.getElementById('clipboardOff').hidden], [true, false],
+    'and the section folds to one line that says it is off');
+  assert(document.getElementById('clipboard').closest('.section-head'),
+    'CardClip is one feature, so its switch is in the section heading');
   assertEqual(mock.state.clipboard, false, 'the CardClip switch persists');
   cardClip.checked = true;
   fireEvent(cardClip, 'change');
@@ -2232,6 +2236,9 @@ async function lockedDependentsTest() {
   assertEqual([document.getElementById('cardTags').disabled, document.getElementById('artTags').disabled,
     document.getElementById('relationships').disabled], [true, true, true], 'turning tags off locks their kinds');
   assertEqual(kinds.hidden, false, 'and the block around them stays in view, so the reader sees what the switch holds');
+  assertEqual([...kinds.querySelectorAll('label.chip > input[type=checkbox]')].map(input => input.id),
+    ['cardTags', 'artTags', 'relationships'], 'the kinds are chips, each a real checkbox inside its label');
+  assertEqual(kinds.getAttribute('role'), 'group', 'and the row is a named group for a screen reader');
   assertEqual(taggerLink.disabled, false, 'the Tagger link stays available on its own');
   assertEqual(taggerLink.checked, false, 'and keeps its own value');
 
@@ -2243,6 +2250,9 @@ async function lockedDependentsTest() {
   const cleanUp = ['cleanUpLandsInSingleton', 'sortEntriesPrimary', 'insertSortingHeadings'];
   const locked = ids => ids.map(id => q(id).disabled);
   assertEqual(q('deckEditorTools').checked, false, 'the deck editor module is off on a page with nothing stored');
+  assert(q('deckEditorTools').closest('.section-head'), 'the module\'s switch is in its section heading');
+  assertEqual([q('deckEditorList').hidden, q('deckEditorOff').hidden], [true, false],
+    'off, the section is one line saying so, and the three tools are not on show');
   assertEqual([...locked(tools), ...locked(cleanUp)], [true, true, true, true, true, true],
     'and its three tools and the cleanup\'s settings are locked under it');
   q('deckEditorTools').checked = true;
@@ -2250,6 +2260,8 @@ async function lockedDependentsTest() {
   assertEqual(mock.state.deckEditorTools, true, 'the module switch persists');
   assertEqual([...locked(tools), ...locked(cleanUp)], [false, false, false, false, false, false],
     'turning the module on releases the tools, and the cleanup\'s settings with the cleanup on');
+  assertEqual([q('deckEditorList').hidden, q('deckEditorOff').hidden], [false, true], 'and shows them');
+
   q('deckCleanUpImprover').checked = false;
   fireEvent(q('deckCleanUpImprover'), 'change');
   assertEqual([...locked(tools), ...locked(cleanUp)], [false, false, false, true, true, true],

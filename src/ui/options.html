@@ -51,11 +51,13 @@
 <label class="feature-main"><input type="checkbox" id="tags"> Теги</label>
 <button type="button" class="feature-help" data-help="tags" aria-haspopup="dialog" title="Что это">?</button>
 </div>
-<!-- Which tags: always open under the switch they belong to, and locked while it is off. -->
-<div class="feature-panel" id="tagKinds">
-<label class="feature-main"><input type="checkbox" id="cardTags"> Card Tags</label>
-<label class="feature-main"><input type="checkbox" id="artTags"> Art Tags</label>
-<label class="feature-main"><input type="checkbox" id="relationships"> Связанные карты</label>
+<!-- Which tags: a row of chips under the switch they belong to, each a real checkbox drawn as a
+     chip that is filled and ticked while on. They stay in view and are dimmed while tags are off,
+     so the reader sees what the switch holds. -->
+<div class="chip-row" id="tagKinds" role="group" aria-label="Какие теги показывать">
+<label class="chip"><input type="checkbox" id="cardTags"> Card Tags</label>
+<label class="chip"><input type="checkbox" id="artTags"> Art Tags</label>
+<label class="chip"><input type="checkbox" id="relationships"> Связанные карты</label>
 </div>
 <div class="feature-row">
 <label class="feature-main"><input type="checkbox" id="taggerSearchLinks"> Ссылка на Tagger поверх карт в результатах поиска</label>
@@ -63,19 +65,18 @@
 </div>
 </div>
 </section>
+<!-- A section that is one feature has its switch in its heading. Off, the section folds to one
+     line saying so; on, its settings are there with no indent, because they are the section. -->
 <section id="cardclipGroup"><div class="section-head"><h2>CardClip</h2>
-<button type="button" class="shot-button" data-shot="cardclip" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
-<div class="feature-list">
-<div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="clipboard"> CardClip</label>
+<button type="button" class="shot-button" data-shot="cardclip" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button>
 <button type="button" class="feature-help" data-help="clipboard" aria-haspopup="dialog" title="Что это">?</button>
-</div>
-<div class="feature-panel" id="clipboardPanel">
+<input type="checkbox" class="head-switch" id="clipboard" aria-label="CardClip"></div>
+<div class="section-body" id="clipboardPanel">
 <label for="exportFormat">Формат копирования</label>
 <select id="exportFormat"><option value="names">Только название карты</option><option value="moxfield">Название карты (SET) номер</option></select>
 <label class="feature-main"><input type="checkbox" id="printAddButtons"> Плюс для отдельного издания при наведении в полном списке</label>
 </div>
-</div>
+<p class="section-off" id="clipboardOff" hidden>Выключено.</p>
 </section>
 <section id="additionalSection"><div class="section-head"><h2>Дополнительная информация</h2>
 <button type="button" class="shot-button" data-shot="additional" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
@@ -296,12 +297,12 @@
      own switch under it and is locked while the module is off. With the module off its scripts
      are not loaded into Scryfall at all (the worker registers them only while it is on), so a
      change here applies from the next load of a Scryfall page. -->
-<section id="deckEditorGroup"><h2>Редактор колод</h2>
-<div class="feature-row module-row">
-<label class="feature-main"><input type="checkbox" id="deckEditorTools"> Инструменты редактора колод</label>
+<section id="deckEditorGroup"><div class="section-head"><h2>Редактор колод</h2>
 <button type="button" class="feature-help" data-help="deckEditorTools" aria-haspopup="dialog" title="Что это">?</button>
-</div>
-<div class="feature-list" id="deckEditorList">
+<input type="checkbox" class="head-switch" id="deckEditorTools" aria-label="Инструменты редактора колод"></div>
+<p class="section-off" id="deckEditorOff" hidden>Выключено. Скрипты модуля не загружаются на страницы Scryfall.</p>
+<div class="feature-list section-body" id="deckEditorList">
+
 <!-- EDHREC suggestions need a host that is asked for only from a click. The permission chip is
      that click: it appears only while the feature is on without the access it needs, and the
      page never asks on its own. A limited mode is the case where only part of the access is

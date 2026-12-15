@@ -32,6 +32,8 @@ const resolveSettingsLanguage = value => {
     'Страница карты': 'Card page', 'Цены и платформы': 'Prices and platforms', 'Колоды': 'Decks',
     'Редактор колод': 'Deck editor', 'О расширении': 'About', 'Пример': 'Preview',
     'Страница колоды': 'Deck page', 'Инструменты редактора колод': 'Deck editor tools',
+    'Выключено.': 'Off.',
+    'Выключено. Скрипты модуля не загружаются на страницы Scryfall.': 'Off. The module\'s scripts are not loaded into Scryfall pages.',
     'Дополнительный модуль для редактора колод Scryfall: улучшенный Clean Up с сортировкой, поиск Scryfall и рекомендации EDHREC.': 'An optional module for Scryfall\'s deck editor: an improved Clean Up with sorting, Scryfall search and EDHREC recommendations.',
     'Пока модуль выключен, его скрипты не загружаются на страницы Scryfall. Включённый модуль начинает работать после перезагрузки открытых вкладок Scryfall; каждый инструмент включается своим переключателем.': 'While the module is off, its scripts are not loaded into Scryfall pages. Once it is on, it works after open Scryfall tabs are reloaded; each tool has its own switch.',
     'Как в браузере': 'As in the browser',

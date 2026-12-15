@@ -36,10 +36,28 @@ section{padding:18px;margin:0 0 15px;background:#2d2c34;border:1px solid #514858
    page; these are a choice of a few words. */
 section>select,section>input[type=text]{max-width:440px}
 .field-head label{flex:1 1 auto;margin:0}
-/* The deck editor module's own switch: the one row that decides whether the rows under it do
-   anything, framed so it reads as over them rather than as one more of them. */
-.feature-row.module-row{margin:0 0 10px;padding:4px 12px;background:#34303c;border:1px solid #6d5f72;border-radius:6px}
-.module-row .feature-main{font-weight:600}
+/* A section that is one feature (CardClip, the deck editor module) has its switch in its heading,
+   on the right edge where every row's switch-side buttons end. Off, the section's body is hidden
+   and one line says so; on, the body is the section's own content, not indented under a row. */
+.section-head .head-switch{margin-left:4px}
+.section-body{margin-top:10px}
+.section-body[hidden],.section-off[hidden]{display:none}
+.section-body>label{display:flex;align-items:center;gap:11px;margin:12px 0 0;font-size:13px;color:#d7c8d8}
+.section-body>label:first-child{margin-top:0}
+.section-body>select{width:auto;min-width:190px;max-width:260px;margin-top:4px}
+.section-off{margin:8px 0 0;font-size:13px;color:#bdb6c2}
+/* The kinds of a feature (which tags to show): a row of chips under the switch they belong to,
+   lined up with its words. Each chip is a real checkbox, kept for the keyboard and screen
+   readers and drawn as nothing; the label is the chip, filled and ticked while it is on. */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px 51px}
+.chip-row label.chip{position:relative;margin:0;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid #6b6474;border-radius:999px;font-size:13px;color:#cfc8d8;cursor:pointer;user-select:none}
+.chip-row label.chip input[type=checkbox]{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+.chip-row label.chip::before{content:"";display:none;width:9px;height:5px;margin:-3px 1px 0 0;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.chip-row label.chip:has(input:checked){background:#7b5c8c;border-color:#a98cbb;color:#fff}
+.chip-row label.chip:has(input:checked)::before{display:block}
+.chip-row label.chip:hover{border-color:#a98cbb}
+.chip-row label.chip:has(input:focus-visible){outline:2px solid #c9a4d5;outline-offset:2px}
+.chip-row label.chip:has(input:disabled){opacity:.45;cursor:default}
 @media (max-width:760px){
   .layout{grid-template-columns:minmax(0,1fr);gap:12px}
   .tabs{flex-direction:row;position:static;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scrolling:touch}

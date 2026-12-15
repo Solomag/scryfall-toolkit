@@ -651,9 +651,9 @@ chrome.storage.local.get(defaults, values => {
   // locks its three tools, and Clean Up locks its own settings, so those are locked when either
   // switch above them is off. A master that is itself locked counts as off.
   const lockGroups = [
-    { master: 'clipboard', inside: ['exportFormat', 'printAddButtons'] },
+    { master: 'clipboard', inside: ['exportFormat', 'printAddButtons'], body: 'clipboardPanel', off: 'clipboardOff' },
     { master: 'tags', inside: ['cardTags', 'artTags', 'relationships'] },
-    { master: 'deckEditorTools', inside: ['edhrecSuggestions', 'deckSearch', 'deckCleanUpImprover'] },
+    { master: 'deckEditorTools', inside: ['edhrecSuggestions', 'deckSearch', 'deckCleanUpImprover'], body: 'deckEditorList', off: 'deckEditorOff' },
     { master: 'deckCleanUpImprover', inside: ['cleanUpLandsInSingleton', 'sortEntriesPrimary', 'insertSortingHeadings'] }
   ];
   const applyLocks = () => {
@@ -664,8 +664,16 @@ chrome.storage.local.get(defaults, values => {
     }
     for (const group of lockGroups) {
       for (const id of group.inside) document.getElementById(id).disabled = locked.has(id);
+      // A section whose switch is in its heading folds while it is off: its body goes and one
+      // line says it is off.
+      if (group.body) {
+        const on = document.getElementById(group.master).checked;
+        document.getElementById(group.body).hidden = !on;
+        document.getElementById(group.off).hidden = on;
+      }
     }
   };
+
   for (const group of lockGroups) document.getElementById(group.master).addEventListener('change', applyLocks);
   applyLocks();
   // The deck modules run against Scryfall's application internals, and every hook they need is
