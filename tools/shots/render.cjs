@@ -170,7 +170,7 @@ function copyPage(pageFile, outFile, { stub = null, css = [], storage = {} } = {
 // extension would photograph a page with none of our panels on it, or worse, the panels
 // the tool placed by hand, and call it real. See tools/shots/extension.cjs.
 class Session {
-  constructor({ extension = null, headless = true } = {}) {
+  constructor({ extension = null, headless = true, extraArgs = [] } = {}) {
     this.extension = extension;
     this.chrome = extension ? findChromeForTesting() : findChrome();
     this.dir = path.join(os.tmpdir(), 'stk-shot-profile-' + process.pid + '-' + (++Session.count));
@@ -190,6 +190,7 @@ class Session {
     if (headless) args.unshift('--headless=new');
     if (extension) args.push('--load-extension=' + extension, '--disable-extensions-except=' + extension);
     else args.push('--disable-extensions');
+    if (extraArgs.length) args.push(...extraArgs);
     args.push('about:blank');
     this.child = spawn(this.chrome, args, { stdio: ['ignore', 'ignore', 'ignore'] });
     this.nextId = 1;
