@@ -141,8 +141,12 @@ Android floor is 142 — the versions where `data_collection_permissions` is rea
 >
 > The extension adds panels to Scryfall card pages and, for the three deck tools, to Scryfall's deck
 > editor. Those tools run in the page's own world (`world: "MAIN"`) because they read
-> `window.Scryfall` and `window.ScryfallAPI`, Scryfall's own application internals; they are on by
-> default and each has its own switch on the options page.
+> `window.Scryfall` and `window.ScryfallAPI`, Scryfall's own application internals. They are one
+> optional module, off for new installs: none of its scripts is loaded until the reader turns the
+> module on in the options page, and each tool has its own switch under it. The module's scripts
+> are registered with `scripting.registerContentScripts` when it is turned on and unregistered
+> when it is turned off — that is the only use of the `scripting` permission, and the scripts are
+> files inside the package.
 >
 > What it transmits is declared in
 > `browser_specific_settings.gecko.data_collection_permissions` and matches `PRIVACY.md` request by
