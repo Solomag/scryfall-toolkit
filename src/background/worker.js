@@ -486,8 +486,8 @@ async function migrateDeckEditorTools(reason) {
 // Every start of the worker. onInstalled is where the migration normally runs; this covers an
 // update whose onInstalled never came (one installed while the extension was disabled, a worker
 // that failed its first start). The switch is missing, yet the store shows an older install:
-// tagIndexes is written after every install and update, the tools' own keys by a reader who
-// changed one. A fresh install has none of them when its worker first starts, and its own
+// tagIndexes, written by the tag download that runs on install, on update and weekly, or the
+// tools' own keys, written by a reader who changed one. A fresh install has none of them when its worker first starts, and its own
 // onInstalled turns the module off.
 const DECK_EDITOR_OLD_INSTALL = ['tagIndexes', 'deckPollAsked', ...Object.keys(DECK_EDITOR_LEGACY)];
 async function startDeckEditorModule() {
