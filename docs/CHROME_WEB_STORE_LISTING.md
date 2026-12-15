@@ -276,9 +276,9 @@ Ready in `store-assets/`, each exactly **1280×800** (PNG), in English:
 | --- | --- |
 | `store-assets/01-card-page.png` | a live card page on scryfall.com with the extension loaded: the dark theme, the prints with their finish marks, the extra formats in the legality block, the card tags, and the clipboard toolbar in the corner |
 | `store-assets/02-search-clipboard.png` | a live search page: three cards added with their own add buttons, and the clipboard list opened beside the page, over no card |
-| `store-assets/03-settings-01-of-03.png` | the settings page from the header through General, Tags, and CardClip |
-| `store-assets/04-settings-02-of-03.png` | Visibility (the platform table, the prices, the shop block) and Additional info |
-| `store-assets/05-settings-03-of-03.png` | Legality, Scryfall Deckbuilder, Diagnostics, and Credits |
+| `store-assets/03-settings-01-of-03.png` | the settings page on its Card page tab: the tab list down the left, and Tags (opened under its arrow), CardClip and Additional info as rows with a name, a **?**, a switch and an arrow |
+| `store-assets/04-settings-02-of-03.png` | the Prices and platforms tab: the platform table with Arena off and Magic Online's Prints table place off, the prices and the shop block |
+| `store-assets/05-settings-03-of-03.png` | the Deck editor tab with the module on: its three tools under it, and Diagnostics folded below |
 
 **The first two are scryfall.com itself.** `tools/make-store-shots.cjs` loads the repository
 as an unpacked extension in Chrome for Testing (`npm run cft` installs it — stable Chrome
@@ -287,75 +287,40 @@ captures the browser's viewport at 1280×800. Nothing is cropped, scaled or draw
 cards keep their copyright and artist lines, and the search is one row of cards so the
 clipboard list sits on the page rather than on top of a card.
 
-The three settings tiles come from one real capture of the settings page
-(`store-assets/settings-page-full.png`, 1280×2921), so nothing is repeated or cropped
-away between them. Each tile is scaled uniformly to 800 rows and the margins continue
-the page's own colour, so no screenshot is stretched.
+The three settings pictures are three tabs of the real settings page — the real stylesheet
+and the real script, rendered from `src/ui/options.html` — each taken at the store's own
+1280×800, so nothing is cut, scaled or stretched. They used to be cut from one tall capture of
+the whole page; since the page became tabs there is no whole page, and a tab at window size is
+what a reader actually sees. The deck editor module is stored as on for the third, because off
+its tab is one line saying so.
 
-The capture is taken with Arena switched off and with Magic Online's Prints table place
-switched off, because those are the two states the table has to be able to show and a
-capture of the defaults shows neither: with everything ticked, the three muted boxes of a
-platform that is off and the box that is merely unticked beside them are both invisible, and
-the table looks like twelve identical boxes. `tools/make-store-shots.cjs` reaches both by
-pressing the boxes and firing their own `change` events, so the stored value, the row and the
-boxes agree the way they do on the page; a capture made by setting `checked` and stopping
-there would be a picture of a state this build cannot be in.
+The Prices and platforms tab is taken with Arena switched off and with Magic Online's Prints
+table place switched off, because those are the two states the table has to be able to show and
+a capture of the defaults shows neither: with everything ticked, the three muted boxes of a
+platform that is off and the box that is merely unticked beside them are both invisible.
+`tools/make-store-shots.cjs` reaches both by pressing the boxes and firing their own `change`
+events, so the stored value, the row and the boxes agree the way they do on the page.
 
-It also waits half a second before it captures. Every box transitions its background over
+It also waits half a second before each capture. Every box transitions its background over
 150ms, and a capture taken on the next round trip catches all of them mid-fade — a picture of
-neither state, in which an unticked box reads as a filled square. That was not a guess: the
-first capture after the Visibility section was rebuilt showed exactly that, and the colours were
-sampled out of the PNG and matched against `#7b5c8c` at 42% before the cause was believed.
+neither state, in which an unticked box reads as a filled square.
 
-**Additional info is a list of features, so the capture shows it as one.** Every panel is
-collapsed, which is how the page opens and the only way the list reads as a list; the capture
-deliberately does not open one, because a picture of an open panel is a picture of a state a
-reader has to ask for. CardTrader is shown unconnected, which is its state on a machine that has
-never had a token — the row is the name, the state and a button, with no switch to mistake for a
-working feature.
-
-**The heights move together, so a small change moves all five pictures.** The tile height
-is the page height divided by five and rounded up, so a section added since the pictures
-were last taken does not push one block down into the next tile - it changes the band for
-every tile, and moves the last section out of tile four and into tile five without a
-line of the settings page changing name. The row descriptions above were read off the
-pictures again after the deck section was rebuilt — its paragraphs went behind the rows' "?"
-and the deck-module report moved into a collapsed Diagnostics section at the bottom, which
-took the section from a form to a list and moved a boundary across every tile — and the height
-quoted in this document is checked against the PNG rather than trusted.
-
-**The row descriptions are read off the pictures, and they go stale the moment the page
-changes.** Two rounds of refactoring moved everything between them — the pictures went from
-the body of the page into the "?" dialogs, which took about a thousand pixels out of it —
-and the descriptions went on describing where the sections used to be. The dimensions and
-the file names are checked by the test suite; what each tile *shows* is not, because
-reading a picture is a job for a person and a regex cannot do it.
-
-The capture is rendered from `src/ui/options.html` by the tool below: the real page,
-with the real stylesheet and the real script, at 1280 pixels wide and as tall as it
-turns out to be. That is the point of doing it this way — the paragraph this replaces
-told a reader to rebuild the tiles from a capture, and the capture itself could only
-be taken by hand, so the screenshots drifted out of date with the page every time the
-page changed.
+**What each picture shows is read off the pictures, and it goes stale the moment the page
+changes.** The sizes and the file names are checked by the test suite; what each one *shows*
+is not, because reading a picture is a job for a person and a regex cannot do it.
 
 ```
 node tools/make-store-shots.cjs
-powershell -File store-assets/make-store-shots.ps1 -Source store-assets/settings-page-full.png -OutDir store-assets -Tiles 3 -FirstSlot 3
 ```
 
-The first command needs Chrome or Edge on the machine and finds either; set
-`STK_CHROME` if it is somewhere unusual. The second needs nothing but PowerShell,
-because cutting the tiles means resampling an image and this project has no image
-library.
+It needs Chrome or Edge on the machine and finds either; set `STK_CHROME` if it is somewhere
+unusual. The two scryfall.com pictures also need Chrome for Testing (`npm run cft`).
 
-**The page the capture shows** is the one a reader lands on: the "?" beside each section
+**The page the pictures show** is the one a reader lands on: the "?" beside each feature
 is part of it, and the pictures it opens are made by `node tools/make-feature-shots.cjs`
-from the feature files themselves — see the note on them below. The pictures sit behind
-the "?" rather than in the page because five large images in the body pushed the settings
-they explain off the bottom of the page, and the point of the settings page is the
-settings.
+from the feature files themselves — see the note on them below.
 
-The store accepts up to 5 screenshots, and five is what covers the whole page.
+The store accepts up to 5 screenshots: two of scryfall.com and three of the settings.
 
 ### The illustrations in the settings
 

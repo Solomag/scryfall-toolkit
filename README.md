@@ -83,7 +83,7 @@ To update, replace the folder's contents and press **Reload** on the extension. 
 
 The toolbar button opens a popup with the switches you reach for most — theme, tags, clipboard, EDHREC — and a link to the full settings page. Every section that changes a Scryfall page has a **?** that shows where on the page its panel goes.
 
-![The settings page: General, Tags and CardClip, with the "?" beside each heading](store-assets/readme-settings.png)
+![The settings page on its Card page tab: the tabs down the left, and each feature as a row with its name, a "?", a switch and an arrow](store-assets/readme-settings.png)
 
 | Section | What is in it |
 | --- | --- |

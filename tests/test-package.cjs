@@ -276,14 +276,6 @@ function documentationTest() {
   for (const file of shots) {
     assert(fs.existsSync(path.join(ROOT, file)), `the README's picture ${file} is in the repository`);
   }
-  // A strip three times taller than it is wide reads as a line, not a picture.
-  const full = path.join(ROOT, 'store-assets', 'settings-page-full.png');
-  if (fs.existsSync(full)) {
-    const buffer = fs.readFileSync(full);
-    const height = buffer.readUInt32BE(20);
-    const width = buffer.readUInt32BE(16);
-    assert(height < width * 8, `the settings capture is a picture and not a strip (${width}x${height})`);
-  }
   // The language is stored, not guessed: the page would otherwise take it from the
   // browser, which is how an English listing ended up with Russian screenshots. The same
   // trap caught the README's card-page illustrations, because the harness they are built
@@ -301,28 +293,14 @@ function documentationTest() {
   // pictures sitting beside the switches.
   assert(!/beside a switch is the panel/.test(readme),
     'the README describes where the pictures actually are');
-  // And the tall capture is not in the README. It is right for the store, where five
-  // tiles have to come from one document, and unreadable in a README — and a page caches
-  // an image by its path, so a reader can be looking at the previous one while the file
-  // on disk is already correct.
-  assert(!/settings-page-full\.png/.test(readme),
-    'the README shows the settings page at a readable size, not the store capture');
   assert(fs.existsSync(path.join(ROOT, 'store-assets', 'readme-settings.png')),
-    'and that picture exists');
+    'the README picture of the settings page exists');
 }
 
-// The store listing's screenshots, described against the pictures themselves.
-//
-// The listing says how big the capture is and names the five tiles. Both had gone stale
-// while the capture itself was being kept current: the tiles were correct to the byte and
-// the document said 1280x4896 over a capture that was 1280x4860. Nothing in the suite
-// compared the two, because a document and a picture are different kinds of file and the
-// checks had only ever read documents.
-//
-// What this cannot check is what each tile *shows*. Two rounds of refactoring moved the
-// sections between the tiles and the descriptions went on describing where the sections
-// used to be. That is said out loud, because a check that cannot catch everything about a
-// thing should say so rather than be pointed at as if it could.
+// The store listing's screenshots, described against the pictures themselves: every one the
+// listing names exists, and every one is the size the store takes. What each picture *shows*
+// cannot be checked here — reading a picture is a job for a person — and that is said out loud,
+// because a check that cannot catch everything about a thing should say so.
 function storeShotsTest() {
   console.log('store: the listing describes the screenshots that exist');
   const listing = read('docs/CHROME_WEB_STORE_LISTING.md');
@@ -333,23 +311,14 @@ function storeShotsTest() {
     return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
   };
 
-  // The capture, and the height the document claims for it. Read out of the PNG rather
-  // than out of a tool: the document is the thing being checked, so the picture has to be
-  // the source of truth.
-  const capture = size('settings-page-full.png');
-  assertEqual(capture.width, 1280, 'the capture is 1280 wide, which is what the tiles are cut from');
-  const claimed = listing.match(/settings-page-full\.png`?,\s*(\d+)[^\d]+(\d+)/);
-  assert(claimed, "the listing states the capture's size");
-  assertEqual(Number(claimed[1]), capture.width, 'and the width it states is the width it has');
-  assertEqual(Number(claimed[2]), capture.height, 'and the height it states is the height it has');
-
-  // The five tiles: every one named by the listing, and nothing named by it that is
-  // not there. Counting the listing's references was wrong — it also refers to the full
-  // capture, which lives in the same folder and is not a tile.
+  // The five screenshots: every one named by the listing, and nothing named by it that is
+  // not there. The README's picture lives in the same folder and is not one of them.
   const named = [...new Set([...listing.matchAll(/`(store-assets\/[^`]+\.png)`/g)].map(match => match[1]))];
   const onDisk = fs.readdirSync(dir).filter(name => name.endsWith('.png'))
     .map(name => 'store-assets/' + name);
   const tiles = onDisk.filter(file => /^store-assets\/0\d-/.test(file)).sort();
+  assert(!onDisk.includes('store-assets/settings-page-full.png'),
+    'the tall capture the tiles were once cut from is gone, so nothing is cut from a stale one');
   assertEqual(tiles.length, 5, 'there are five store screenshots, which is all the store takes');
   for (const file of tiles) {
     assert(named.includes(file), `the listing names ${file}`);
@@ -360,23 +329,11 @@ function storeShotsTest() {
     assert(onDisk.includes(file), `the listing names ${file}, which exists`);
   }
 
-  // The capture has to cover the page, or a tile is cut away from something. The floor is a
-  // guard against a window-sized capture — about 1080 rows — rather than the page's height: the
-  // height itself is asserted against the PNG where the listing states it, so this only has to
-  // catch the case where the tool captured a viewport and called it a page. It was 4000, which
-  // was the page's height when it was written and would now fail on a page that is genuinely
-  // shorter — a threshold that tracks the thing it measures is not a threshold.
-  assert(capture.height > 2000,
-    'the capture is the whole page rather than a window of it (' + capture.height + ' px)');
-
-  // The README's own picture is a different file for a different reader: one screen of
-  // settings at a width that can be read, not a strip six times taller than it is wide.
+  // The README's own picture is one screen of settings at a width that can be read.
   assert(fs.existsSync(path.join(dir, 'readme-settings.png')), 'the README picture exists');
   const readmeShot = size('readme-settings.png');
   assert(readmeShot.height <= 1200,
     'and the README picture is a screen, not the whole page (' + readmeShot.height + ' px)');
-  assert(readmeShot.height < capture.height,
-    'so the store capture and the README picture are not the same file twice');
 }
 
 // The documents agreeing with each other.

@@ -111,7 +111,12 @@ const STUB = (seed = {}) => `
       }
     },
     permissions: {
-      contains(request, callback) { callback(false); },
+      // Scryfall's own hosts are in the manifest and granted at install, as in a real browser;
+      // the optional ones (EDHREC, CardTrader) are not, until someone turns their feature on.
+      contains(request, callback) {
+        callback((request.origins || []).every(origin =>
+          origin.startsWith('https://scryfall.com/') || origin.startsWith('https://www.scryfall.com/')));
+      },
       request(request, callback) { callback(false); }
     },
     tabs: { getCurrent(callback) { callback({ id: 1 }); } },

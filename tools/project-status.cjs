@@ -173,36 +173,13 @@ function check() {
     }
   }
 
-  // The store screenshots, and the one number the listing quotes about them.
-  //
-  // The listing says the five tiles come from one capture of a stated size. That number
-  // went stale for five settings and nobody noticed, because it was prose: the settings
-  // page grew, the tiles were re-cut, and the document still said the height before. A
-  // reviewer comparing the description against the pictures finds the mismatch, and so
-  // does nobody else, because the number is only ever read when the page changes.
-  //
-  // The height is in the PNG itself — bytes 16 to 23 of any PNG are the width and the
-  // height as two big-endian 32-bit integers — so this does not compare a document with a
-  // document, it compares the document with the artefact it describes. The tile count is
-  // checked the same way, because a fifth tile that stopped being produced would leave a
-  // listing pointing at files that do not exist.
+  // The store screenshots the listing names: each has to exist and be the size the store takes.
+  // The size is read out of the PNG itself — bytes 16 to 23 of any PNG are the width and the
+  // height as two big-endian 32-bit integers — so this compares the document with the
+  // artefact it describes, not with another document.
   {
     const LISTING = 'docs/CHROME_WEB_STORE_LISTING.md';
     const listing = read(LISTING);
-    const full = 'store-assets/settings-page-full.png';
-    const size = pngSize(full);
-    if (!size) {
-      problems.push(`${LISTING}: ${full} is missing or is not a PNG, so the height cannot be confirmed`);
-    } else {
-      const quoted = listing.match(/settings-page-full\.png`,\s*(\d+)[×x](\d+)/);
-      if (!quoted) {
-        problems.push(`${LISTING}: no longer states the size of ${full}, and that size is how a reader knows the tiles come from one capture`);
-      } else if (Number(quoted[2]) !== size.height) {
-        problems.push(`${LISTING}: says the capture is ${quoted[1]}x${quoted[2]}, and it is ${size.width}x${size.height}. Re-cut the tiles and fix the row descriptions, because moving one section into the next tile is the whole failure here.`);
-      } else if (Number(quoted[1]) !== size.width) {
-        problems.push(`${LISTING}: says the capture is ${size.height === size.width ? 'a square' : quoted[1]} wide and the PNG is ${size.width}`);
-      }
-    }
     // Each of the tiles the listing names has to exist, and each has to be the size the
     // store takes. A listing that points at a file nobody produced is worse than one that
     // points at an old one: the reviewer finds out at upload.
@@ -215,12 +192,12 @@ function check() {
         problems.push(`${LISTING}: ${stem}.png is ${found.width}x${found.height}; the store takes 1280x800`);
       }
     }
-    // The tiles have to be one capture cut into a whole number of pieces. The store takes
-    // at most five screenshots, so a sixth is a submission that cannot be uploaded, and a
-    // denominator that does not match the count means one of them was never named.
+    // The settings pictures are numbered as a set. The store takes at most five screenshots,
+    // so a sixth is a submission that cannot be uploaded, and a denominator that does not
+    // match the count means one of them was never named.
     const totals = new Set(tiles.map(stem => Number(stem.match(/-of-(\d+)$/)[1])));
     if (totals.size !== 1) {
-      problems.push(`${LISTING}: the tiles are numbered as ${tiles.join(' and ')}, which is not one capture cut into five`);
+      problems.push(`${LISTING}: the tiles are numbered as ${tiles.join(' and ')}, which is not one numbered set`);
     } else if (tiles.length !== [...totals][0]) {
       problems.push(`${LISTING}: the tiles say "of ${[...totals][0]}" and ${tiles.length} of them are named, so one was never made or never listed`);
     } else if (tiles.length > 5) {
