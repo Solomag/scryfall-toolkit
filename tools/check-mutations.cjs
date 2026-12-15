@@ -427,9 +427,9 @@ const MUTATIONS = [
     name: 'the feature row restates a layout the page already gives it',
     file: 'optionsCss',
     run: 'test-options',
-    find: '.feature-main{flex:1 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}',
-    replace: '.feature-main{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}',
-    expect: 'and does not restate the flex, the centring or the gap'
+    find: '.feature-main{flex:0 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}',
+    replace: '.feature-main{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}',
+    expect: 'the name is a plain label, with no layout of its own to restate'
   },
   {
     // The bug a reader reported, restored: the shop map read by its key instead of by its value.

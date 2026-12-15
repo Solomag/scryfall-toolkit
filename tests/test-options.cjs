@@ -863,24 +863,26 @@ assert(!/\.pair-caption\{[^}]*grid-column/.test(css) && !/\.pair-row\{/.test(css
   'and no caption column at all, which is the wide grey gap removed rather than restyled');
 assert(/\.caster-row\{[^}]*margin:24px/.test(css),
   'the Caster marker is 24px under the prices, with no heading of its own over one box');
-// Additional info: a row per feature, the settings behind a button, and the panel indented.
+// Every feature row: the name and its help on the left, and on the right edge, in one order, a
+// state or a permission, the switch and the arrow that opens the settings.
 assert(/\.feature-row\{[^}]*min-height:40px/.test(css) && /\.feature-row\{[^}]*display:flex/.test(css),
   'a feature row is 40px tall and lays its label and its buttons out on one line');
-assert(/\.feature-main\{[^}]*flex:1 1 auto/.test(css),
-  'the label takes the free space, which is what puts every "Настроить" on the same right edge');
-// And it does not restate the layout the page's own label rule already gives a label holding a
-// checkbox. That rule is more specific, so a `gap:10px` here would be a number the browser never
-// uses — a rule that reads as if it were doing something and is not.
+assert(/\.feature-end\{[^}]*margin-left:auto/.test(css),
+  'the switch and the arrow are pushed to the right edge, the same edge on every row');
 assert(!/\.feature-main\{[^}]*\bgap:/.test(css) && !/\.feature-main\{[^}]*\bdisplay:/.test(css),
-  'and does not restate the flex, the centring or the gap, which come from the page-wide label rule');
-assert(/\.feature-panel\{[^}]*margin:2px 0 12px 28px/.test(css),
-  'a panel is indented from the row it belongs to, which is how a reader sees what it belongs to');
+  'the name is a plain label, with no layout of its own to restate');
+assert(/\.feature-row \.feature-toggle\{[^}]*font-size:0/.test(css),
+  'the disclosure in a row is an arrow, its word kept for a screen reader');
+assert(/\.feature-panel>label:has\(> input\[type=checkbox\]\)\{[^}]*flex-direction:row-reverse/.test(css),
+  'a switch inside a panel is on the right too');
+assert(/\.feature-panel\{[^}]*border:1px solid/.test(css) && !/\.feature-panel\{[^}]*28px/.test(css),
+  'a panel is a framed inset under its row, not an indent');
 assert(/\.feature-panel\[hidden\]\{display:none\}/.test(css),
   'and hidden really hides it: the page sets `display` on the controls inside, which would beat ' +
   'the browser\'s own rule for the hidden attribute');
 assert(/\.feature-panel select\{[^}]*max-width:260px/.test(css),
   'a select in a panel is capped in width rather than stretched across the card');
-assert(/\.feature-main\.is-unconnected input\{display:none\}/.test(css),
+assert(/#cardtraderRow:has\(\.is-unconnected\) input\[type=checkbox\]\{display:none\}/.test(css),
   'and CardTrader without a token hides its switch rather than disabling it');
 assert(/\.shot-notes\{[^}]*border-bottom/.test(css),
   'and the notes that used to sit on the page now have a place in the "?" dialog');
@@ -1546,9 +1548,9 @@ async function deckbuilderSectionTest() {
   // worst case of a page that reads as finished.
   const ru = loadOptions({ settingsLanguage: 'ru' });
   const en = loadOptions({ settingsLanguage: 'en' });
-  assertEqual(ru.document.getElementById('deckLegality').parentElement.textContent.trim(),
+  assertEqual(ru.document.querySelector('label[for=deckLegality]').textContent.trim(),
     'Проверять допустимость карт в Commander', 'the row reads its Russian name in Russian');
-  assertEqual(en.document.getElementById('deckLegality').parentElement.textContent.trim(),
+  assertEqual(en.document.querySelector('label[for=deckLegality]').textContent.trim(),
     'Check individual cards for Commander legality', 'and its English name in English');
 }
 
@@ -2219,10 +2221,10 @@ async function lockedDependentsTest() {
   cardClip.checked = false;
   fireEvent(cardClip, 'change');
   assertEqual([format.disabled, plus.disabled], [true, true], 'turning CardClip off locks the copy format and the plus button');
-  assertEqual([document.getElementById('clipboardPanel').hidden, document.getElementById('clipboardOff').hidden], [true, false],
-    'and the section folds to one line that says it is off');
-  assert(document.getElementById('clipboard').closest('.section-head'),
-    'CardClip is one feature, so its switch is in the section heading');
+  assertEqual(document.getElementById('clipboardPanel').hidden, true,
+    'the switch does not open or close the settings: the arrow does');
+  assert(document.getElementById('clipboard').closest('.feature-end'),
+    'CardClip is a row like every other feature, its switch on the right edge');
   assertEqual(mock.state.clipboard, false, 'the CardClip switch persists');
   cardClip.checked = true;
   fireEvent(cardClip, 'change');
@@ -2235,10 +2237,12 @@ async function lockedDependentsTest() {
   fireEvent(tags, 'change');
   assertEqual([document.getElementById('cardTags').disabled, document.getElementById('artTags').disabled,
     document.getElementById('relationships').disabled], [true, true, true], 'turning tags off locks their kinds');
-  assertEqual(kinds.hidden, false, 'and the block around them stays in view, so the reader sees what the switch holds');
-  assertEqual([...kinds.querySelectorAll('label.chip > input[type=checkbox]')].map(input => input.id),
-    ['cardTags', 'artTags', 'relationships'], 'the kinds are chips, each a real checkbox inside its label');
-  assertEqual(kinds.getAttribute('role'), 'group', 'and the row is a named group for a screen reader');
+  assertEqual(kinds.hidden, true, 'the kinds are behind the arrow of the Tags row, closed when the page opens');
+  document.getElementById('tagsToggle').click();
+  assertEqual(kinds.hidden, false, 'and the arrow opens them whatever the switch says');
+  assertEqual([...kinds.querySelectorAll('label > input[type=checkbox]')].map(input => input.id),
+    ['cardTags', 'artTags', 'relationships'], 'each kind a switch inside its own label');
+  assertEqual(kinds.getAttribute('role'), 'group', 'and the panel is a named group for a screen reader');
   assertEqual(taggerLink.disabled, false, 'the Tagger link stays available on its own');
   assertEqual(taggerLink.checked, false, 'and keeps its own value');
 
@@ -2250,7 +2254,7 @@ async function lockedDependentsTest() {
   const cleanUp = ['cleanUpLandsInSingleton', 'sortEntriesPrimary', 'insertSortingHeadings'];
   const locked = ids => ids.map(id => q(id).disabled);
   assertEqual(q('deckEditorTools').checked, false, 'the deck editor module is off on a page with nothing stored');
-  assert(q('deckEditorTools').closest('.section-head'), 'the module\'s switch is in its section heading');
+  assert(q('deckEditorTools').closest('.feature-row'), 'the module\'s switch is the first row of its section');
   assertEqual([q('deckEditorList').hidden, q('deckEditorOff').hidden], [true, false],
     'off, the section is one line saying so, and the three tools are not on show');
   assertEqual([...locked(tools), ...locked(cleanUp)], [true, true, true, true, true, true],

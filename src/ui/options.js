@@ -651,7 +651,7 @@ chrome.storage.local.get(defaults, values => {
   // locks its three tools, and Clean Up locks its own settings, so those are locked when either
   // switch above them is off. A master that is itself locked counts as off.
   const lockGroups = [
-    { master: 'clipboard', inside: ['exportFormat', 'printAddButtons'], body: 'clipboardPanel', off: 'clipboardOff' },
+    { master: 'clipboard', inside: ['exportFormat', 'printAddButtons'] },
     { master: 'tags', inside: ['cardTags', 'artTags', 'relationships'] },
     { master: 'deckEditorTools', inside: ['edhrecSuggestions', 'deckSearch', 'deckCleanUpImprover'], body: 'deckEditorList', off: 'deckEditorOff' },
     { master: 'deckCleanUpImprover', inside: ['cleanUpLandsInSingleton', 'sortEntriesPrimary', 'insertSortingHeadings'] }
@@ -664,8 +664,8 @@ chrome.storage.local.get(defaults, values => {
     }
     for (const group of lockGroups) {
       for (const id of group.inside) document.getElementById(id).disabled = locked.has(id);
-      // A section whose switch is in its heading folds while it is off: its body goes and one
-      // line says it is off.
+      // The deck editor module hides its tools while it is off, and one line under its switch
+      // says so.
       if (group.body) {
         const on = document.getElementById(group.master).checked;
         document.getElementById(group.body).hidden = !on;

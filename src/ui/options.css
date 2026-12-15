@@ -36,28 +36,11 @@ section{padding:18px;margin:0 0 15px;background:#2d2c34;border:1px solid #514858
    page; these are a choice of a few words. */
 section>select,section>input[type=text]{max-width:440px}
 .field-head label{flex:1 1 auto;margin:0}
-/* A section that is one feature (CardClip, the deck editor module) has its switch in its heading,
-   on the right edge where every row's switch-side buttons end. Off, the section's body is hidden
-   and one line says so; on, the body is the section's own content, not indented under a row. */
-.section-head .head-switch{margin-left:4px}
-.section-body{margin-top:10px}
+/* The deck editor module's switch is the section's first row; while it is off the rows under
+   it are hidden and one line says so. */
 .section-body[hidden],.section-off[hidden]{display:none}
-.section-body>label{display:flex;align-items:center;gap:11px;margin:12px 0 0;font-size:13px;color:#d7c8d8}
-.section-body>label:first-child{margin-top:0}
-.section-body>select{width:auto;min-width:190px;max-width:260px;margin-top:4px}
-.section-off{margin:8px 0 0;font-size:13px;color:#bdb6c2}
-/* The kinds of a feature (which tags to show): a row of chips under the switch they belong to,
-   lined up with its words. Each chip is a real checkbox, kept for the keyboard and screen
-   readers and drawn as nothing; the label is the chip, filled and ticked while it is on. */
-.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px 51px}
-.chip-row label.chip{position:relative;margin:0;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid #6b6474;border-radius:999px;font-size:13px;color:#cfc8d8;cursor:pointer;user-select:none}
-.chip-row label.chip input[type=checkbox]{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
-.chip-row label.chip::before{content:"";display:none;width:9px;height:5px;margin:-3px 1px 0 0;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg)}
-.chip-row label.chip:has(input:checked){background:#7b5c8c;border-color:#a98cbb;color:#fff}
-.chip-row label.chip:has(input:checked)::before{display:block}
-.chip-row label.chip:not(:has(input:disabled)):hover{border-color:#a98cbb}
-.chip-row label.chip:has(input:focus-visible){outline:2px solid #c9a4d5;outline-offset:2px}
-.chip-row label.chip:has(input:disabled){opacity:.45;cursor:default}
+#deckEditorList{margin-top:4px;padding-top:4px;border-top:1px solid #4d4656}
+.section-off{margin:0;padding:8px 0 4px;font-size:13px;color:#bdb6c2}
 @media (max-width:760px){
   .layout{grid-template-columns:minmax(0,1fr);gap:12px}
   .tabs{flex-direction:row;position:static;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
@@ -231,18 +214,26 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .feature-list{margin:0}
 /* 40px a line, and the line may wrap: a label is a sentence and a narrow window makes it two
    lines, which is better than a sentence clipped or a row that grows unevenly. */
-.feature-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:1px 0}
+.feature-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 0;border-top:1px solid #3d3846}
+.feature-list>.feature-row:first-child{border-top:0}
 /* The row's own layout — flex, centred, 11px between a box and its words — is the page's own
    `label:has(> input[type=checkbox])` rule, which is what every switch on this page already
    sits in and which beats this rule on specificity. Restating those three properties here would
    be a rule that never applies, so only what this rule actually wins is written: the label takes
    the free space, so the button lands on the common right edge. */
-.feature-main{flex:1 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}
+.feature-main{flex:0 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}
+/* Everything that acts on the feature sits on the right edge, in one order on every row: a
+   state or a permission, the switch, the arrow that opens the settings. The help belongs to
+   the name and sits beside it. */
+.feature-end{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:10px}
+/* A row with nothing to open keeps the arrow's place empty, so every switch on the page is in
+   one column. */
+.feature-end:not(:has(.feature-toggle))::after{content:"";flex:0 0 28px}
 /* CardTrader's name is two words in a half-width column with a state and a button beside it.
    Squeezed, the name broke under itself; now the name keeps its line and the state and the
    button go to the next one when the three do not fit. */
-#cardtraderRow{flex-wrap:wrap}
-#cardtraderMain{flex:1 0 auto;white-space:nowrap}
+#cardtraderRow{flex-wrap:wrap;margin-top:10px}
+#cardtraderMain{white-space:nowrap}
 /* The connection state, which is a fact about the feature rather than a control: it sits
    between the name and the button and never takes the room the name needs. */
 .feature-state{flex:0 0 auto;font-size:13px;color:#bdb6c2;white-space:nowrap}
@@ -253,6 +244,14 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
   border-radius:4px;cursor:pointer;font-size:13px;line-height:1;
 }
 .feature-toggle{padding:7px 10px}
+/* In a row the disclosure is an arrow, as in a settings expander: the word stays in the button
+   for a screen reader and is drawn as nothing, and the arrow turns down while it is open. A
+   CardTrader row without a token keeps its word, because "Подключить" is an action. */
+.feature-row .feature-toggle{position:relative;width:28px;height:28px;padding:0;border-color:transparent;font-size:0;color:transparent}
+.feature-row .feature-toggle::before{content:"";position:absolute;left:10px;top:9px;width:7px;height:7px;border:solid #cfc8d8;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.feature-row .feature-toggle[aria-expanded=true]::before{left:10px;top:7px;transform:rotate(45deg)}
+#cardtraderRow:has(.is-unconnected) .feature-toggle{width:auto;height:auto;padding:7px 10px;border-color:#6b6474;font-size:13px;color:#cfc8d8}
+#cardtraderRow:has(.is-unconnected) .feature-toggle::before{content:none}
 .feature-toggle:hover,.feature-help:hover,.feature-reset:hover,.feature-grant:hover{background:#3a3342;border-color:#88758d}
 .feature-help{width:22px;height:22px;padding:0;border-radius:50%;font-weight:600}
 .feature-reset{padding:7px 10px}
@@ -267,12 +266,14 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 /* The panel belongs to the row above it, so it is indented from it by a little more than the
    box it sits under. `[hidden]` is written out because the page-wide `display` rules on the
    controls inside it would otherwise beat the browser's own hidden rule. */
-.feature-panel{margin:2px 0 12px 28px;display:block}
+.feature-panel{margin:0 0 8px;padding:4px 37px 12px 14px;display:block;background:#26232c;border:1px solid #3d3846;border-radius:6px}
 .feature-panel[hidden]{display:none}
 /* A label in a panel is a row like the ones in the list: a field name, or a box and its words.
    The gap is 11px to match the page's own label rule, which is what a label holding a checkbox
    actually gets — a rule that asked for 10 would be a number the browser never uses. */
 .feature-panel>label{display:flex;align-items:center;gap:11px;margin:12px 0 0;font-size:13px;color:#d7c8d8}
+/* A switch in a panel is on the right too, like the one in the row above it. */
+.feature-panel>label:has(> input[type=checkbox]){flex-direction:row-reverse;justify-content:space-between;min-height:28px}
 /* A select in a panel is as wide as the longest option and no wider: a control stretched to
    the whole card reads as the most important thing in the section, and it is a detail. */
 .feature-panel select{width:auto;min-width:190px;max-width:260px;margin-top:4px}
@@ -282,10 +283,10 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .feature-actions .feature-reset{margin-left:auto}
 /* CardTrader with no token. The switch is not drawn at all — there is nothing for it to turn
    on — and the row is the name, the state and the button. */
-.feature-main.is-unconnected input{display:none}
+#cardtraderRow:has(.is-unconnected) input[type=checkbox]{display:none}
 /* A panel that belongs to a section rather than to a row, so it is not indented from a row it
    does not sit under. Diagnostics is the one. */
-.feature-panel-wide{margin-left:0}
+.feature-panel-wide{margin-top:10px}
 /* The "?" next to a section heading, and the picture it opens. The illustrations
    are a reference and not a banner: they open over the settings at a size the panel
    can actually be read at, and never scale up past the size they were drawn at. */

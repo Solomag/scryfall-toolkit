@@ -48,35 +48,36 @@
 <button type="button" class="shot-button" data-shot="tags" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
 <div class="feature-list">
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="tags"> Теги</label>
+<label class="feature-main" for="tags">Теги</label>
 <button type="button" class="feature-help" data-help="tags" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="tags"><button type="button" class="feature-toggle" id="tagsToggle" aria-expanded="false" aria-controls="tagKinds">Настроить</button></span>
 </div>
-<!-- Which tags: a row of chips under the switch they belong to, each a real checkbox drawn as a
-     chip that is filled and ticked while on. They stay in view and are dimmed while tags are off,
-     so the reader sees what the switch holds. -->
-<div class="chip-row" id="tagKinds" role="group" aria-label="Какие теги показывать">
-<label class="chip"><input type="checkbox" id="cardTags"> Card Tags</label>
-<label class="chip"><input type="checkbox" id="artTags"> Art Tags</label>
-<label class="chip"><input type="checkbox" id="relationships"> Связанные карты</label>
+<div class="feature-panel" id="tagKinds" role="group" aria-label="Какие теги показывать" hidden>
+<label><input type="checkbox" id="cardTags"> Card Tags</label>
+<label><input type="checkbox" id="artTags"> Art Tags</label>
+<label><input type="checkbox" id="relationships"> Связанные карты</label>
 </div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="taggerSearchLinks"> Ссылка на Tagger поверх карт в результатах поиска</label>
+<label class="feature-main" for="taggerSearchLinks">Ссылка на Tagger поверх карт в результатах поиска</label>
 <button type="button" class="feature-help" data-help="taggerSearchLinks" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="taggerSearchLinks"></span>
 </div>
 </div>
 </section>
-<!-- A section that is one feature has its switch in its heading. Off, the section folds to one
-     line saying so; on, its settings are there with no indent, because they are the section. -->
 <section id="cardclipGroup"><div class="section-head"><h2>CardClip</h2>
-<button type="button" class="shot-button" data-shot="cardclip" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button>
+<button type="button" class="shot-button" data-shot="cardclip" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
+<div class="feature-list">
+<div class="feature-row">
+<label class="feature-main" for="clipboard">Общий буфер карт</label>
 <button type="button" class="feature-help" data-help="clipboard" aria-haspopup="dialog" title="Что это">?</button>
-<input type="checkbox" class="head-switch" id="clipboard" aria-label="CardClip"></div>
-<div class="section-body" id="clipboardPanel">
+<span class="feature-end"><input type="checkbox" id="clipboard"><button type="button" class="feature-toggle" id="clipboardToggle" aria-expanded="false" aria-controls="clipboardPanel">Настроить</button></span>
+</div>
+<div class="feature-panel" id="clipboardPanel" hidden>
 <label for="exportFormat">Формат копирования</label>
 <select id="exportFormat"><option value="names">Только название карты</option><option value="moxfield">Название карты (SET) номер</option></select>
-<label class="feature-main"><input type="checkbox" id="printAddButtons"> Плюс для отдельного издания при наведении в полном списке</label>
+<label><input type="checkbox" id="printAddButtons"> Плюс для отдельного издания при наведении в полном списке</label>
 </div>
-<p class="section-off" id="clipboardOff" hidden>Выключено.</p>
+</div>
 </section>
 <section id="additionalSection"><div class="section-head"><h2>Дополнительная информация</h2>
 <button type="button" class="shot-button" data-shot="additional" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
@@ -90,18 +91,19 @@
 <div class="feature-list">
 
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="finishBadges"> Доступная отделка изданий</label>
+<label class="feature-main" for="finishBadges">Доступная отделка изданий</label>
 <button type="button" class="feature-help" data-help="finishes" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="finishBadges"></span>
 </div>
 
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="cardSearchLinks"> Поиск по клику на тип и мановую стоимость</label>
+<label class="feature-main" for="cardSearchLinks">Поиск по клику на тип и мановую стоимость</label>
+<span class="feature-end"><input type="checkbox" id="cardSearchLinks"></span>
 </div>
 
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="edhrecUsage"> Популярность в Commander</label>
-<span class="feature-permission" id="edhrecUsagePermission" hidden><span id="edhrecUsagePermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantEdhrecUsage">Предоставить</button></span>
-<button type="button" class="feature-toggle" id="edhrecUsageToggle" aria-expanded="false" aria-controls="edhrecUsagePanel">Настроить</button>
+<label class="feature-main" for="edhrecUsage">Популярность в Commander</label>
+<span class="feature-end"><span class="feature-permission" id="edhrecUsagePermission" hidden><span id="edhrecUsagePermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantEdhrecUsage">Предоставить</button></span><input type="checkbox" id="edhrecUsage"><button type="button" class="feature-toggle" id="edhrecUsageToggle" aria-expanded="false" aria-controls="edhrecUsagePanel">Настроить</button></span>
 </div>
 <div class="feature-panel" id="edhrecUsagePanel" hidden>
 <label for="edhrecUsageDisplay">Формат отображения</label>
@@ -117,12 +119,11 @@
 </div>
 
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="edhrecSalt"> Salt Meter</label>
-<span class="feature-permission" id="edhrecSaltPermission" hidden><span id="edhrecSaltPermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantEdhrecSalt">Предоставить</button></span>
-<button type="button" class="feature-toggle" id="edhrecSaltToggle" aria-expanded="false" aria-controls="edhrecSaltPanel">Настроить</button>
+<label class="feature-main" for="edhrecSalt">Salt Meter</label>
+<span class="feature-end"><span class="feature-permission" id="edhrecSaltPermission" hidden><span id="edhrecSaltPermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantEdhrecSalt">Предоставить</button></span><input type="checkbox" id="edhrecSalt"><button type="button" class="feature-toggle" id="edhrecSaltToggle" aria-expanded="false" aria-controls="edhrecSaltPanel">Настроить</button></span>
 </div>
 <div class="feature-panel" id="edhrecSaltPanel" hidden>
-<label class="feature-main"><input type="checkbox" id="showSaltScale"> Показывать шкалу «/4»</label>
+<label><input type="checkbox" id="showSaltScale"> Показывать шкалу «/4»</label>
 <div class="salt-thresholds"><label for="saltMediumThreshold">Жёлтый: от <input type="number" id="saltMediumThreshold" min="0" max="4" step="0.1"></label><label for="saltHighThreshold">Красный: от <input type="number" id="saltHighThreshold" min="0" max="4" step="0.1"></label></div>
 <div class="feature-actions">
 <button type="button" class="feature-help" data-help="salt" aria-haspopup="dialog" title="Что это">?</button>
@@ -143,16 +144,19 @@
 <section id="searchGroup"><div class="section-head"><h2>Поиск</h2></div>
 <div class="feature-list">
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="searchAutocomplete"> Подсказки синтаксиса в поиске Scryfall</label>
+<label class="feature-main" for="searchAutocomplete">Подсказки синтаксиса в поиске Scryfall</label>
 <button type="button" class="feature-help" data-help="searchAutocomplete" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="searchAutocomplete"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="savedSearches"> Сохранённые поиски</label>
+<label class="feature-main" for="savedSearches">Сохранённые поиски</label>
 <button type="button" class="feature-help" data-help="savedSearches" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="savedSearches"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="queryBuilder"> Конструктор запроса</label>
+<label class="feature-main" for="queryBuilder">Конструктор запроса</label>
 <button type="button" class="feature-help" data-help="queryBuilder" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="queryBuilder"></span>
 </div>
 </div>
 <div class="field-head"><label for="defaultSearchFilter">Фильтр для каждого поиска</label>
@@ -222,10 +226,8 @@
      column to the prints table, and it sits here rather than with the price groups so that the
      store links are one place. -->
 <div class="feature-row" id="cardtraderRow">
-<label class="feature-main" id="cardtraderMain"><input type="checkbox" id="cardtraderPrices"> Предложения CardTrader</label>
-<span class="feature-permission" id="cardtraderPermission" hidden><span id="cardtraderPermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantCardtrader">Предоставить</button></span>
-<span class="feature-state" id="tokenStatus">Не подключено</span>
-<button type="button" class="feature-toggle" id="cardtraderToggle" aria-expanded="false" aria-controls="cardtraderPanel">Подключить</button>
+<label class="feature-main" id="cardtraderMain" for="cardtraderPrices">Предложения CardTrader</label>
+<span class="feature-end"><span class="feature-permission" id="cardtraderPermission" hidden><span id="cardtraderPermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantCardtrader">Предоставить</button></span><span class="feature-state" id="tokenStatus">Не подключено</span><input type="checkbox" id="cardtraderPrices"><button type="button" class="feature-toggle" id="cardtraderToggle" aria-expanded="false" aria-controls="cardtraderPanel">Подключить</button></span>
 </div>
 <div class="feature-panel" id="cardtraderPanel" hidden>
 <label id="cardtraderTokenLabel" for="cardtraderToken">Личный API-токен CardTrader</label>
@@ -246,7 +248,8 @@
 <section id="legalityGroup"><div class="section-head"><h2>Легальность</h2>
 <button type="button" class="shot-button" data-shot="legality" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="legalities"> Дополнительные форматы</label>
+<label class="feature-main" for="legalities">Дополнительные форматы</label>
+<span class="feature-end"><input type="checkbox" id="legalities"></span>
 </div>
 <fieldset><legend>Форматы: показывать и порядок</legend>
 <div class="columns-header"><span>Левая колонка</span><span>Правая колонка</span></div>
@@ -257,32 +260,37 @@
 </div>
 <div class="tab-panel" id="tab-decks" role="tabpanel" aria-labelledby="tabbtn-decks">
 <section id="deckbuilderGroup"><h2>Страница колоды</h2>
-<!-- One line per feature: a switch and the feature's name on the left, its help and any
-     secondary action on the right. The paragraphs that used to stand between the rows are
+<!-- One line per feature: its name and help on the left, its switch and the arrow that opens
+     its settings on the right. The paragraphs that used to stand between the rows are
      behind each row's "?" now, and the settings that only mean something while a feature is on
      are behind its own "Настроить" — collapsed when the page opens, whatever the feature is set
      to. Nothing here is a second level: a panel holds fields and no other panel, and opening one
      changes nothing. -->
 <div class="feature-list">
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="deckNoPrices"> Режим без цен в меню колоды</label>
+<label class="feature-main" for="deckNoPrices">Режим без цен в меню колоды</label>
 <button type="button" class="feature-help" data-help="deckNoPrices" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="deckNoPrices"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="setTokens"> Показывать создаваемые картами токены</label>
+<label class="feature-main" for="setTokens">Показывать создаваемые картами токены</label>
 <button type="button" class="feature-help" data-help="deckTokens" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="setTokens"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="stackedDeckCards"> Отображать карты стопками</label>
+<label class="feature-main" for="stackedDeckCards">Отображать карты стопками</label>
 <button type="button" class="feature-help" data-help="stackedDeckCards" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="stackedDeckCards"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="deckLegality"> Проверять допустимость карт в Commander</label>
+<label class="feature-main" for="deckLegality">Проверять допустимость карт в Commander</label>
 <button type="button" class="feature-help" data-help="deckLegality" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="deckLegality"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="deckTagSummary"> Сводка тегов колоды</label>
+<label class="feature-main" for="deckTagSummary">Сводка тегов колоды</label>
 <button type="button" class="feature-help" data-help="deckTagSummary" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="deckTagSummary"></span>
 </div>
 <div class="feature-panel" id="deckTagListPanel">
 <label for="deckTagList">Свои теги для сводки</label>
@@ -293,14 +301,19 @@
 </div>
 <div class="tab-panel" id="tab-deck-editor" role="tabpanel" aria-labelledby="tabbtn-deck-editor">
 <!-- The deck editor module: Clean Up with sorting, Scryfall search and EDHREC suggestions inside
-     Scryfall's deck editor. One switch for the module, in the section heading and off for a new
-     install; each tool keeps its own switch, and while the module is off the section folds to
-     one line and the tools are hidden and locked. With the module off its scripts
+     Scryfall's deck editor. One switch for the module, the section's first row and off for a new
+     install; each tool keeps its own row, and while the module is off the tools are hidden and
+     locked and one line under the switch says so. With the module off its scripts
      are not loaded into Scryfall at all (the worker registers them only while it is on), so a
      change here applies from the next load of a Scryfall page. -->
-<section id="deckEditorGroup"><div class="section-head"><h2>Редактор колод</h2>
+<section id="deckEditorGroup"><h2>Редактор колод</h2>
+<div class="feature-list">
+<div class="feature-row">
+<label class="feature-main" for="deckEditorTools">Инструменты редактора колод</label>
 <button type="button" class="feature-help" data-help="deckEditorTools" aria-haspopup="dialog" title="Что это">?</button>
-<input type="checkbox" class="head-switch" id="deckEditorTools" aria-label="Инструменты редактора колод"></div>
+<span class="feature-end"><input type="checkbox" id="deckEditorTools"></span>
+</div>
+</div>
 <p class="section-off" id="deckEditorOff" hidden>Выключено. Скрипты модуля не загружаются на страницы Scryfall.</p>
 <div class="feature-list section-body" id="deckEditorList">
 
@@ -309,28 +322,29 @@
      page never asks on its own. A limited mode is the case where only part of the access is
      missing, and it says so rather than reading as a broken feature. -->
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="edhrecSuggestions"> Рекомендации EDHREC в редакторе колод</label>
-<span class="feature-permission" id="edhrecSuggestPermission" hidden><span id="edhrecPermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantEdhrecSuggest">Предоставить</button></span>
+<label class="feature-main" for="edhrecSuggestions">Рекомендации EDHREC в редакторе колод</label>
 <button type="button" class="feature-help" data-help="edhrecSuggestions" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><span class="feature-permission" id="edhrecSuggestPermission" hidden><span id="edhrecPermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantEdhrecSuggest">Предоставить</button></span><input type="checkbox" id="edhrecSuggestions"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="deckSearch"> Поиск карт в редакторе</label>
+<label class="feature-main" for="deckSearch">Поиск карт в редакторе</label>
 <button type="button" class="feature-help" data-help="deckSearch" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="deckSearch"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="deckCleanUpImprover"> Улучшенная уборка колоды</label>
-<button type="button" class="feature-toggle" id="deckCleanUpToggle" aria-expanded="false" aria-controls="deckCleanUpPanel">Настроить</button>
+<label class="feature-main" for="deckCleanUpImprover">Улучшенная уборка колоды</label>
 <button type="button" class="feature-help" data-help="deckCleanUp" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="deckCleanUpImprover"><button type="button" class="feature-toggle" id="deckCleanUpToggle" aria-expanded="false" aria-controls="deckCleanUpPanel">Настроить</button></span>
 </div>
 <div class="feature-panel" id="deckCleanUpPanel" hidden>
-<label class="feature-main"><input type="checkbox" id="cleanUpLandsInSingleton"> Перекладывать земли и не-земли по их колонкам</label>
+<label><input type="checkbox" id="cleanUpLandsInSingleton"> Перекладывать земли и не-земли по их колонкам</label>
 <label for="sortEntriesPrimary">Сортировка карт</label>
 <select id="sortEntriesPrimary">
 <option value="none">Как решит Scryfall</option>
 <option value="card-type">По типу карты</option>
 <option value="name">По названию</option>
 </select>
-<label class="feature-main"><input type="checkbox" id="insertSortingHeadings"> Заголовки групп при сортировке</label>
+<label><input type="checkbox" id="insertSortingHeadings"> Заголовки групп при сортировке</label>
 </div>
 </div>
 </section>
@@ -344,8 +358,9 @@
 <div class="tab-panel" id="tab-collection" role="tabpanel" aria-labelledby="tabbtn-collection">
 <section id="collectionGroup"><h2>Коллекция</h2>
 <div class="feature-row">
-<label class="feature-main"><input type="checkbox" id="showOwned"> Показывать, сколько у вас копий</label>
+<label class="feature-main" for="showOwned">Показывать, сколько у вас копий</label>
 <button type="button" class="feature-help" data-help="showOwned" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-end"><input type="checkbox" id="showOwned"></span>
 </div>
 <label for="collectionFile">Файл CSV</label>
 <input id="collectionFile" type="file" accept=".csv,text/csv,text/plain">
