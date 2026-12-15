@@ -875,8 +875,8 @@ assert(/\.feature-row \.feature-toggle\{[^}]*font-size:0/.test(css),
   'the disclosure in a row is an arrow, its word kept for a screen reader');
 assert(/\.feature-panel>label:has\(> input\[type=checkbox\]\)\{[^}]*flex-direction:row-reverse/.test(css),
   'a switch inside a panel is on the right too');
-assert(/\.feature-panel\{[^}]*border:1px solid/.test(css) && !/\.feature-panel\{[^}]*28px/.test(css),
-  'a panel is a framed inset under its row, not an indent');
+assert(/\.feature-panel\{[^}]*border-left:2px solid/.test(css) && !/\.feature-panel\{[^}]*background/.test(css),
+  'a panel hangs under its row on the card itself, marked by a line on its left, not a box of another colour');
 assert(/\.feature-panel\[hidden\]\{display:none\}/.test(css),
   'and hidden really hides it: the page sets `display` on the controls inside, which would beat ' +
   'the browser\'s own rule for the hidden attribute');
