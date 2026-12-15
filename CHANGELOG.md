@@ -8,6 +8,14 @@ All releases: <https://github.com/Solomag/scryfall-toolkit/releases>
 
 ---
 
+### 2.5.0 - the deck editor tools become a module, and a new settings page
+
+**Deck editor module.** Clean Up and sorting, the Scryfall search and the EDHREC suggestions inside Scryfall's deck editor are now one optional module, with its own switch on its own tab of the settings. It is off for new installs, and while it is off none of its code is loaded into Scryfall. If you are updating, nothing changes for you: the module is on if you used any of the three tools, and off if you had turned them all off.
+
+**Settings in tabs.** The settings page is split into tabs — General, Card page, Search, Prices and platforms, Legality, Decks, Deck editor, Collection, About — listed down the left, or along the top on a narrow window. The page remembers the last tab, and a link can open a given one (`options.html#deck-editor`). Every feature switch looks the same, and every explanation is behind its **?**.
+
+**The deck tools poll is over.** Thank you for answering. The question no longer appears.
+
 ### 2.4.10 - legality back on redesigned card pages
 
 **Card legality.** Scryfall rebuilt the legality block on card pages, and the markup the extension read was gone — so the whole block, including the extra formats (Premodern, Heritage, Classic Legacy, Peak Legacy), was being hidden. It reads the new two-column layout now, and the block and its extra formats show again.

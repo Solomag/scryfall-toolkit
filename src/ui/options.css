@@ -10,11 +10,41 @@
  */
 *{box-sizing:border-box}
 body{font:14px/1.5 system-ui,sans-serif;margin:0;min-width:340px;background:#211f28;color:#e9e5ee}
-.hero{padding:26px max(18px,calc((100% - 850px)/2));background:linear-gradient(115deg,#292434,#583b59);border-bottom:2px solid #8b7194}
-h1{font-size:28px;margin:0;font-weight:700}h2{margin:0 0 12px;color:#f0d5f3;font-size:18px}
+.hero{padding:22px max(18px,calc((100% - 1060px)/2));background:linear-gradient(115deg,#292434,#583b59);border-bottom:2px solid #8b7194}
+h1{font-size:26px;margin:0;font-weight:700}h2{margin:0 0 12px;color:#f0d5f3;font-size:18px}
 .hero p{margin:3px 0 0;color:#d7c8d8}
-main{max-width:880px;padding:22px 16px 35px;margin:auto}
+/* The tab list beside the panels on a window that has the room. Without the script the list
+   stays hidden and the page is one column of every section, as it always was. */
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;max-width:1092px;margin:auto;padding:22px 16px 35px}
+.layout:has(> .tabs[hidden]){grid-template-columns:minmax(0,1fr);max-width:912px}
+main{min-width:0}
 section{padding:18px;margin:0 0 15px;background:#2d2c34;border:1px solid #514858;border-radius:6px;box-shadow:0 3px 12px #0003}
+.tabs{display:flex;flex-direction:column;gap:2px;position:sticky;top:16px;align-self:start}
+.tabs[hidden]{display:none}
+.tabs [role=tab]{display:block;width:100%;text-align:left;padding:8px 12px;background:transparent;border:1px solid transparent;border-radius:6px;color:#cfc8d8;font-size:14px}
+.tabs [role=tab]:hover{background:#2d2c34;border-color:#514858}
+.tabs [role=tab][aria-selected=true]{background:#3d3346;border-color:#8b7194;color:#fff}
+.tabs [role=tab]:focus-visible{outline:2px solid #c9a4d5;outline-offset:1px}
+.tab-panel[hidden]{display:none}
+/* The status line and the reload note are under whichever tab is open. */
+.page-foot{padding:4px 2px 0}
+.page-foot .hint{margin:0 0 8px}
+/* A field's name with its "?" on the same line, for the settings that are a field and not a
+   switch. */
+.field-head{display:flex;align-items:center;gap:8px;margin:12px 0 0;max-width:440px}
+/* A select or a text field as wide as the section reads as the most important thing on the
+   page; these are a choice of a few words. */
+section>select,section>input[type=text]{max-width:440px}
+.field-head label{flex:1 1 auto;margin:0}
+/* The deck editor module's own switch: the one row that decides whether the rows under it do
+   anything, framed so it reads as over them rather than as one more of them. */
+.feature-row.module-row{margin:0 0 10px;padding:4px 12px;background:#34303c;border:1px solid #6d5f72;border-radius:6px}
+.module-row .feature-main{font-weight:600}
+@media (max-width:760px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  .tabs{flex-direction:row;position:static;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .tabs [role=tab]{width:auto;white-space:nowrap;padding:6px 10px}
+}
 label{display:block;margin:9px 0;cursor:pointer}input{accent-color:#aa85b5}
 /* The visibility section: two columns, a table on the left and four short lines on the right,
    told apart by headings and space rather than by frames. Its own padding is a little wider
@@ -190,6 +220,11 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
    be a rule that never applies, so only what this rule actually wins is written: the label takes
    the free space, so the button lands on the common right edge. */
 .feature-main{flex:1 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}
+/* CardTrader's name is two words in a half-width column with a state and a button beside it.
+   Squeezed, the name broke under itself; now the name keeps its line and the state and the
+   button go to the next one when the three do not fit. */
+#cardtraderRow{flex-wrap:wrap}
+#cardtraderMain{flex:1 0 auto;white-space:nowrap}
 /* The connection state, which is a fact about the feature rather than a control: it sits
    between the name and the button and never takes the room the name needs. */
 .feature-state{flex:0 0 auto;font-size:13px;color:#bdb6c2;white-space:nowrap}
@@ -238,7 +273,7 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
    can actually be read at, and never scale up past the size they were drawn at. */
 .section-head{display:flex;align-items:center;gap:8px}
 .section-head h2{flex:1 1 auto;margin:0}
-.shot-button{flex:0 0 auto;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid #6b6474;background:#24252b;color:#cfc8d8;font:600 13px/1 system-ui,sans-serif;cursor:pointer}
+.shot-button{flex:0 0 auto;padding:5px 10px;border-radius:4px;border:1px solid #6b6474;background:#24252b;color:#cfc8d8;font:13px/1 system-ui,sans-serif;cursor:pointer}
 .shot-button:hover,.shot-button:focus-visible{background:#33313a;color:#fff;border-color:#9b93a8}
 /* The dialog scrolls. An illustration can be taller than the window — a card page's
    right column with a card that has printings in four dozen sets is several thousand
@@ -279,4 +314,4 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .format-item.is-hidden{opacity:.48}
 .format-item .handle{color:#bba9c2;font-size:15px;line-height:1}.format-item label{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .format-item:focus-visible{outline:2px solid #c9a4d5}
-@media(max-width:520px){main{padding:12px 9px}section{padding:13px}.hero{padding:18px 15px}h1{font-size:23px}#formatList{gap:4px}.format-item{font-size:12px;padding:5px 3px}.token-row{flex-wrap:wrap}.token-row input{flex-basis:100%}}.deck-poll{border-color:#c9a4d5;background:#3a3044}.deck-poll h2{margin-top:0}.deck-poll-answers{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.deck-poll-answers button{font-weight:600}.deck-poll-note,.deck-poll-thanks{color:#d7c8d8;font-size:13px}.deck-poll-close{background:transparent;border-color:#6d5f72}.deck-poll [hidden]{display:none}
+@media(max-width:520px){.layout{padding:12px 9px}section{padding:13px}.hero{padding:18px 15px}h1{font-size:23px}#formatList{gap:4px}.format-item{font-size:12px;padding:5px 3px}.token-row{flex-wrap:wrap}.token-row input{flex-basis:100%}}

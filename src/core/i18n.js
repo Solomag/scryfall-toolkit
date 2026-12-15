@@ -28,12 +28,12 @@ const resolveSettingsLanguage = value => {
 
   const en = {
     'Настройки расширения для Scryfall': 'Extension settings for Scryfall',
-    'Нужны ли вам инструменты в редакторе колод?': 'Do you use the deck editor tools?',
-    'Clean Up с сортировкой, поиск Scryfall и подсказки EDHREC внутри редактора колод Scryfall. Мы не знаем, пользуется ли ими кто-нибудь, и думаем убрать их из расширения.': 'Clean Up with sorting, Scryfall search and EDHREC suggestions inside Scryfall\'s deck editor. We do not know whether anyone uses them, and are thinking of removing them from the extension.',
-    'Мне не нужны': 'I don\'t need them', 'Нужны': 'I need them', 'Не важно': 'Don\'t care',
-    'Кнопка откроет короткую форму с вашим ответом; он дойдёт до нас, только если вы её отправите. «Мне не нужны» сразу выключит эти инструменты — включить их можно ниже, в разделе Scryfall Deckbuilder.': 'A button opens a short form with your answer filled in; it reaches us only if you send it. "I don\'t need them" also turns these tools off at once — you can turn them back on below, under Scryfall Deckbuilder.',
-    'Спасибо! Если форма не открылась, ничего страшного: ваш выбор в расширении уже сохранён.': 'Thank you! If the form did not open, never mind: your choice is already saved in the extension.',
-    'Не отвечать': 'Don\'t answer',
+    'Разделы настроек': 'Settings sections',
+    'Страница карты': 'Card page', 'Цены и платформы': 'Prices and platforms', 'Колоды': 'Decks',
+    'Редактор колод': 'Deck editor', 'О расширении': 'About', 'Пример': 'Preview',
+    'Страница колоды': 'Deck page', 'Инструменты редактора колод': 'Deck editor tools',
+    'Дополнительный модуль для редактора колод Scryfall: улучшенный Clean Up с сортировкой, поиск Scryfall и рекомендации EDHREC.': 'An optional module for Scryfall\'s deck editor: an improved Clean Up with sorting, Scryfall search and EDHREC recommendations.',
+    'Пока модуль выключен, его скрипты не загружаются на страницы Scryfall. Включённый модуль начинает работать после перезагрузки открытых вкладок Scryfall; каждый инструмент включается своим переключателем.': 'While the module is off, its scripts are not loaded into Scryfall pages. Once it is on, it works after open Scryfall tabs are reloaded; each tool has its own switch.',
     'Как в браузере': 'As in the browser',
     'Язык настроек': 'Settings language',
     'Русский': 'Russian', 'Английский': 'English',

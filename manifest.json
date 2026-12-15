@@ -3,7 +3,7 @@
   "options_page": "src/ui/options.html",
   "manifest_version": 3,
   "name": "Scryfall Toolkit",
-  "version": "2.4.10",
+  "version": "2.5.0",
   "description": "Scryfall clipboard, tags, legality, dark theme, optional CardTrader prices and EDHREC statistics.",
   "icons": {
     "16": "assets/icons/icon16.png",
@@ -27,7 +27,8 @@
     "storage",
     "unlimitedStorage",
     "alarms",
-    "contextMenus"
+    "contextMenus",
+    "scripting"
   ],
   "omnibox": {
     "keyword": "sf"
@@ -38,6 +39,8 @@
     "https://edhrec.com/*"
   ],
   "host_permissions": [
+    "https://scryfall.com/*",
+    "https://www.scryfall.com/*",
     "https://api.scryfall.com/*",
     "https://data.scryfall.io/*",
     "https://tagger.scryfall.com/*"
@@ -92,23 +95,6 @@
       "css": [
         "src/styles/content.css"
       ],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "https://scryfall.com/*",
-        "https://www.scryfall.com/*"
-      ],
-      "js": [
-        "src/deck-page/tools.js",
-        "src/deck-page/scryfall.js",
-        "src/deck-page/results.js",
-        "src/deck-page/clean-up.js",
-        "src/deck-page/edhrec.js",
-        "src/deck-page/search.js",
-        "src/deck-page/bridge.js"
-      ],
-      "world": "MAIN",
       "run_at": "document_idle"
     },
     {

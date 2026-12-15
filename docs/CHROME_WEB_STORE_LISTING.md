@@ -1,4 +1,4 @@
-# Chrome Web Store listing — Scryfall Toolkit 2.4.10
+# Chrome Web Store listing — Scryfall Toolkit 2.5.0
 
 Everything here is written from the shipped code, so that the answers given in the store
 console match what the extension actually does. Where a field needs a decision from the
@@ -145,6 +145,8 @@ The store asks why each permission is needed. These are the answers, matched to
 | `unlimitedStorage` | cache the bundled tag indexes locally instead of re-downloading several megabytes on every card page | `src/background/worker.js` (`tagIndexes`) |
 | `alarms` | refresh the tag data at most once every seven days | `src/background/worker.js` |
 | `contextMenus` | one right-click item on selected text that opens a Scryfall search for it | `src/background/worker.js` |
+| `scripting` | register the optional deck editor module's scripts on scryfall.com while the module is on, and remove them when it is turned off | `src/background/worker.js` (`syncDeckEditorScripts`) |
+| `https://scryfall.com/*`, `https://www.scryfall.com/*` | the pages the content scripts already run on, named as hosts because Chrome injects a registered script (the optional deck editor module) only where the extension has host permission. No new install warning: the content scripts already ask for these sites | `src/background/worker.js` (`DECK_EDITOR_SCRIPT`) |
 | `https://api.scryfall.com/*` | card, print, set and search lookups, and the tag bulk files | `src/background/worker.js` |
 | `https://data.scryfall.io/*` | the tag bulk files Scryfall serves from this host | `src/background/worker.js` (through the URL Scryfall returns) |
 | `https://tagger.scryfall.com/*` | live tag and related-card data for the card on the page | `src/background/worker.js` |
@@ -475,6 +477,14 @@ shipped file, and the manifest declares no CSP override, so the Manifest V3 defa
 > The selection is not stored or sent anywhere else. The address-bar keyword "sf" does
 > the same from the address bar and needs no permission.
 
+**`scripting`:**
+
+> Used only for the optional deck editor module (off by default). While the user has it
+> turned on, the extension registers its own packaged scripts for scryfall.com pages with
+> chrome.scripting.registerContentScripts; turning it off unregisters them. No remote code
+> and no other site: the scripts are files in the package, and the pages are the ones the
+> extension's content scripts already run on.
+
 **`storage`:**
 
 > Storage holds the user's settings (theme, feature switches, format order and
@@ -493,7 +503,9 @@ shipped file, and the manifest declares no CSP override, so the Manifest V3 defa
 **Host permissions** — if the form gives one box, use the block below; if it gives one
 box per host, use the matching line:
 
-> Access is limited to six hosts and every one of them serves a named feature.
+> Access is limited to eight hosts and every one of them serves a named feature.
+> scryfall.com and www.scryfall.com — the pages the content scripts run on; named as hosts so
+> the optional deck editor module (off by default) can register its packaged scripts there.
 > api.scryfall.com — card, print, set and search lookups, sending Scryfall card and set
 > identifiers. data.scryfall.io — Scryfall's own published tag bulk files, read into the
 > local cache. tagger.scryfall.com — a POST to graphql/registry with the set code and
@@ -509,6 +521,7 @@ Per host, if the form asks separately:
 
 | Host | Text |
 | --- | --- |
+| `scryfall.com`, `www.scryfall.com` | The pages the extension's content scripts already run on. Named as hosts because Chrome injects the optional deck editor module's packaged scripts, registered with chrome.scripting while the user has the module on, only where the extension has host permission. |
 | `api.scryfall.com` | Core feature. Card lookups by Scryfall ID, print lists by Oracle ID, set lists and search queries such as `oracleid:…` and `e:<set>`. Sends Scryfall card and set identifiers only, never account data. |
 | `data.scryfall.io` | Core feature. Downloads Scryfall's published tag bulk files (`oracle_tags`, `art_tags`) into the local cache. The extension only reads them. |
 | `tagger.scryfall.com` | Core feature. A POST to `graphql/registry` carrying the set code and collector number of the card the user is viewing, for card and art tags and related cards. |

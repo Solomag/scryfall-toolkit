@@ -92,10 +92,11 @@ extension transmits, and it has to match the privacy policy.
 `PRIVACY.md` names every request, host by host, and the same list is in the Chrome listing. A host
 the code talks to but no document mentions is what a test in the suite exists to catch.
 
-The six hosts, and what each is asked for:
+The eight hosts, and what each is asked for:
 
 | Host | What it is asked for |
 | --- | --- |
+| `scryfall.com`, `www.scryfall.com` | the pages the extension draws on; asked for by name so the optional deck editor module can load its scripts there while it is on |
 | `api.scryfall.com` | card, print, set and search lookups |
 | `data.scryfall.io` | Scryfall's published tag bulk files, read into the local cache |
 | `tagger.scryfall.com` | the card's tags and related cards |

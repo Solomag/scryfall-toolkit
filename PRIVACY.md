@@ -154,6 +154,8 @@ nothing. Where a fallback is in use, the panel names which of the two it is show
 | `storage`, `unlimitedStorage` | your settings, clipboard and the cached tag indexes, which are large |
 | `alarms` | refresh the bundled tag data at most once every seven days |
 | `contextMenus` | one item, "Search Scryfall for …", on selected text; it opens a Scryfall search in a new tab and keeps nothing |
+| `scripting` | load the deck editor tools into scryfall.com only while that module is turned on in the settings; it reaches no other site |
+| Host access to `scryfall.com`, `www.scryfall.com` | the pages the extension draws on; named as hosts so the optional deck editor module can load there while it is on |
 | Host access to `api.scryfall.com`, `data.scryfall.io`, `tagger.scryfall.com` | the features above |
 | Host access to `json.edhrec.com` *(asked for when the feature is turned on)* | the optional EDHREC usage and salt features |
 | Host access to `edhrec.com` *(asked for when EDHREC suggestions are turned on)* | the deck-specific recommendations, which live on that host — see the note above |
