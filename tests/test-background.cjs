@@ -571,6 +571,7 @@ async function firefoxBackgroundTest() {
       assert(!(manifest.content_scripts || []).some(entry => entry.world === 'MAIN'),
         'the manifest no longer injects them on every Scryfall page');
       // The worker syncs once when it starts; with the module never set, nothing is registered.
+      await vm.runInContext('deckEditorStart', ctx);
       await vm.runInContext('deckEditorSync', ctx);
       assertEqual(mock.scripting.registered, [], 'with the module never set, nothing is registered');
 
@@ -600,6 +601,26 @@ async function firefoxBackgroundTest() {
       await migrate('update', { deckPollPending: true, deckPollAsked: true, deckPollAnswer: { answer: 'no', at: 1 } });
       assertEqual(['deckPollPending', 'deckPollAsked', 'deckPollAnswer'].filter(key => key in mock.state), [],
         'the poll\'s keys are cleared on the update');
+
+      // An update whose onInstalled never came: the next start of the worker migrates it.
+      const start = async values => {
+        reset(values);
+        delete mock.state.tagIndexes;
+        if (values.tagIndexes) mock.state.tagIndexes = values.tagIndexes;
+        await ctx.startDeckEditorModule();
+        await vm.runInContext('deckEditorSync', ctx);
+        const result = mock.state.deckEditorTools;
+        delete mock.state.tagIndexes;
+        return result;
+      };
+      assertEqual(await start({ tagIndexes: { card: [] } }), true,
+        'a start that finds an older install without the switch gives it what an update would');
+      assertEqual(mock.scripting.registered.map(item => item.id), ['stk-deck-editor'], 'and registers the scripts');
+      assertEqual(await start({ deckCleanUpImprover: false, deckSearch: false, edhrecSuggestions: false }), false,
+        'the same rule as the update: all three off stays off');
+      assertEqual(await start({}), undefined, 'a fresh install\'s first start leaves the switch to its onInstalled');
+      assertEqual(await start({ deckEditorTools: false, tagIndexes: { card: [] } }), false,
+        'and a start never touches a switch that is set');
 
       // The update re-registers even when the module was already on, so a new file list takes.
       reset({ deckEditorTools: true });

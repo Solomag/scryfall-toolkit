@@ -483,7 +483,21 @@ async function migrateDeckEditorTools(reason) {
   // After an update the registered file list may be the old one, so it is written afresh.
   await syncDeckEditorScripts({ refresh: true });
 }
-syncDeckEditorScripts().catch(() => {});
+// Every start of the worker. onInstalled is where the migration normally runs; this covers an
+// update whose onInstalled never came (one installed while the extension was disabled, a worker
+// that failed its first start). The switch is missing, yet the store shows an older install:
+// tagIndexes is written after every install and update, the tools' own keys by a reader who
+// changed one. A fresh install has none of them when its worker first starts, and its own
+// onInstalled turns the module off.
+const DECK_EDITOR_OLD_INSTALL = ['tagIndexes', 'deckPollAsked', ...Object.keys(DECK_EDITOR_LEGACY)];
+async function startDeckEditorModule() {
+  const stored = await chrome.storage.local.get(['deckEditorTools', ...DECK_EDITOR_OLD_INSTALL]);
+  if (typeof stored.deckEditorTools !== 'boolean' && DECK_EDITOR_OLD_INSTALL.some(key => stored[key] !== undefined)) {
+    return migrateDeckEditorTools('update');
+  }
+  return syncDeckEditorScripts();
+}
+const deckEditorStart = startDeckEditorModule().catch(() => {});
 
 // Scryfall's colour arrays (`colors`, `color_identity`) hold capitals: ["W", "U"]. Everything
 // here that reads them (the commander's-colours box, `id<=`, the results filter) uses lower case.

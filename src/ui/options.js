@@ -105,6 +105,8 @@ function reconcileHostAccess(values) {
   const checks = [];
   for (const [key, hosts] of Object.entries(OPTIONAL_HOSTS)) {
     if (!values[key] || !hosts.length) continue;
+    // Only while the deck editor module that holds it is on: off, it reaches nothing.
+    if (key === 'edhrecSuggestions' && values.deckEditorTools !== true) continue;
     checks.push(missingHostsFor(key).then(missing => missing.length ? key : null));
   }
   // The CardTrader column is a price kind inside the hiding group rather than a key of its own, so
@@ -551,8 +553,12 @@ chrome.storage.local.get(defaults, values => {
     textEl: document.getElementById(row.text),
     grantEl: document.getElementById(row.grant)
   })).filter(row => row.box && row.chipEl && row.textEl);
+  // EDHREC suggestions sit under the deck editor module: with the module off they cannot run, and
+  // asking for their host then would send the reader to a switch that is locked.
+  const deckModuleBox = document.getElementById('deckEditorTools');
+  const runs = row => row.box.checked && (row.key !== 'edhrecSuggestions' || !deckModuleBox || deckModuleBox.checked);
   const refreshPermission = row => {
-    if (!row.box.checked) { row.chipEl.hidden = true; return; }
+    if (!runs(row)) { row.chipEl.hidden = true; return; }
     missingHostsFor(row.key).then(missing => {
       if (!missing.length) { row.chipEl.hidden = true; return; }
       const hosts = OPTIONAL_HOSTS[row.key] || [];
@@ -601,7 +607,7 @@ chrome.storage.local.get(defaults, values => {
     chrome.storage.local.set({ [key]: wanted }, () => {
       accepted[key] = wanted;
       status.textContent = t('Сохранено');
-      if (OPTIONAL_HOSTS[key]) refreshPermissions();
+      if (OPTIONAL_HOSTS[key] || key === 'deckEditorTools') refreshPermissions();
     });
   };
   for (const key of basicFields) {
@@ -674,8 +680,10 @@ chrome.storage.local.get(defaults, values => {
   // always about a page visited before this one, so it says which page that was.
   const DECK_EDITOR_PATH = /^\/(?:@[^/]+\/decks\/|decks\/)/;
   const deckStatus = document.getElementById('deckModuleStatus');
-  if (deckStatus) {
-    chrome.storage.local.get({ deckModuleStatus: null }).then(({ deckModuleStatus }) => {
+  const moduleBox = document.getElementById('deckEditorTools');
+  // Drawn again when the module's switch flips: a report kept from before it went off describes
+  // scripts that no longer load, so with the module off it is not shown at all.
+  const showDeckStatus = () => chrome.storage.local.get({ deckModuleStatus: null }).then(({ deckModuleStatus }) => {
       const s = deckModuleStatus;
       const lines = [];
       const add = (text, className) => {
@@ -684,6 +692,11 @@ chrome.storage.local.get(defaults, values => {
         p.textContent = text;
         lines.push(p);
       };
+      if (moduleBox && !moduleBox.checked) {
+        add(t('Модуль редактора колод выключен: его скрипты не загружаются, проверять нечего.'), 'diagnostic-state');
+        deckStatus.replaceChildren(...lines);
+        return;
+      }
       if (!s) {
         add(t('Проверка ещё не выполнена: откройте редактор колоды Scryfall с включённым модулем.'), 'diagnostic-state');
         deckStatus.replaceChildren(...lines);
@@ -737,6 +750,9 @@ chrome.storage.local.get(defaults, values => {
       }
       deckStatus.replaceChildren(...lines);
     }).catch(() => {});
+  if (deckStatus) {
+    showDeckStatus();
+    moduleBox?.addEventListener('change', showDeckStatus);
   }
   // --- the hiding group, drawn from the model -----------------------------------
   //

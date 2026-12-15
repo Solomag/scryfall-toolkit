@@ -1202,7 +1202,7 @@ async function deckModuleStatusTest() {
 
   // Closed when the page opens, and opening it changes nothing and asks for nothing. The
   // report is a place to read, not a step: a reader who never opens it has lost nothing.
-  const none = loadOptions({});
+  const none = loadOptions({ deckEditorTools: true });
   await settle();
   const idle = none.document.getElementById('deckModuleStatus').textContent;
   assert(idle.length > 0, 'with nothing reported yet it says what to do');
@@ -1227,7 +1227,7 @@ async function deckModuleStatusTest() {
 
   // A report from a card page. The deck modules do not run there, and the adapter says so in
   // its own words — but that is not an error, and the page must not call it one.
-  const card = loadOptions({
+  const card = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: {
       at: Date.now(),
@@ -1254,7 +1254,7 @@ async function deckModuleStatusTest() {
 
   // A report from a real editor page with a problem in it. This one is an error, and the
   // adapter's own words are kept — inside diagnostics, where the technical detail belongs.
-  const broken = loadOptions({
+  const broken = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: {
       at: Date.now(),
@@ -1279,7 +1279,7 @@ async function deckModuleStatusTest() {
     'with the page first and the problem after it');
 
   // And a clean report from an editor page: a module that applied and no problems.
-  const works = loadOptions({
+  const works = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: {
       at: Date.now(), page: '/decks/abc123/build',
@@ -1294,7 +1294,7 @@ async function deckModuleStatusTest() {
   // A report where the page-world adapter never loaded. That is a fault on any page — the
   // deck scripts failing is not the same thing as a page that has no deckbuilder — so it is
   // an error even on a card page, and its reason is shown.
-  const unloaded = loadOptions({
+  const unloaded = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: {
       at: Date.now(), page: '/card/tst/1/test-card',
@@ -1310,13 +1310,34 @@ async function deckModuleStatusTest() {
 
   // A report from an editor page where nothing was enabled says so rather than reading as a
   // failure: the module was never asked to do anything.
-  const off = loadOptions({
+  const off = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: { at: Date.now(), page: '/decks/abc123/build', off: true }
   });
   await settle();
   assert(/no deck module is turned on/i.test(off.document.getElementById('deckModuleStatus').textContent),
     'and a report with nothing enabled says so');
+
+  // With the module itself off its scripts are not loaded, so a report kept from before is about
+  // nothing that runs now: it is not shown, and the state says why. Turning the module on shows
+  // the report again without a reload.
+  const moduleOff = loadOptions({
+    settingsLanguage: 'en', deckEditorTools: false,
+    deckModuleStatus: {
+      at: Date.now(), page: '/decks/abc123/build',
+      cleanUp: true, scryfall: { hasScryfall: true, hasScryfallApi: true, hooksInstalled: true, problems: [] }
+    }
+  });
+  await settle();
+  const moduleOffText = moduleOff.document.getElementById('deckModuleStatus').textContent;
+  assert(/the deck editor module is off/i.test(moduleOffText) && !/working/i.test(moduleOffText),
+    'with the module off an old report is not read as a module that works');
+  const moduleSwitch = moduleOff.document.getElementById('deckEditorTools');
+  moduleSwitch.checked = true;
+  moduleSwitch.dispatchEvent(new moduleOff.window.Event('change'));
+  await settle();
+  assert(/the module is working/i.test(moduleOff.document.getElementById('deckModuleStatus').textContent),
+    'and turning the module on brings the report back');
 }
 
 // Chrome answers a permission request only from a click, so the way to give access has to be a
@@ -1324,7 +1345,7 @@ async function deckModuleStatusTest() {
 // feature's hosts, and it is there only while the access is actually missing.
 async function grantHostsTest() {
   console.log('options.js: the permission chip asks for the feature\'s own hosts');
-  const page = loadOptions({ edhrecSuggestions: true, settingsLanguage: 'en' });
+  const page = loadOptions({ deckEditorTools: true, edhrecSuggestions: true, settingsLanguage: 'en' });
   const { document, mock } = page;
   await settle();
   await settle();
@@ -1343,6 +1364,24 @@ async function grantHostsTest() {
   assert(chip.hidden === true, 'and the chip goes away once the access is granted');
   assert(document.getElementById('edhrecUsagePermission').hidden === true,
     'while a feature that is off shows no chip at all');
+
+  // EDHREC suggestions under a deck editor module that is off reach nothing: no chip, and no
+  // "access missing" line sending the reader to a switch that is locked. Turning the module on
+  // brings the chip.
+  const locked = loadOptions({ deckEditorTools: false, edhrecSuggestions: true, settingsLanguage: 'en' });
+  await settle();
+  await settle();
+  assert(locked.document.getElementById('edhrecSuggestPermission').hidden === true,
+    'with the module off, EDHREC suggestions show no chip');
+  assert(!/EDHREC/.test(locked.document.getElementById('status').textContent),
+    'and the page does not say their host is missing');
+  const lockedModule = locked.document.getElementById('deckEditorTools');
+  lockedModule.checked = true;
+  lockedModule.dispatchEvent(new locked.window.Event('change'));
+  await settle();
+  await settle();
+  assert(locked.document.getElementById('edhrecSuggestPermission').hidden === false,
+    'and turning the module on shows it');
 
   // And the other features have chips of their own, not only EDHREC suggestions. Commander
   // popularity needs one host, so its chip asks for that one and no others.
@@ -1368,7 +1407,7 @@ async function grantHostsTest() {
   const partial = createPage({
     url: 'chrome-extension://scryfall-toolkit/options.html',
     html: read('src/ui/options.html'),
-    state: { edhrecSuggestions: true, settingsLanguage: 'en' }
+    state: { deckEditorTools: true, edhrecSuggestions: true, settingsLanguage: 'en' }
   });
   partial.mock.permissions.grantedOrigins.push('https://json.edhrec.com/*');
   partial.script('src/core/set-filters.js');
@@ -1387,7 +1426,7 @@ async function grantHostsTest() {
   const granted = createPage({
     url: 'chrome-extension://scryfall-toolkit/options.html',
     html: read('src/ui/options.html'),
-    state: { edhrecSuggestions: true, settingsLanguage: 'en' }
+    state: { deckEditorTools: true, edhrecSuggestions: true, settingsLanguage: 'en' }
   });
   granted.mock.permissions.grantedOrigins.push('https://json.edhrec.com/*', 'https://edhrec.com/*');
   granted.script('src/core/set-filters.js');

@@ -220,6 +220,7 @@ const resolveSettingsLanguage = value => {
     // state is what a reader came for and the rest is what they copy into a bug report.
     'Проверка ещё не выполнена: откройте редактор колоды Scryfall с включённым модулем.': 'Not checked yet: open a Scryfall deck editor with a module turned on.',
     'Проверка ещё не выполнена: ни один модуль редактора не включён.': 'Not checked yet: no deck module is turned on.',
+    'Модуль редактора колод выключен: его скрипты не загружаются, проверять нечего.': 'The deck editor module is off: its scripts are not loaded, so there is nothing to check.',
     'Подходящая страница редактора не открыта. Это не ошибка: на других страницах Scryfall модули и не должны работать.': 'No suitable editor page is open. That is not an error: the modules are not meant to run on other Scryfall pages.',
     'Обнаружена ошибка на странице редактора.': 'An error was found on the editor page.',
     'Обнаружена ошибка: модули редактора не загрузились.': 'An error was found: the deck modules did not load.',
