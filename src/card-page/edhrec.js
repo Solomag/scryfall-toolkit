@@ -128,7 +128,7 @@
         const meter = panel.querySelector('.stk-salt-meter');
         if (!salt || !meter) return;
         salt.style.marginLeft = '0px';
-        const pills = [...legality.querySelectorAll('.card-legality-item dd')];
+        const pills = [...legality.querySelectorAll('.card-legality-status-badge')];
         const target = meter.getBoundingClientRect().left;
         let best = null;
         let bestGap = Infinity;

@@ -23,12 +23,12 @@ html.stk-dark body,html.stk-dark #main,html.stk-dark .main,html.stk-dark .card-p
    body colour never reaches it. */
 html.stk-dark body > h1{color:var(--stk-ink)!important}
 html.stk-dark .card-text,html.stk-dark .card-legality,html.stk-dark .prints-table,html.stk-dark .card-grid-item{background-color:#191b1c!important;color:var(--stk-ink)!important;border-color:#444240!important}
-html.stk-dark .card-text-box,html.stk-dark .card-text-title,html.stk-dark .card-text-type-line,html.stk-dark .card-text-oracle,html.stk-dark .card-text-flavor,html.stk-dark .card-legality dt,html.stk-dark .prints-table tbody td,html.stk-dark .prints-table tbody td a,html.stk-dark .rulings h6,html.stk-dark .rulings-item{color:var(--stk-ink)!important}
-/* The legality pills keep Scryfall's light status fills (green, grey, yellow),
-   so their labels take dark ink instead of the inherited light one. The #main
-   keeps this ahead of the general text colour for #main. */
-html.stk-dark #main .card-legality dd{color:#16161d!important}
-html.stk-dark .card-text-box,html.stk-dark .card-text-stats,html.stk-dark .card-text-artist,html.stk-dark .card-legality-row,html.stk-dark .prints-table tbody tr,html.stk-dark .rulings,html.stk-dark .rulings-item{border-color:#3a3b3b!important}
+html.stk-dark .card-text-box,html.stk-dark .card-text-title,html.stk-dark .card-text-type-line,html.stk-dark .card-text-oracle,html.stk-dark .card-text-flavor,html.stk-dark .card-legality .card-legality-status-detail,html.stk-dark .prints-table tbody td,html.stk-dark .prints-table tbody td a,html.stk-dark .rulings h6,html.stk-dark .rulings-item{color:var(--stk-ink)!important}
+/* The legality status badges keep Scryfall's light status fills (green, grey,
+   yellow), so their labels take dark ink instead of the inherited light one. The
+   #main keeps this ahead of the general text colour for #main. */
+html.stk-dark #main .card-legality .card-legality-status-badge{color:#16161d!important}
+html.stk-dark .card-text-box,html.stk-dark .card-text-stats,html.stk-dark .card-text-artist,html.stk-dark .prints-table tbody tr,html.stk-dark .rulings,html.stk-dark .rulings-item{border-color:#3a3b3b!important}
 html.stk-dark .prints-table thead,html.stk-dark .prints-current,html.stk-dark .print-langs-item.current{background-color:#2a2835!important;color:#e9e4ee!important}
 html.stk-dark .prints-table thead th,html.stk-dark .prints-table thead a{color:#e9e4ee!important}
 html.stk-dark .prints-table tbody tr:hover{background-color:var(--stk-panel-2)!important}

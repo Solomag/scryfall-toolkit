@@ -46,11 +46,11 @@
   } = await self.STK_CONTENT.context;
 
   async function initLegalities() {
-    const table = document.querySelector("#main .card-legality");
+    const block = document.querySelector("#main .card-legality");
     const id = document.querySelector('meta[name="scryfall:card:id"]')?.content ||
       document.querySelector('#main .prints-table tbody tr.current a[data-card-id]')?.dataset.cardId;
     let oracleId = document.querySelector('meta[name="scryfall:oracle:id"]')?.content;
-    if (!table || document.getElementById("stk-legalities")) return;
+    if (!block || document.getElementById("stk-legalities")) return;
     const catalog = window.STK_FORMAT_CATALOG;
     const keys = new Map(catalog.map(([key, label]) => [label.toLowerCase(), key]));
     const formatKey = name => keys.get(name.trim().toLowerCase()) || `other:${name.trim().toLowerCase()}`;
@@ -60,30 +60,42 @@
       return true;
     };
     const order = Array.isArray(settings.formatOrder) ? settings.formatOrder : catalog.map(([key]) => key);
+    const statusClass = value => value === "legal" || value === "banned" || value === "restricted" ? value : "not-legal";
+    const statusText = value => value === "legal" ? "Legal" : value === "banned" ? "Banned" :
+      value === "restricted" ? "Restrict." : value === "not_legal" ? "Not Legal" : "Unavailable";
     let nextOrder = 0;
+    // Scryfall lays the formats out in two side-by-side columns, filled one column
+    // at a time (the left column holds the first half). Re-sorting means re-filling
+    // both, so the sorted list is dealt out left, right, left, right…: the default
+    // order then reproduces Scryfall's own arrangement, and a custom order keeps the
+    // two-column shape. The EDHREC stats panel, if edhrec.js has added it, is a
+    // sibling of the columns that sits below them and is kept at the end.
     function arrange() {
-      const stats = table.querySelector(':scope > #stk-edhrec');
-      const cells = [...table.querySelectorAll(":scope > .card-legality-row > .card-legality-item")]
-        .map(cell => ({ cell, key: formatKey(cell.querySelector("dt")?.textContent || ""), index: nextOrder++ }))
+      const stats = block.querySelector(":scope > #stk-edhrec");
+      const columns = [...block.querySelectorAll(":scope > .card-legality-column")];
+      while (columns.length < 2) {
+        const column = document.createElement("span");
+        column.className = "card-legality-column";
+        block.insertBefore(column, stats);
+        columns.push(column);
+      }
+      const statuses = [...block.querySelectorAll(":scope > .card-legality-column > .card-legality-status")]
+        .map(status => ({ status, key: formatKey(status.querySelector(".card-legality-status-detail")?.textContent || ""), index: nextOrder++ }))
         .filter(item => visible(item.key));
-      cells.sort((a,b) => {
+      statuses.sort((a,b) => {
         const ai = order.indexOf(a.key), bi = order.indexOf(b.key);
         return (ai < 0 ? order.length + a.index : ai) - (bi < 0 ? order.length + b.index : bi);
       });
-      const fragment = document.createDocumentFragment();
-      for (let i = 0; i < cells.length; i += 2) {
-        const row = document.createElement("div");
-        row.className = "card-legality-row stk-legality-row";
-        if (i === 0) row.id = "stk-legalities";
-        row.append(cells[i].cell);
-        if (cells[i + 1]) row.append(cells[i + 1].cell);
-        fragment.append(row);
-      }
-      table.replaceChildren(fragment);
-      if (stats) table.append(stats);
-      table.hidden = cells.length === 0 && !stats;
+      const halves = [[], []];
+      statuses.forEach((item, i) => halves[i % 2].push(item.status));
+      columns[0].replaceChildren(...halves[0]);
+      columns[1].replaceChildren(...halves[1]);
+      columns[0].id = "stk-legalities";
+      for (const extra of columns.slice(2)) extra.remove();
+      if (stats) block.append(stats);
+      block.hidden = statuses.length === 0 && !stats;
     }
-    const unknown = [...table.querySelectorAll(":scope > .card-legality-row .card-legality-item dt")]
+    const unknown = [...block.querySelectorAll(":scope > .card-legality-column > .card-legality-status > .card-legality-status-detail")]
       .map(el => ({ key: formatKey(el.textContent), label: el.textContent.trim() }))
       .filter(item => item.key.startsWith("other:"));
     if (unknown.length) {
@@ -113,27 +125,30 @@
         return found.legality;
       } catch { return "error"; }
     }));
-    for (let i = 0; i < enabled.length; i++) {
-      const cell = document.createElement("div");
-      cell.className = "card-legality-item";
-      const label = document.createElement("dt");
-      label.textContent = names[enabled[i]];
-      const state = document.createElement("dd");
-      const value = results[i];
-      state.textContent = value === "legal" ? "Legal" : value === "banned" ? "Banned" :
-        value === "restricted" ? "Restricted" : value === "not_legal" ? "Not Legal" : "Unavailable";
-      state.className = value === "not_legal" || !["legal", "banned", "restricted"].includes(value)
-        ? "not-legal" : value;
-      cell.append(label, state);
-      let row = table.lastElementChild;
-      if (!row || !row.classList.contains("card-legality-row") || row.children.length === 2) {
-        row = document.createElement("div");
-        row.className = "card-legality-row";
-        table.append(row);
-      }
-      row.append(cell);
+    // Build each extra format as a Scryfall-shaped status so the theme and the
+    // re-sort treat it like a native one; arrange() then deals it into a column.
+    // A column always exists on a real page, but make sure of one so the statuses
+    // sit where arrange() looks for them even if the block ships without one.
+    let firstColumn = block.querySelector(":scope > .card-legality-column");
+    if (!firstColumn) {
+      firstColumn = document.createElement("span");
+      firstColumn.className = "card-legality-column";
+      block.append(firstColumn);
     }
-    table.hidden = false;
+    for (let i = 0; i < enabled.length; i++) {
+      const cls = statusClass(results[i]);
+      const status = document.createElement("span");
+      status.className = "card-legality-status";
+      const badge = document.createElement("a");
+      badge.className = `card-legality-status-badge ${cls}`;
+      badge.textContent = statusText(results[i]);
+      const detail = document.createElement("a");
+      detail.className = `card-legality-status-detail ${cls}`;
+      detail.textContent = names[enabled[i]];
+      status.append(badge, detail);
+      firstColumn.append(status);
+    }
+    block.hidden = false;
     arrange();
     // The stats panel under the block has to follow the new column layout.
     shared.realignStatsPanel?.();

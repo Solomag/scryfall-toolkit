@@ -320,7 +320,8 @@ Scryfall knows nothing about.
 | `.blog-post-small-content` | 1 | `03-account-and-marketing`, `04-surfaces` |
 | `.card-grid-header-dot` | 1 | `04-surfaces` |
 | `.card-grid-item` | 1 | `01-card-page` |
-| `.card-legality-row` | 1 | `01-card-page` |
+| `.card-legality-status-badge` | 1 | `01-card-page` |
+| `.card-legality-status-detail` | 1 | `01-card-page` |
 | `.card-symbol-D` | 1 | `06-shared-surfaces` |
 | `.card-symbol-H` | 1 | `06-shared-surfaces` |
 | `.card-symbol-L` | 1 | `06-shared-surfaces` |
@@ -428,8 +429,10 @@ name itself, without the leading `.` or `#`.
 | `card-image` | class | src/card-page/clipboard.js, src/card-page/core.js, src/card-page/tagger-clipboard.js |
 | `card-layout` | class | src/card-page/tagger-clipboard.js |
 | `card-legality` | class | src/card-page/edhrec.js, src/card-page/legalities.js |
-| `card-legality-item` | class | src/card-page/edhrec.js, src/card-page/legalities.js |
-| `card-legality-row` | class | src/card-page/legalities.js |
+| `card-legality-column` | class | src/card-page/legalities.js |
+| `card-legality-status` | class | src/card-page/legalities.js |
+| `card-legality-status-badge` | class | src/card-page/edhrec.js |
+| `card-legality-status-detail` | class | src/card-page/legalities.js |
 | `card-profile` | class | src/card-page/clipboard.js |
 | `card-symbol` | class | src/card-page/card.js |
 | `card-text` | class | src/card-page/edhrec.js |
@@ -480,5 +483,5 @@ name itself, without the leading `.` or `#`.
 
 ---
 
-Total: **350** Scryfall class names.
+Total: **351** Scryfall class names.
 

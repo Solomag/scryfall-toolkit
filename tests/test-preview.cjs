@@ -43,12 +43,20 @@ const CARD_HTML = `<!DOCTYPE html><html><head>
     </table>
   </div>
   <div id="stores"><ul class="toolbox-links"></ul></div>
-  <div class="card-legality">
-    <div class="card-legality-row">
-      <div class="card-legality-item"><dt>Standard</dt><dd class="legal">Legal</dd></div>
-      <div class="card-legality-item"><dt>Modern</dt><dd class="legal">Legal</dd></div>
-    </div>
-  </div>
+  <p class="card-legality">
+    <span class="card-legality-column">
+      <span class="card-legality-status">
+        <a class="card-legality-status-badge legal" href="/search?q=f%3Astandard">Legal</a>
+        <a class="card-legality-status-detail legal" href="/search?q=f%3Astandard">Standard</a>
+      </span>
+    </span>
+    <span class="card-legality-column">
+      <span class="card-legality-status">
+        <a class="card-legality-status-badge legal" href="/search?q=f%3Amodern">Legal</a>
+        <a class="card-legality-status-detail legal" href="/search?q=f%3Amodern">Modern</a>
+      </span>
+    </span>
+  </p>
 </div></div>
 </body></html>`;
 
@@ -532,13 +540,18 @@ async function cardPageTest() {
   click(relationLink);
   await waitFor(() => location.assigned.includes('https://scryfall.com/card/oth/1/other-card'), 'relation navigation');
 
-  // Legalities: extra premodern row from the card response.
-  await waitFor(() => /Premodern/.test(document.querySelector('#main .card-legality').textContent), 'premodern legality cell');
+  // Legalities: extra premodern status from the card response.
+  await waitFor(() => /Premodern/.test(document.querySelector('#main .card-legality').textContent), 'premodern legality status');
   const legalityTable = document.querySelector('#main .card-legality');
-  assertEqual(legalityTable.querySelectorAll('dt').length, 3, 'catalog rows plus Premodern row are present');
-  const premodernCell = [...legalityTable.querySelectorAll('.card-legality-item')]
-    .find(cell => cell.querySelector('dt').textContent === 'Premodern');
-  assertEqual(premodernCell.querySelector('dd').textContent, 'Legal', 'Premodern legality is Legal');
+  assertEqual(legalityTable.querySelectorAll('.card-legality-status').length, 3, 'catalog statuses plus Premodern status are present');
+  const premodernCell = [...legalityTable.querySelectorAll('.card-legality-status')]
+    .find(cell => cell.querySelector('.card-legality-status-detail').textContent === 'Premodern');
+  assertEqual(premodernCell.querySelector('.card-legality-status-badge').textContent, 'Legal', 'Premodern legality is Legal');
+  // The statuses are dealt across Scryfall's two columns, not piled into one.
+  const legalityColumns = [...legalityTable.querySelectorAll('.card-legality-column')];
+  assertEqual(legalityColumns.length, 2, 'the two-column layout is preserved');
+  assert(legalityColumns.every(col => col.querySelector('.card-legality-status')),
+    'both columns carry at least one status after the re-sort');
 
   // Add the current printing through the scan button.
   click(scanButton);
