@@ -300,8 +300,8 @@ function cssCheck() {
     "the footer's legal paragraphs are readable in the dark theme");
   assert(theme.includes('html.stk-dark body > h1{color:var(--stk-ink)!important}'),
     'the "Nothing Here" heading of a dead link is not left black');
-  assert(theme.includes('html.stk-dark #main .card-legality dd{color:#16161d!important}'),
-    'the legality pills keep dark ink on Scryfall light status fills');
+  assert(theme.includes('html.stk-dark #main .card-legality .card-legality-status-badge{color:#16161d!important}'),
+    'the legality status badges keep dark ink on Scryfall light status fills');
   assert(theme.includes('html.stk-dark #main .reference-jump a.button-n'),
     'the jump bar button is repainted with the bar around it');
   assert(theme.includes('html.stk-dark.stk-bots-page #main :is(.bot-marketing-panel,.bot-marketing-panel-shadow) :is(p,span,div){background-color:transparent!important}'),

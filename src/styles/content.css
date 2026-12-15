@@ -111,6 +111,10 @@ td.stk-add-cell>.stk-add:not(.stk-selected)::after{width:10px;height:10px;backgr
    dropped only while the panel is present. */
 #stk-edhrec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;box-sizing:border-box;width:100%;margin-top:12px;padding:14px 2px 16.5px 25px;border-top:1px solid #e5e1e4;color:#16161d;font:12px/1.2 Lato,'Helvetica Neue',Arial,sans-serif}
 #main .card-text:has(.card-legality #stk-edhrec){padding-bottom:0!important}
+/* Scryfall lays the legality block out as a row of two columns; our full-width
+   stats panel is a third flex child, so the block has to wrap for it to drop
+   below the columns instead of being squeezed in beside them. */
+#main .card-legality:has(#stk-edhrec){flex-wrap:wrap}
 #stk-edhrec .stk-edhrec-item{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;column-gap:6px;min-width:0}
 #stk-edhrec .stk-edhrec-label{grid-column:2;grid-row:1;min-width:0;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 #stk-edhrec .stk-edhrec-value,#stk-edhrec .stk-salt-meter{grid-column:1;grid-row:1}
