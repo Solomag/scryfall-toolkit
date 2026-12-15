@@ -97,7 +97,7 @@ const resolveSettingsLanguage = value => {
     'Теги': 'Tags',
     'Таблицы тегов и связанных карт на странице карты. Пока выключено, настройки ниже заблокированы.': 'The tag and related-card tables on a card page. While it is off, the settings below are locked.',
     'Ссылка на Tagger работает независимо от переключателя «Теги».': 'The Tagger link works on its own, whatever the Tags switch says.',
-    'Общий буфер карт на Scryfall и Tagger. Пока выключено, формат копирования и плюс у отдельных изданий заблокированы.': 'The card clipboard shared by Scryfall and Tagger. While it is off, the copy format and the per-printing plus button are locked.',
+    'Общий буфер карт на Scryfall и Tagger. Пока выключено, раздел свёрнут и его настройки скрыты.': 'The card clipboard shared by Scryfall and Tagger. While it is off, the section is folded and its settings are hidden.',
     'Scryfall Deckbuilder': 'Scryfall Deckbuilder',
     'Какие теги показывать': 'Tags to display', 'Связанные карты': 'Related cards',
     'Плюс для отдельного издания при наведении в полном списке': 'Show add button on hover for each printing in the expanded list',

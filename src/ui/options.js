@@ -353,7 +353,7 @@ chrome.storage.local.get(defaults, values => {
     },
     clipboard: {
       caption: 'CardClip',
-      notes: ['Общий буфер карт на Scryfall и Tagger. Пока выключено, формат копирования и плюс у отдельных изданий заблокированы.']
+      notes: ['Общий буфер карт на Scryfall и Tagger. Пока выключено, раздел свёрнут и его настройки скрыты.']
     },
     searchAutocomplete: {
       caption: 'Подсказки синтаксиса в поиске Scryfall',

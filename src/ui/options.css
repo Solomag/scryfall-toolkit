@@ -55,7 +55,7 @@ section>select,section>input[type=text]{max-width:440px}
 .chip-row label.chip::before{content:"";display:none;width:9px;height:5px;margin:-3px 1px 0 0;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg)}
 .chip-row label.chip:has(input:checked){background:#7b5c8c;border-color:#a98cbb;color:#fff}
 .chip-row label.chip:has(input:checked)::before{display:block}
-.chip-row label.chip:hover{border-color:#a98cbb}
+.chip-row label.chip:not(:has(input:disabled)):hover{border-color:#a98cbb}
 .chip-row label.chip:has(input:focus-visible){outline:2px solid #c9a4d5;outline-offset:2px}
 .chip-row label.chip:has(input:disabled){opacity:.45;cursor:default}
 @media (max-width:760px){
