@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT, Session, sizeOf, findChrome } = require('./shots/render.cjs');
 const { deckPageWith, realTokens, legalityAnswer } = require('./shots/deckpage.cjs');
+const { resolverRules } = require('./shots/dns-fallback.cjs');
 const { fixture, renderableHtml } = require('./shots/cardpage.cjs');
 
 // The feature file, run again inside the browser.
@@ -87,6 +88,14 @@ const OPEN_MODAL = id => `(() => {
   try { d.showModal(); } catch (e) { return 'threw: ' + e.name; }
   return d.matches(':modal');
 })()`;
+// Whether a picture from outside loads in the page now open, given up to eight seconds.
+const LOADS = url => `new Promise(done => {
+  const img = new Image();
+  img.onload = () => done(img.naturalWidth > 0);
+  img.onerror = () => done(false);
+  setTimeout(() => done(false), 8000);
+  img.src = ${JSON.stringify(url)};
+})`;
 // Measured in the page, so the numbers come from the browser's own layout rather than from
 // anything computed here.
 const MEASURE = selector => `(() => {
@@ -239,23 +248,39 @@ const MEASURE = selector => `(() => {
   const tokens = await realTokens(12);
   console.log('token panel — ' + tokens.length + ' real tokens from Scryfall');
   check(tokens.length > 0, 'real token images were fetched, so the grid is measured on pictures');
+  // The pictures are the one thing on these pages that comes from outside. When Chrome cannot
+  // look their host up (a dead local resolver, or a browser policy sending every lookup to a
+  // DNS-over-HTTPS server that does not answer) while Node can still fetch the list, the panel
+  // is measured in a second Chrome told the host's address by a public DNS: the check is about
+  // the panel, not about this machine's resolver.
+  let tokenSession = session;
+  const firstImage = (tokens.find(token => token.image) || {}).image;
+  if (firstImage && !(await session.evaluate(LOADS(firstImage)))) {
+    const rules = await resolverRules(tokens.map(token => token.image).filter(Boolean)
+      .map(url => new URL(url).hostname)).catch(() => null);
+    if (rules) {
+      console.log('  (token pictures do not load through this Chrome\'s DNS; measuring with a public DNS)');
+      tokenSession = new Session({ extraArgs: ['--host-resolver-rules=' + rules] });
+      await tokenSession.open();
+    }
+  }
   for (const viewport of [VIEWPORTS[0], VIEWPORTS[3]]) {
     const { page } = await deckPageWith({ which: 'tokens', tokens });
     const html = renderableHtml(page.document, data, { dark: true });
     const file = path.join(OUT, `tokens-${viewport.name}.html`);
     fs.writeFileSync(file, html, 'utf8');
-    await session.open_(file, { width: viewport.width, height: viewport.height });
+    await tokenSession.open_(file, { width: viewport.width, height: viewport.height });
       // The feature ran in the harness, which has no layout, so the button is where the
       // harness put it. What this viewport decides is measured below instead.
-    const modal = await session.evaluate(OPEN_MODAL('stk-deck-tokens'));
+    const modal = await tokenSession.evaluate(OPEN_MODAL('stk-deck-tokens'));
     check(modal === true, `${viewport.name}: the token panel is a real modal`);
 
-    const dialog = await session.evaluate(MEASURE('#stk-deck-tokens'));
-    const grid = await session.evaluate(MEASURE('.stk-token-grid'));
+    const dialog = await tokenSession.evaluate(MEASURE('#stk-deck-tokens'));
+    const grid = await tokenSession.evaluate(MEASURE('.stk-token-grid'));
     // The pictures come from Scryfall's image server, and a page measured the moment it loads
     // measures images still on their way: a box of nothing that reads as a broken grid. So the
     // first one is given time to arrive (or fail) before it is measured.
-    const image = await session.evaluate(`(async () => {
+    const image = await tokenSession.evaluate(`(async () => {
       const img = document.querySelector('.stk-token-grid img');
       if (!img) return null;
       if (!img.complete) {
@@ -279,7 +304,7 @@ const MEASURE = selector => `(() => {
       `${viewport.name}: and carries the token's name for anything that cannot see it`);
     check(!!grid && grid.width > 0, `${viewport.name}: the grid has a width`);
     const pad = 12;
-    await session.shoot(path.join(OUT, `tokens-${viewport.name}.png`), {
+    await tokenSession.shoot(path.join(OUT, `tokens-${viewport.name}.png`), {
       width: Math.min(Math.round(dialog.width + pad * 2), 900),
       height: Math.min(Math.round(dialog.height + pad * 2), 900),
       clip: {
@@ -289,6 +314,7 @@ const MEASURE = selector => `(() => {
     });
   }
 
+  if (tokenSession !== session) tokenSession.close();
   session.close();
   if (notes.length) {
     console.log('');
