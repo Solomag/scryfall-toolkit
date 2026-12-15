@@ -658,7 +658,7 @@ async function bridgeRequestTest() {
     channel: 'scryfall-toolkit', version: 1, source: 'page', type: 'request',
     value: { id: 'r-' + name, name, value }
   });
-  const page = await loadDeckPage({ cards: [], deckSearch: true, edhrecSuggestions: true }, routes, CARD_HTML);
+  const page = await loadDeckPage({ cards: [], deckEditorTools: true, deckSearch: true, edhrecSuggestions: true }, routes, CARD_HTML);
   const { mock } = page;
   const post = poster(page);
   const before = mock.sentMessages.length;
@@ -676,16 +676,23 @@ async function bridgeRequestTest() {
   assertEqual(sent[0].type, 'cardImages', 'with the type the bridge set, not one from the payload');
 
   // Off the deck pages, and with the feature off, nothing crosses at all.
-  const card = await loadCardPage({ cards: [], deckSearch: true, edhrecSuggestions: true });
+  const card = await loadCardPage({ cards: [], deckEditorTools: true, deckSearch: true, edhrecSuggestions: true });
   const cardBefore = card.mock.sentMessages.length;
   poster(card)('cardImages', { ids: ['11111111-1111-4111-8111-111111111111'] });
   await sleep(20);
   assertEqual(card.mock.sentMessages.length, cardBefore, 'a card page forwards nothing for the deck modules');
-  const off = await loadDeckPage({ cards: [], deckSearch: true, edhrecSuggestions: false }, routes, CARD_HTML);
+  const off = await loadDeckPage({ cards: [], deckEditorTools: true, deckSearch: true, edhrecSuggestions: false }, routes, CARD_HTML);
   const offBefore = off.mock.sentMessages.length;
   poster(off)('edhrecRecs', { commanders: ['Tameshi'], cards: ['1 Counterspell'] });
   await sleep(20);
   assertEqual(off.mock.sentMessages.length, offBefore, 'with EDHREC suggestions off, nothing on the page reaches EDHREC');
+  // The module switch is over all three: with it off, the tools' own switches open nothing.
+  const moduleOff = await loadDeckPage({ cards: [], deckEditorTools: false, deckSearch: true, edhrecSuggestions: true }, routes, CARD_HTML);
+  const moduleOffBefore = moduleOff.mock.sentMessages.length;
+  poster(moduleOff)('cardImages', { ids: ['11111111-1111-4111-8111-111111111111'] });
+  poster(moduleOff)('edhrecRecs', { commanders: ['Tameshi'], cards: ['1 Counterspell'] });
+  await sleep(20);
+  assertEqual(moduleOff.mock.sentMessages.length, moduleOffBefore, 'with the deck editor module off, the bridge forwards nothing');
 
   // The status message is rebuilt from what the modules send, not copied as it came.
   page.context.postMessage({ channel: 'scryfall-toolkit', version: 1, source: 'page', type: 'status',

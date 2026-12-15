@@ -54,7 +54,11 @@ function loadTraderThrottle() {
   }
   return traderThrottleLoading;
 }
-chrome.storage.onChanged?.addListener(changes => { if (changes.cardtraderToken) traderCache.clear(); });
+chrome.storage.onChanged?.addListener(changes => {
+  if (changes.cardtraderToken) traderCache.clear();
+  // The deck editor module's one switch, on the settings page's "Deck editor" tab.
+  if (changes.deckEditorTools) syncDeckEditorScripts().catch(() => {});
+});
 function traderMemo(key, ttl, load) {
   const old = traderCache.get(key);
   if (old && old.expires > Date.now()) return old.promise;
@@ -411,20 +415,89 @@ chrome.runtime.onInstalled.addListener(details => {
   chrome.alarms.create("stk-tags-refresh", { periodInMinutes: 7 * 24 * 60 });
   ensureSearchMenu();
   refreshIndexes().catch(() => {});
-  if (details && details.reason === "update") askDeckPoll().catch(() => {});
+  migrateDeckEditorTools(details && details.reason).catch(() => {});
 });
 
-// After an update, once: the settings page opens with a question about the deck editor's tools
-// (whether anyone uses them). Not on a fresh install, where nobody has used them yet, and the
-// page is opened only once: a reader who closes it unanswered still finds the question there
-// (deckPollPending stays set) but is not sent to it again. Nothing is sent from here; see the
-// deckPoll section of options.html.
-async function askDeckPoll() {
-  const { deckPollAnswer, deckPollAsked } = await chrome.storage.local.get({ deckPollAnswer: null, deckPollAsked: false });
-  if (deckPollAnswer || deckPollAsked) return;
-  await chrome.storage.local.set({ deckPollPending: true, deckPollAsked: true });
-  if (chrome.runtime.openOptionsPage) await chrome.runtime.openOptionsPage();
+// ---- the deck editor module ---------------------------------------------------------------
+//
+// Clean Up with sorting, Scryfall search and EDHREC suggestions inside Scryfall's deck editor
+// are one optional module with one switch, `deckEditorTools`. Each tool keeps its own switch
+// under it; the module switch decides whether any of them runs at all.
+//
+// The module's scripts run in the page's own world and are registered here, only while the
+// module is on, rather than listed in the manifest. With the module off they are not loaded
+// into any Scryfall page. A registration is kept across browser restarts; it is put back
+// whenever the worker starts, so a lost or stale one (an update can change the file list) is
+// repaired, and a switch flipped on the settings page takes effect from the next page load.
+const DECK_EDITOR_SCRIPT = {
+  id: 'stk-deck-editor',
+  matches: ['https://scryfall.com/*', 'https://www.scryfall.com/*'],
+  js: [
+    'src/deck-page/tools.js',
+    'src/deck-page/scryfall.js',
+    'src/deck-page/results.js',
+    'src/deck-page/clean-up.js',
+    'src/deck-page/edhrec.js',
+    'src/deck-page/search.js',
+    'src/deck-page/bridge.js'
+  ],
+  world: 'MAIN',
+  runAt: 'document_idle',
+  persistAcrossSessions: true
+};
+// The three tools and their defaults before the module existed: Clean Up and search were on
+// unless turned off, EDHREC suggestions off unless turned on.
+const DECK_EDITOR_LEGACY = { deckCleanUpImprover: true, deckSearch: true, edhrecSuggestions: false };
+// Registration calls are queued, so two quick flips cannot interleave a check and a change.
+let deckEditorSync = Promise.resolve();
+function syncDeckEditorScripts({ refresh = false } = {}) {
+  const run = deckEditorSync.then(async () => {
+    const api = chrome.scripting;
+    if (!api?.registerContentScripts || !api.getRegisteredContentScripts) return;
+    const { deckEditorTools } = await chrome.storage.local.get({ deckEditorTools: false });
+    const registered = (await api.getRegisteredContentScripts({ ids: [DECK_EDITOR_SCRIPT.id] })).length > 0;
+    if (registered && (refresh || deckEditorTools !== true)) {
+      await api.unregisterContentScripts({ ids: [DECK_EDITOR_SCRIPT.id] });
+    }
+    if (deckEditorTools === true && (refresh || !registered)) {
+      await api.registerContentScripts([DECK_EDITOR_SCRIPT]);
+    }
+  });
+  deckEditorSync = run.catch(() => {});
+  return run;
 }
+// Who gets the module on. A new install: off — it is niche, and turning it on is one switch on
+// its own tab. An update from a version without the switch: exactly what the reader had, which
+// is on when any of the three tools was on (the poll's "I don't need them" turned all three off,
+// and that reader stays off). A reader who already has the switch keeps it.
+//
+// The poll about these tools is over; its keys mean nothing any more and go with it.
+async function migrateDeckEditorTools(reason) {
+  const stored = await chrome.storage.local.get(['deckEditorTools', ...Object.keys(DECK_EDITOR_LEGACY)]);
+  if (typeof stored.deckEditorTools !== 'boolean') {
+    const on = reason === 'install' ? false
+      : Object.keys(DECK_EDITOR_LEGACY).some(key => (key in stored ? stored[key] : DECK_EDITOR_LEGACY[key]) === true);
+    await chrome.storage.local.set({ deckEditorTools: on });
+  }
+  if (reason === 'update') await chrome.storage.local.remove(['deckPollPending', 'deckPollAsked', 'deckPollAnswer']);
+  // After an update the registered file list may be the old one, so it is written afresh.
+  await syncDeckEditorScripts({ refresh: true });
+}
+// Every start of the worker. onInstalled is where the migration normally runs; this covers an
+// update whose onInstalled never came (one installed while the extension was disabled, a worker
+// that failed its first start). The switch is missing, yet the store shows an older install:
+// tagIndexes, written by the tag download that runs on install, on update and weekly, or the
+// tools' own keys, written by a reader who changed one. A fresh install has none of them when its worker first starts, and its own
+// onInstalled turns the module off.
+const DECK_EDITOR_OLD_INSTALL = ['tagIndexes', 'deckPollAsked', ...Object.keys(DECK_EDITOR_LEGACY)];
+async function startDeckEditorModule() {
+  const stored = await chrome.storage.local.get(['deckEditorTools', ...DECK_EDITOR_OLD_INSTALL]);
+  if (typeof stored.deckEditorTools !== 'boolean' && DECK_EDITOR_OLD_INSTALL.some(key => stored[key] !== undefined)) {
+    return migrateDeckEditorTools('update');
+  }
+  return syncDeckEditorScripts();
+}
+const deckEditorStart = startDeckEditorModule().catch(() => {});
 
 // Scryfall's colour arrays (`colors`, `color_identity`) hold capitals: ["W", "U"]. Everything
 // here that reads them (the commander's-colours box, `id<=`, the results filter) uses lower case.
@@ -770,9 +843,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     }
     // The deck editor's EDHREC requests: only with the feature on. The content script's
     // bridge already checks; this is the same rule where the request actually leaves.
-    if ((message.type === 'edhrecRecs' || message.type === 'edhrecCommander') &&
-        !(await chrome.storage.local.get({ edhrecSuggestions: false })).edhrecSuggestions) {
-      throw new Error('EDHREC suggestions are off');
+    if (message.type === 'edhrecRecs' || message.type === 'edhrecCommander') {
+      const on = await chrome.storage.local.get({ edhrecSuggestions: false, deckEditorTools: false });
+      if (!on.edhrecSuggestions || !on.deckEditorTools) throw new Error('EDHREC suggestions are off');
     }
     if (message.type === 'edhrecRecs') {
       // The whole deck list, as the names EDHREC's own site would send. This is

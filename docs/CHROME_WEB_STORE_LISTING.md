@@ -1,4 +1,4 @@
-# Chrome Web Store listing — Scryfall Toolkit 2.4.10
+# Chrome Web Store listing — Scryfall Toolkit 2.5.0
 
 Everything here is written from the shipped code, so that the answers given in the store
 console match what the extension actually does. Where a field needs a decision from the
@@ -80,10 +80,10 @@ show, and the two had been disagreeing since before the extension had a release.
 > Scryfall has no verdict on is counted apart again, because no verdict is not a verdict of
 > "legal".
 >
-> **In the deck editor.** Three more tools: a Clean Up button that sorts the deck and puts
-> lands back in their column and a Scryfall search that adds cards without leaving the
-> editor, both on by default, and EDHREC's own card lists for your commander, off until you
-> turn them on.
+> **In the deck editor.** Three more tools, in an optional module that is off until you turn it
+> on: a Clean Up button that sorts the deck and puts lands back in their column, a Scryfall
+> search that adds cards without leaving the editor, and EDHREC's own card lists for your
+> commander.
 >
 > **Your data stays yours.** Settings and the clipboard live in your browser. There is no
 > account, no analytics and no server of ours. The extension asks Scryfall, Scryfall
@@ -145,6 +145,8 @@ The store asks why each permission is needed. These are the answers, matched to
 | `unlimitedStorage` | cache the bundled tag indexes locally instead of re-downloading several megabytes on every card page | `src/background/worker.js` (`tagIndexes`) |
 | `alarms` | refresh the tag data at most once every seven days | `src/background/worker.js` |
 | `contextMenus` | one right-click item on selected text that opens a Scryfall search for it | `src/background/worker.js` |
+| `scripting` | register the optional deck editor module's scripts on scryfall.com while the module is on, and remove them when it is turned off | `src/background/worker.js` (`syncDeckEditorScripts`) |
+| `https://scryfall.com/*`, `https://www.scryfall.com/*` | the pages the content scripts already run on, named as hosts because Chrome injects a registered script (the optional deck editor module) only where the extension has host permission. No new install warning: the content scripts already ask for these sites | `src/background/worker.js` (`DECK_EDITOR_SCRIPT`) |
 | `https://api.scryfall.com/*` | card, print, set and search lookups, and the tag bulk files | `src/background/worker.js` |
 | `https://data.scryfall.io/*` | the tag bulk files Scryfall serves from this host | `src/background/worker.js` (through the URL Scryfall returns) |
 | `https://tagger.scryfall.com/*` | live tag and related-card data for the card on the page | `src/background/worker.js` |
@@ -274,9 +276,9 @@ Ready in `store-assets/`, each exactly **1280×800** (PNG), in English:
 | --- | --- |
 | `store-assets/01-card-page.png` | a live card page on scryfall.com with the extension loaded: the dark theme, the prints with their finish marks, the extra formats in the legality block, the card tags, and the clipboard toolbar in the corner |
 | `store-assets/02-search-clipboard.png` | a live search page: three cards added with their own add buttons, and the clipboard list opened beside the page, over no card |
-| `store-assets/03-settings-01-of-03.png` | the settings page from the header through General, Tags, and CardClip |
-| `store-assets/04-settings-02-of-03.png` | Visibility (the platform table, the prices, the shop block) and Additional info |
-| `store-assets/05-settings-03-of-03.png` | Legality, Scryfall Deckbuilder, Diagnostics, and Credits |
+| `store-assets/03-settings-01-of-03.png` | the settings page on its Card page tab: the tab list down the left, and Tags (opened under its arrow), CardClip and Additional info as rows with a name, a **?**, a switch and an arrow |
+| `store-assets/04-settings-02-of-03.png` | the Prices and platforms tab: the platform table with Arena off and Magic Online's Prints table place off, the prices and the shop block |
+| `store-assets/05-settings-03-of-03.png` | the Deck editor tab with the module on: its three tools under it, and Diagnostics folded below |
 
 **The first two are scryfall.com itself.** `tools/make-store-shots.cjs` loads the repository
 as an unpacked extension in Chrome for Testing (`npm run cft` installs it — stable Chrome
@@ -285,75 +287,40 @@ captures the browser's viewport at 1280×800. Nothing is cropped, scaled or draw
 cards keep their copyright and artist lines, and the search is one row of cards so the
 clipboard list sits on the page rather than on top of a card.
 
-The three settings tiles come from one real capture of the settings page
-(`store-assets/settings-page-full.png`, 1280×2921), so nothing is repeated or cropped
-away between them. Each tile is scaled uniformly to 800 rows and the margins continue
-the page's own colour, so no screenshot is stretched.
+The three settings pictures are three tabs of the real settings page — the real stylesheet
+and the real script, rendered from `src/ui/options.html` — each taken at the store's own
+1280×800, so nothing is cut, scaled or stretched. They used to be cut from one tall capture of
+the whole page; since the page became tabs there is no whole page, and a tab at window size is
+what a reader actually sees. The deck editor module is stored as on for the third, because off
+its tab is one line saying so.
 
-The capture is taken with Arena switched off and with Magic Online's Prints table place
-switched off, because those are the two states the table has to be able to show and a
-capture of the defaults shows neither: with everything ticked, the three muted boxes of a
-platform that is off and the box that is merely unticked beside them are both invisible, and
-the table looks like twelve identical boxes. `tools/make-store-shots.cjs` reaches both by
-pressing the boxes and firing their own `change` events, so the stored value, the row and the
-boxes agree the way they do on the page; a capture made by setting `checked` and stopping
-there would be a picture of a state this build cannot be in.
+The Prices and platforms tab is taken with Arena switched off and with Magic Online's Prints
+table place switched off, because those are the two states the table has to be able to show and
+a capture of the defaults shows neither: with everything ticked, the three muted boxes of a
+platform that is off and the box that is merely unticked beside them are both invisible.
+`tools/make-store-shots.cjs` reaches both by pressing the boxes and firing their own `change`
+events, so the stored value, the row and the boxes agree the way they do on the page.
 
-It also waits half a second before it captures. Every box transitions its background over
+It also waits half a second before each capture. Every box transitions its background over
 150ms, and a capture taken on the next round trip catches all of them mid-fade — a picture of
-neither state, in which an unticked box reads as a filled square. That was not a guess: the
-first capture after the Visibility section was rebuilt showed exactly that, and the colours were
-sampled out of the PNG and matched against `#7b5c8c` at 42% before the cause was believed.
+neither state, in which an unticked box reads as a filled square.
 
-**Additional info is a list of features, so the capture shows it as one.** Every panel is
-collapsed, which is how the page opens and the only way the list reads as a list; the capture
-deliberately does not open one, because a picture of an open panel is a picture of a state a
-reader has to ask for. CardTrader is shown unconnected, which is its state on a machine that has
-never had a token — the row is the name, the state and a button, with no switch to mistake for a
-working feature.
-
-**The heights move together, so a small change moves all five pictures.** The tile height
-is the page height divided by five and rounded up, so a section added since the pictures
-were last taken does not push one block down into the next tile - it changes the band for
-every tile, and moves the last section out of tile four and into tile five without a
-line of the settings page changing name. The row descriptions above were read off the
-pictures again after the deck section was rebuilt — its paragraphs went behind the rows' "?"
-and the deck-module report moved into a collapsed Diagnostics section at the bottom, which
-took the section from a form to a list and moved a boundary across every tile — and the height
-quoted in this document is checked against the PNG rather than trusted.
-
-**The row descriptions are read off the pictures, and they go stale the moment the page
-changes.** Two rounds of refactoring moved everything between them — the pictures went from
-the body of the page into the "?" dialogs, which took about a thousand pixels out of it —
-and the descriptions went on describing where the sections used to be. The dimensions and
-the file names are checked by the test suite; what each tile *shows* is not, because
-reading a picture is a job for a person and a regex cannot do it.
-
-The capture is rendered from `src/ui/options.html` by the tool below: the real page,
-with the real stylesheet and the real script, at 1280 pixels wide and as tall as it
-turns out to be. That is the point of doing it this way — the paragraph this replaces
-told a reader to rebuild the tiles from a capture, and the capture itself could only
-be taken by hand, so the screenshots drifted out of date with the page every time the
-page changed.
+**What each picture shows is read off the pictures, and it goes stale the moment the page
+changes.** The sizes and the file names are checked by the test suite; what each one *shows*
+is not, because reading a picture is a job for a person and a regex cannot do it.
 
 ```
 node tools/make-store-shots.cjs
-powershell -File store-assets/make-store-shots.ps1 -Source store-assets/settings-page-full.png -OutDir store-assets -Tiles 3 -FirstSlot 3
 ```
 
-The first command needs Chrome or Edge on the machine and finds either; set
-`STK_CHROME` if it is somewhere unusual. The second needs nothing but PowerShell,
-because cutting the tiles means resampling an image and this project has no image
-library.
+It needs Chrome or Edge on the machine and finds either; set `STK_CHROME` if it is somewhere
+unusual. The two scryfall.com pictures also need Chrome for Testing (`npm run cft`).
 
-**The page the capture shows** is the one a reader lands on: the "?" beside each section
+**The page the pictures show** is the one a reader lands on: the "?" beside each feature
 is part of it, and the pictures it opens are made by `node tools/make-feature-shots.cjs`
-from the feature files themselves — see the note on them below. The pictures sit behind
-the "?" rather than in the page because five large images in the body pushed the settings
-they explain off the bottom of the page, and the point of the settings page is the
-settings.
+from the feature files themselves — see the note on them below.
 
-The store accepts up to 5 screenshots, and five is what covers the whole page.
+The store accepts up to 5 screenshots: two of scryfall.com and three of the settings.
 
 ### The illustrations in the settings
 
@@ -475,6 +442,14 @@ shipped file, and the manifest declares no CSP override, so the Manifest V3 defa
 > The selection is not stored or sent anywhere else. The address-bar keyword "sf" does
 > the same from the address bar and needs no permission.
 
+**`scripting`:**
+
+> Used only for the optional deck editor module (off by default). While the user has it
+> turned on, the extension registers its own packaged scripts for scryfall.com pages with
+> chrome.scripting.registerContentScripts; turning it off unregisters them. No remote code
+> and no other site: the scripts are files in the package, and the pages are the ones the
+> extension's content scripts already run on.
+
 **`storage`:**
 
 > Storage holds the user's settings (theme, feature switches, format order and
@@ -493,7 +468,9 @@ shipped file, and the manifest declares no CSP override, so the Manifest V3 defa
 **Host permissions** — if the form gives one box, use the block below; if it gives one
 box per host, use the matching line:
 
-> Access is limited to six hosts and every one of them serves a named feature.
+> Access is limited to eight hosts and every one of them serves a named feature.
+> scryfall.com and www.scryfall.com — the pages the content scripts run on; named as hosts so
+> the optional deck editor module (off by default) can register its packaged scripts there.
 > api.scryfall.com — card, print, set and search lookups, sending Scryfall card and set
 > identifiers. data.scryfall.io — Scryfall's own published tag bulk files, read into the
 > local cache. tagger.scryfall.com — a POST to graphql/registry with the set code and
@@ -509,6 +486,7 @@ Per host, if the form asks separately:
 
 | Host | Text |
 | --- | --- |
+| `scryfall.com`, `www.scryfall.com` | The pages the extension's content scripts already run on. Named as hosts because Chrome injects the optional deck editor module's packaged scripts, registered with chrome.scripting while the user has the module on, only where the extension has host permission. |
 | `api.scryfall.com` | Core feature. Card lookups by Scryfall ID, print lists by Oracle ID, set lists and search queries such as `oracleid:…` and `e:<set>`. Sends Scryfall card and set identifiers only, never account data. |
 | `data.scryfall.io` | Core feature. Downloads Scryfall's published tag bulk files (`oracle_tags`, `art_tags`) into the local cache. The extension only reads them. |
 | `tagger.scryfall.com` | Core feature. A POST to `graphql/registry` carrying the set code and collector number of the card the user is viewing, for card and art tags and related cards. |

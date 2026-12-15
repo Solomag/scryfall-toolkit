@@ -137,8 +137,23 @@ out.push('| --- | --- | --- |');
 // existed, with none of the nine files that draw it. Reading the manifest means the
 // contract cannot fall behind the extension again: a script that ships is a script
 // that is scanned.
+// The deck editor module's page-world scripts are not in the manifest since 2.5.0: the worker
+// registers them while the module is on. They still ship and still read Scryfall's markup, so
+// they are taken from the worker's own list.
+const registeredByWorker = () => {
+  if (!manifest.background || !manifest.background.service_worker) return [];
+  const worker = fs.readFileSync(ROOT + manifest.background.service_worker, 'utf8');
+  const block = worker.match(/const DECK_EDITOR_SCRIPT = \{[\s\S]*?\n\};/);
+  const list = block && block[0].match(/js:\s*\[([^\]]*)\]/);
+  if (!list) {
+    console.error('the worker no longer defines DECK_EDITOR_SCRIPT with a js list');
+    process.exit(1);
+  }
+  return [...list[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+};
 const SCRIPTS = [...new Set([
   ...(manifest.content_scripts || []).flatMap(entry => entry.js || []),
+  ...registeredByWorker(),
   ...(manifest.background ? [manifest.background.service_worker] : [])
 ])].filter(file => typeof file === 'string');
 // Names this project invents are not Scryfall's to rename.

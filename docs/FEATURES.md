@@ -310,7 +310,14 @@ Scryfall's own word is kept, because it is not one word: across every format it 
 "banned in Commander" rather than a paraphrase, and banned cards are listed above the ones
 that are merely outside the format.
 
-**Clean up improver** *(on by default)*. The first Shambleshark deck module to be
+**The deck editor module** *(off for new installs since 2.5.0)*. The three tools below — the
+clean up improver, the Scryfall search and EDHREC's suggestions — sit under one switch on the
+settings page's own "Deck editor" tab, each with its own switch under it. With the module off,
+the extension loads none of their scripts into Scryfall: the worker registers them with the
+browser only while the module is on. A reader who updated from 2.4.x keeps what they had: the
+module is on if any of the three tools was on, and off if all three were.
+
+**Clean up improver** *(on once the module is)*. The first Shambleshark deck module to be
 ported. When a deck is cleaned up it moves lands out of the nonland column and nonlands
 out of the land one, and it can sort every column by card type or by name and head each
 group with its name and count.
@@ -347,7 +354,7 @@ and printed as an unchecked error, which is the bug the page already fixed once 
 help dialog asks for nothing. Once the access is there the chip and the warning are gone rather
 than left standing.
 
-**Scryfall search** *(on by default)*. A Search button in the deck editor's toolbar opens
+**Scryfall search** *(on once the module is)*. A Search button in the deck editor's toolbar opens
 a query box in Scryfall's own syntax, lists what comes back, and puts a card in the deck.
 Two checkboxes narrow it: only the commander's colours, and no funny cards. Requests go
 through the extension's Scryfall queue rather than firing out of the page.

@@ -51,14 +51,11 @@ Search results with the clipboard open — a tick marks the cards already in it,
 | **Search help** | Suggestions for Scryfall's syntax as you type (every Tagger tag, every set, formats, colours, rarities), saved searches, a query builder, and an optional filter added to every search (`game:paper`, `lang:en`…). Search Scryfall from the right-click menu or by typing `sf` and a space in the address bar. |
 | **Your collection** | Load a CSV export from Moxfield, Manabox, Archidekt, Deckbox and others: card pages, search results and deck lists show how many copies you own and what a deck still lacks. Kept in the browser only. |
 | **Deck pages** | A token list, stacked cards, a No Prices mode, a legality check in Commander or any other format, and a count of the deck's cards by Tagger tag. |
-| **In the deck editor** | Three more tools: an improved Clean Up that sorts the deck and puts lands back in their column, and a Scryfall search that adds cards without leaving the editor — both **on** by default — and EDHREC's suggestions for this deck and commander, **off** until you turn them on. |
+| **In the deck editor** | Three more tools, in an optional module that is **off** for new installs and has one switch on its own settings tab: an improved Clean Up that sorts the deck and puts lands back in their column, a Scryfall search that adds cards without leaving the editor, and EDHREC's suggestions for this deck and commander. With the module off, none of its scripts are loaded into Scryfall. |
 | **Dark theme** | For Scryfall and Tagger. Follows your system until you pick otherwise. |
 | **Optional extras** | EDHREC deck usage and Salt Meter, CardTrader prices for the exact printing (with your own API key), finish badges, type and mana search links, set and printing filters by platform (Paper, Arena, MTGO), and "Search on" links to Card Kingdom, Mana Pool and Cardsphere. |
 
 Every feature in detail: **[docs/FEATURES.md](docs/FEATURES.md)**.
-
-> [!NOTE]
-> **A question in 2.4.8.** We are thinking about removing the three deck editor tools. After the update the settings page opens once and asks whether you use them: *I don't need them* (turns them off), *I need them*, or *Don't care*. Each answer opens a short Google Form with that answer filled in; nothing is sent unless you press Submit there. *Don't answer* closes the question.
 
 > [!TIP]
 > **The dark theme paints over Scryfall's own styles** rather than replacing them. When Scryfall changes its markup, a page can come out partly unthemed until the extension is updated. Everything else keeps working.
@@ -86,24 +83,23 @@ To update, replace the folder's contents and press **Reload** on the extension. 
 
 The toolbar button opens a popup with the switches you reach for most — theme, tags, clipboard, EDHREC — and a link to the full settings page. Every section that changes a Scryfall page has a **?** that shows where on the page its panel goes.
 
-![The settings page: General, Tags and CardClip, with the "?" beside each heading](store-assets/readme-settings.png)
+![The settings page on its Card page tab: the tabs down the left, and each feature as a row with its name, a "?", a switch and an arrow](store-assets/readme-settings.png)
 
 | Section | What is in it |
 | --- | --- |
 | **General** | Settings language (the controls added to Scryfall are always in English) and theme |
-| **Tags** | Card and art tags, related cards, a Tagger link on search results |
-| **CardClip** | The clipboard, its copy format, the per-printing `+` |
+| **Card page** | Tags (card and art tags, related cards, a Tagger link on search results); CardClip (the clipboard, its copy format, the per-printing `+`); additional info (the finish column, type and mana search, EDHREC popularity and Salt Meter) |
 | **Search** | Syntax suggestions, saved searches, the query builder, a filter for every search |
-| **Visibility** | Per platform (Paper, Arena, MTGO): what shows in the prints table, search and the sets list; prices (USD, EUR, TIX, CardTrader) and store links |
-| **Additional info** | One-line features with their own switch and **Set up**: the finish column, type and mana search, EDHREC popularity and Salt Meter |
+| **Prices and platforms** | Per platform (Paper, Arena, MTGO): what shows in the prints table, search and the sets list; prices (USD, EUR, TIX, CardTrader) and store links |
 | **Legality** | The extra formats and their order |
-| **Scryfall Deckbuilder** | The deck page and deck editor tools, each with its own switch and a **?** |
+| **Decks** | The deck page: No Prices, tokens, stacked cards, the legality check, tags in the deck |
+| **Deck editor** | The deck editor module's switch and its three tools, and Diagnostics: what the modules found on the last editor page, for bug reports |
 | **Collection** | Load or remove your collection CSV, and whether pages show the counts |
-| **Diagnostics** | What the deck modules found on the last editor page, for bug reports |
+| **About** | Credits and third-party projects |
 
 ## Privacy
 
-Settings, the clipboard and your collection stay in the browser's local storage. There is no account, no analytics and no server of ours. The extension talks only to Scryfall and Scryfall Tagger, and to EDHREC and CardTrader once you turn those on — the browser asks for that access at that moment. The deck editor question above opens a Google Form only when you answer it. Request by request: **[PRIVACY.md](PRIVACY.md)**.
+Settings, the clipboard and your collection stay in the browser's local storage. There is no account, no analytics and no server of ours. The extension talks only to Scryfall and Scryfall Tagger, and to EDHREC and CardTrader once you turn those on — the browser asks for that access at that moment. Request by request: **[PRIVACY.md](PRIVACY.md)**.
 
 ## FAQ and support
 

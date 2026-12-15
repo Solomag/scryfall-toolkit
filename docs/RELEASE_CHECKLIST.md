@@ -41,9 +41,10 @@ that cannot be automated.
       position the format list asks for.
 - [ ] **Clipboard.** `+` on a printing, the list follows to another tab, copy works in both
       formats.
-- [ ] **Deck editor.** All three modules. Clean Up and search are **on by default**, so their
-      buttons are there on a fresh profile; EDHREC suggestions are off until turned on in the
-      settings, which is also what asks for edhrec.com; this is the step most likely to find something, because they run
+- [ ] **Deck editor.** All three modules. The module is **off on a fresh profile**: no buttons
+      and no deck scripts until "Deck editor tools" is turned on in the settings (then reload the
+      tab); Clean Up and search are on under it, EDHREC suggestions are off until turned on,
+      which is also what asks for edhrec.com; this is the step most likely to find something, because they run
       through Scryfall's application internals.
 - [ ] **Tagger page.** Clipboard and the Tagger link on search results.
 - [ ] **A Scryfall page in the light theme**, if the dark theme has just changed: the theme
@@ -91,8 +92,8 @@ deciding rather than stumbling into it.
   extension is updated. `docs/scryfall-dom.md` names every class and the theme part that
   reaches for it; the contract is generated and tested.
 - **The deck editor modules depend on undocumented internals.** `window.Scryfall` and
-  `window.ScryfallAPI` are theirs and covered by no licence. They are on by default, with a
-  switch each for that reason.
+  `window.ScryfallAPI` are theirs and covered by no licence. They are an optional module, off on a new install, with a
+  switch over all three and one each, for that reason.
 - **The illustrations in the settings are photographs of the extension running** on
   scryfall.com in Chrome for Testing (`npm run cft`, then `npm run shots`). Stable Chrome
   refuses `--load-extension`, so the tools insist on that build.

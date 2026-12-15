@@ -863,24 +863,29 @@ assert(!/\.pair-caption\{[^}]*grid-column/.test(css) && !/\.pair-row\{/.test(css
   'and no caption column at all, which is the wide grey gap removed rather than restyled');
 assert(/\.caster-row\{[^}]*margin:24px/.test(css),
   'the Caster marker is 24px under the prices, with no heading of its own over one box');
-// Additional info: a row per feature, the settings behind a button, and the panel indented.
+// Every feature row: the name and its help on the left, and on the right edge, in one order, a
+// state or a permission, the switch and the arrow that opens the settings.
 assert(/\.feature-row\{[^}]*min-height:40px/.test(css) && /\.feature-row\{[^}]*display:flex/.test(css),
   'a feature row is 40px tall and lays its label and its buttons out on one line');
-assert(/\.feature-main\{[^}]*flex:1 1 auto/.test(css),
-  'the label takes the free space, which is what puts every "Настроить" on the same right edge');
-// And it does not restate the layout the page's own label rule already gives a label holding a
-// checkbox. That rule is more specific, so a `gap:10px` here would be a number the browser never
-// uses — a rule that reads as if it were doing something and is not.
-assert(!/\.feature-main\{[^}]*\bgap:/.test(css) && !/\.feature-main\{[^}]*\bdisplay:/.test(css),
-  'and does not restate the flex, the centring or the gap, which come from the page-wide label rule');
-assert(/\.feature-panel\{[^}]*margin:2px 0 12px 28px/.test(css),
-  'a panel is indented from the row it belongs to, which is how a reader sees what it belongs to');
+assert(/\.feature-end\{[^}]*margin-left:auto/.test(css),
+  'the switch and the arrow are pushed to the right edge, the same edge on every row');
+assert(/\.feature-name\{[^}]*flex:0 1 auto/.test(css) && /\.feature-main\{display:inline;/.test(css),
+  'the name runs inline, so its "?" follows the last word when a long name wraps');
+assert((read('src/ui/options.html').match(/<span class="feature-name"><label class="feature-main"/g) || []).length ===
+  (read('src/ui/options.html').match(/class="feature-main"/g) || []).length,
+  'every row keeps its name and its "?" together on the left');
+assert(/\.feature-row \.feature-toggle\{[^}]*font-size:0/.test(css),
+  'the disclosure in a row is an arrow, its word kept for a screen reader');
+assert(/\.feature-panel>label:has\(> input\[type=checkbox\]\)\{[^}]*flex-direction:row-reverse/.test(css),
+  'a switch inside a panel is on the right too');
+assert(/\.feature-panel\{[^}]*padding:[^;}]*18px/.test(css) && !/\.feature-panel\{[^}]*border/.test(css) && !/\.feature-panel\{[^}]*background/.test(css),
+  'a panel hangs under its row on the card itself, set in from the left, with no box or line around it');
 assert(/\.feature-panel\[hidden\]\{display:none\}/.test(css),
   'and hidden really hides it: the page sets `display` on the controls inside, which would beat ' +
   'the browser\'s own rule for the hidden attribute');
 assert(/\.feature-panel select\{[^}]*max-width:260px/.test(css),
   'a select in a panel is capped in width rather than stretched across the card');
-assert(/\.feature-main\.is-unconnected input\{display:none\}/.test(css),
+assert(/#cardtraderRow:has\(\.is-unconnected\) input\[type=checkbox\]\{display:none\}/.test(css),
   'and CardTrader without a token hides its switch rather than disabling it');
 assert(/\.shot-notes\{[^}]*border-bottom/.test(css),
   'and the notes that used to sit on the page now have a place in the "?" dialog');
@@ -892,14 +897,40 @@ assert(!/\.platform-block\{/.test(css) && !/\.sub-panel\{/.test(css),
   'the two rules that drew a vertical line beside a platform\'s places are gone');
 }
 
+// One section's markup, from its opening tag to its own end. The page is in tabs since 2.5.0, so
+// the section after a section in the file is not the one after it on screen, and slicing "up to
+// the next heading" reads into whatever tab comes next.
+function sectionHtml(html, id) {
+  const start = html.indexOf(`<section id="${id}"`);
+  return start < 0 ? '' : html.slice(start, html.indexOf('</section>', start));
+}
+
 function sectionOrderTest() {
   console.log('options.html: section order and grouping');
   const html = read('src/ui/options.html');
   const headings = [...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
-  assertEqual(headings, ['Нужны ли вам инструменты в редакторе колод?', 'Общее', 'Теги', 'CardClip', 'Поиск', 'Видимость', 'Дополнительная информация',
-    'Легальность', 'Scryfall Deckbuilder', 'Коллекция', 'Диагностика', 'Авторы и сторонние проекты'],
-    'sections follow the agreed order, with the experimental card gone and diagnostics before ' +
-    'the credits block');
+  assertEqual(headings, ['Общее', 'Теги', 'CardClip', 'Дополнительная информация', 'Поиск', 'Видимость',
+    'Легальность', 'Страница колоды', 'Редактор колод', 'Диагностика', 'Коллекция', 'Авторы и сторонние проекты'],
+    'sections follow the tabs they are in: the card page\'s three together, the deck page apart from ' +
+    'the deck editor, and diagnostics with the editor modules it reports on');
+  // Each tab is a panel named by its button, and every section is in exactly one of them.
+  const tabNames = [...html.matchAll(/<button[^>]*id="tabbtn-([a-z-]+)"[^>]*aria-controls="tab-([a-z-]+)"/g)];
+  assertEqual(tabNames.map(match => match[1]),
+    ['general', 'card', 'search', 'visibility', 'legality', 'decks', 'deck-editor', 'collection', 'about'],
+    'the tabs, in the order the list shows them');
+  assert(tabNames.every(match => match[1] === match[2]), 'and each button names its own panel');
+  const panels = [...html.matchAll(/<div class="tab-panel" id="tab-([a-z-]+)" role="tabpanel" aria-labelledby="tabbtn-([a-z-]+)"/g)];
+  assertEqual(panels.map(match => match[1]), tabNames.map(match => match[1]),
+    'one panel per tab, in the same order, each labelled by its button');
+  const tabOf = id => {
+    const at = html.indexOf(`id="${id}"`);
+    const open = html.lastIndexOf('<div class="tab-panel" id="tab-', at);
+    return open < 0 ? null : /id="tab-([a-z-]+)"/.exec(html.slice(open, open + 60))[1];
+  };
+  assertEqual(['generalGroup', 'tagsGroup', 'cardclipGroup', 'additionalSection', 'searchGroup', 'visibilityGroup',
+    'legalityGroup', 'deckbuilderGroup', 'deckEditorGroup', 'diagnosticsGroup', 'collectionGroup'].map(tabOf),
+  ['general', 'card', 'card', 'card', 'search', 'visibility', 'legality', 'decks', 'deck-editor', 'deck-editor', 'collection'],
+  'every section sits in the tab the reader looks for it in');
   // The installed extension has to say out loud what it is not, and where the
   // full notices are, because a reviewer reads the settings page and not the repo.
   const credits = html.slice(html.indexOf('<section class="credits">'));
@@ -954,8 +985,7 @@ function sectionOrderTest() {
   assertEqual(sectionOf('platformBody'), 'Видимость', 'as does the table body');
   assertEqual(sectionOf('priceList'), 'Видимость', 'and the two price rows');
   // The visibility section's own markup, for the assertions about its arrangement.
-  const group = html.slice(html.indexOf('<section id="visibilityGroup"'),
-    html.indexOf('<h2>Дополнительная информация</h2>'));
+  const group = sectionHtml(html, 'visibilityGroup');
   // The sub-headings are in the markup, not written: they are the section's own structure and a
   // model has nothing to say about them. There are two, one over each column — the Caster row
   // and the CardTrader row have none, because a heading over a row is a level of structure that
@@ -1002,8 +1032,8 @@ function sectionOrderTest() {
   // where they always belonged and were not. The switch adds one button to one page — the deck
   // page, where Scryfall lists the deck's cards — and nowhere else on the site; it was in the
   // hiding group only because that group used to hold the price and token switches together.
-  assertEqual(sectionOf('setTokens'), 'Scryfall Deckbuilder',
-    'the deck tokens sit with the deck tools, because that is the only page they appear on');
+  assertEqual(sectionOf('setTokens'), 'Страница колоды',
+    'the deck tokens sit with the deck page\'s options, because that is the only page they appear on');
   assert(!html.includes('id="setFiltersEnabled"') && !html.includes('id="setPlatformsAll"'),
     'the master switch and the all-platforms row are both gone from the markup');
   // Nothing in the table is written out, so a fourth platform or a fourth place is one entry in
@@ -1047,20 +1077,21 @@ function sectionOrderTest() {
     'section used to hold every switch that was not about sets');
   assertEqual(sectionOf('setStores'), 'Видимость',
     'and the general switch over the store block sits with the shops it governs');
-  assertEqual(sectionOf('setTokens'), 'Scryfall Deckbuilder',
-    'the deck token switch moved into the deck tools, which is the only page it appears on');
-  assertEqual(sectionOf('deckNoPrices'), 'Scryfall Deckbuilder', 'the other deck options share one category');
-  assertEqual(sectionOf('deckLegality'), 'Scryfall Deckbuilder',
-    'the legality check is a deck tool and sits with the deck tools, not with the hiding rules');
-  assertEqual(sectionOf('deckCleanUpImprover'), 'Scryfall Deckbuilder',
-    'the clean up improver is a deck option');
-  assertEqual(sectionOf('sortEntriesPrimary'), 'Scryfall Deckbuilder',
-    'and so are the settings that only matter while it is on');
+  assertEqual(sectionOf('deckNoPrices'), 'Страница колоды', 'the other deck page options share one category');
+  assertEqual(sectionOf('deckLegality'), 'Страница колоды',
+    'the legality check is a deck page tool, not one of the hiding rules');
+  // The deck editor's tools are a module of their own (2.5.0), on their own tab, under one switch.
+  assertEqual(sectionOf('deckEditorTools'), 'Редактор колод', 'the deck editor module has its own section');
+  for (const id of ['edhrecSuggestions', 'deckSearch', 'deckCleanUpImprover']) {
+    assertEqual(sectionOf(id), 'Редактор колод', `${id} is one of the deck editor module's tools`);
+  }
+  assertEqual(sectionOf('sortEntriesPrimary'), 'Редактор колод',
+    'and so are the settings that only matter while the cleanup is on');
   assertEqual(sectionOf('deckModuleStatus'), 'Диагностика',
     'and the report the modules give about themselves moved to Diagnostics at the bottom');
   // Additional info is a list of features, not a pair of sub-categories: no fieldset, no legend,
   // one line per feature, and everything a feature needs beyond its switch behind its own button.
-  const additional = html.slice(html.indexOf('<h2>Дополнительная информация</h2>'), html.indexOf('<h2>Легальность</h2>'));
+  const additional = sectionHtml(html, 'additionalSection');
   assert(!/<fieldset/.test(additional) && !/<legend/.test(additional),
     'Additional info holds no fieldset and no legend, so nothing in it is drawn as a frame');
   const rows = [...additional.matchAll(/<div class="feature-row"[^>]*>[\s\S]*?<\/div>/g)];
@@ -1117,8 +1148,8 @@ function sectionOrderTest() {
   // entry in the page's own help table, and a name the table does not have disables the button
   // rather than opening an empty dialog. CardTrader's is in Visibility now, with the row it
   // explains, and the section-wide check below still counts it.
-  const helps = [...additional.matchAll(/data-help="([a-z]+)"/g)].map(match => match[1]);
-  assertEqual(helps, ['finishes', 'usage', 'salt'],
+  const helps = [...additional.matchAll(/data-help="([A-Za-z]+)"/g)].map(match => match[1]);
+  assertEqual(helps, ['finishes', 'cardSearchLinks', 'usage', 'salt'],
     'each feature that has more to say than its name carries a help button');
   // The one that used to be here and is not: the nicknames feature was cut, so its row and its
   // help went with it. A "?" whose feature is gone is a button that explains nothing.
@@ -1131,10 +1162,11 @@ function sectionOrderTest() {
     'and no paragraph of explanation stands in the section: the long ones are behind a "?"');
 }
 
-function loadOptions(state) {
+function loadOptions(state, extra = {}) {
   const page = createPage({
     url: 'chrome-extension://scryfall-toolkit/options.html',
     html: read('src/ui/options.html'),
+    localStorage: extra.localStorage,
     state
   });
   // linkedom does not implement <select>.value; give every select a working
@@ -1175,7 +1207,7 @@ async function deckModuleStatusTest() {
 
   // Closed when the page opens, and opening it changes nothing and asks for nothing. The
   // report is a place to read, not a step: a reader who never opens it has lost nothing.
-  const none = loadOptions({});
+  const none = loadOptions({ deckEditorTools: true });
   await settle();
   const idle = none.document.getElementById('deckModuleStatus').textContent;
   assert(idle.length > 0, 'with nothing reported yet it says what to do');
@@ -1200,7 +1232,7 @@ async function deckModuleStatusTest() {
 
   // A report from a card page. The deck modules do not run there, and the adapter says so in
   // its own words — but that is not an error, and the page must not call it one.
-  const card = loadOptions({
+  const card = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: {
       at: Date.now(),
@@ -1227,7 +1259,7 @@ async function deckModuleStatusTest() {
 
   // A report from a real editor page with a problem in it. This one is an error, and the
   // adapter's own words are kept — inside diagnostics, where the technical detail belongs.
-  const broken = loadOptions({
+  const broken = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: {
       at: Date.now(),
@@ -1252,7 +1284,7 @@ async function deckModuleStatusTest() {
     'with the page first and the problem after it');
 
   // And a clean report from an editor page: a module that applied and no problems.
-  const works = loadOptions({
+  const works = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: {
       at: Date.now(), page: '/decks/abc123/build',
@@ -1267,7 +1299,7 @@ async function deckModuleStatusTest() {
   // A report where the page-world adapter never loaded. That is a fault on any page — the
   // deck scripts failing is not the same thing as a page that has no deckbuilder — so it is
   // an error even on a card page, and its reason is shown.
-  const unloaded = loadOptions({
+  const unloaded = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: {
       at: Date.now(), page: '/card/tst/1/test-card',
@@ -1283,13 +1315,34 @@ async function deckModuleStatusTest() {
 
   // A report from an editor page where nothing was enabled says so rather than reading as a
   // failure: the module was never asked to do anything.
-  const off = loadOptions({
+  const off = loadOptions({ deckEditorTools: true,
     settingsLanguage: 'en',
     deckModuleStatus: { at: Date.now(), page: '/decks/abc123/build', off: true }
   });
   await settle();
   assert(/no deck module is turned on/i.test(off.document.getElementById('deckModuleStatus').textContent),
     'and a report with nothing enabled says so');
+
+  // With the module itself off its scripts are not loaded, so a report kept from before is about
+  // nothing that runs now: it is not shown, and the state says why. Turning the module on shows
+  // the report again without a reload.
+  const moduleOff = loadOptions({
+    settingsLanguage: 'en', deckEditorTools: false,
+    deckModuleStatus: {
+      at: Date.now(), page: '/decks/abc123/build',
+      cleanUp: true, scryfall: { hasScryfall: true, hasScryfallApi: true, hooksInstalled: true, problems: [] }
+    }
+  });
+  await settle();
+  const moduleOffText = moduleOff.document.getElementById('deckModuleStatus').textContent;
+  assert(/the deck editor module is off/i.test(moduleOffText) && !/working/i.test(moduleOffText),
+    'with the module off an old report is not read as a module that works');
+  const moduleSwitch = moduleOff.document.getElementById('deckEditorTools');
+  moduleSwitch.checked = true;
+  moduleSwitch.dispatchEvent(new moduleOff.window.Event('change'));
+  await settle();
+  assert(/the module is working/i.test(moduleOff.document.getElementById('deckModuleStatus').textContent),
+    'and turning the module on brings the report back');
 }
 
 // Chrome answers a permission request only from a click, so the way to give access has to be a
@@ -1297,7 +1350,7 @@ async function deckModuleStatusTest() {
 // feature's hosts, and it is there only while the access is actually missing.
 async function grantHostsTest() {
   console.log('options.js: the permission chip asks for the feature\'s own hosts');
-  const page = loadOptions({ edhrecSuggestions: true, settingsLanguage: 'en' });
+  const page = loadOptions({ deckEditorTools: true, edhrecSuggestions: true, settingsLanguage: 'en' });
   const { document, mock } = page;
   await settle();
   await settle();
@@ -1316,6 +1369,24 @@ async function grantHostsTest() {
   assert(chip.hidden === true, 'and the chip goes away once the access is granted');
   assert(document.getElementById('edhrecUsagePermission').hidden === true,
     'while a feature that is off shows no chip at all');
+
+  // EDHREC suggestions under a deck editor module that is off reach nothing: no chip, and no
+  // "access missing" line sending the reader to a switch that is locked. Turning the module on
+  // brings the chip.
+  const locked = loadOptions({ deckEditorTools: false, edhrecSuggestions: true, settingsLanguage: 'en' });
+  await settle();
+  await settle();
+  assert(locked.document.getElementById('edhrecSuggestPermission').hidden === true,
+    'with the module off, EDHREC suggestions show no chip');
+  assert(!/EDHREC/.test(locked.document.getElementById('status').textContent),
+    'and the page does not say their host is missing');
+  const lockedModule = locked.document.getElementById('deckEditorTools');
+  lockedModule.checked = true;
+  lockedModule.dispatchEvent(new locked.window.Event('change'));
+  await settle();
+  await settle();
+  assert(locked.document.getElementById('edhrecSuggestPermission').hidden === false,
+    'and turning the module on shows it');
 
   // And the other features have chips of their own, not only EDHREC suggestions. Commander
   // popularity needs one host, so its chip asks for that one and no others.
@@ -1341,7 +1412,7 @@ async function grantHostsTest() {
   const partial = createPage({
     url: 'chrome-extension://scryfall-toolkit/options.html',
     html: read('src/ui/options.html'),
-    state: { edhrecSuggestions: true, settingsLanguage: 'en' }
+    state: { deckEditorTools: true, edhrecSuggestions: true, settingsLanguage: 'en' }
   });
   partial.mock.permissions.grantedOrigins.push('https://json.edhrec.com/*');
   partial.script('src/core/set-filters.js');
@@ -1360,7 +1431,7 @@ async function grantHostsTest() {
   const granted = createPage({
     url: 'chrome-extension://scryfall-toolkit/options.html',
     html: read('src/ui/options.html'),
-    state: { edhrecSuggestions: true, settingsLanguage: 'en' }
+    state: { deckEditorTools: true, edhrecSuggestions: true, settingsLanguage: 'en' }
   });
   granted.mock.permissions.grantedOrigins.push('https://json.edhrec.com/*', 'https://edhrec.com/*');
   granted.script('src/core/set-filters.js');
@@ -1373,6 +1444,97 @@ async function grantHostsTest() {
     'and with the access already there the chip is not shown');
   assert(!/EDHREC/.test(granted.document.getElementById('status').textContent),
     'nor is anything named in the status line');
+  assert(granted.document.getElementById('deckEditorPermission').hidden === true,
+    'and Scryfall, granted at install, puts no chip on the module row');
+
+  // Scryfall's own access, taken away in the browser's site settings. The module is on and its
+  // scripts are registered, but they run nowhere: its row says so, and the chip asks for
+  // Scryfall's two hosts and nothing else.
+  const revoked = createPage({
+    url: 'chrome-extension://scryfall-toolkit/options.html',
+    html: read('src/ui/options.html'),
+    state: { deckEditorTools: true, settingsLanguage: 'en' }
+  });
+  revoked.mock.permissions.siteOrigins.length = 0;
+  revoked.script('src/core/set-filters.js');
+  revoked.script('src/core/i18n.js');
+  revoked.script('src/core/format-catalog.js');
+  revoked.script('src/ui/options.js');
+  await settle();
+  await settle();
+  const siteChip = revoked.document.getElementById('deckEditorPermission');
+  assert(siteChip.hidden === false, 'with Scryfall access withdrawn the module row shows the chip');
+  assert(/Scryfall/.test(revoked.document.getElementById('status').textContent),
+    'and the status line names Scryfall');
+  revoked.document.getElementById('grantDeckEditor').dispatchEvent(new revoked.window.Event('click'));
+  await settle();
+  await settle();
+  assertEqual([...revoked.mock.permissions.siteOrigins].sort(), ['https://scryfall.com/*'],
+    'pressing it asks for Scryfall back');
+  assertEqual(revoked.mock.permissions.grantedOrigins, [], 'and for nothing else');
+  assert(siteChip.hidden === true, 'and the chip goes once the access is back');
+
+  const revokedOff = createPage({
+    url: 'chrome-extension://scryfall-toolkit/options.html',
+    html: read('src/ui/options.html'),
+    state: { deckEditorTools: false, settingsLanguage: 'en' }
+  });
+  revokedOff.mock.permissions.siteOrigins.length = 0;
+  revokedOff.script('src/core/set-filters.js');
+  revokedOff.script('src/core/i18n.js');
+  revokedOff.script('src/core/format-catalog.js');
+  revokedOff.script('src/ui/options.js');
+  await settle();
+  await settle();
+  assert(revokedOff.document.getElementById('deckEditorPermission').hidden === true,
+    'with the module off there is nothing to warn about');
+
+  // www.scryfall.com only redirects to scryfall.com, so with just that one withdrawn the module
+  // works and its row says nothing.
+  const wwwOnly = createPage({
+    url: 'chrome-extension://scryfall-toolkit/options.html',
+    html: read('src/ui/options.html'),
+    state: { deckEditorTools: true, settingsLanguage: 'en' }
+  });
+  wwwOnly.mock.permissions.siteOrigins.splice(0, Infinity, 'https://scryfall.com/*');
+  wwwOnly.script('src/core/set-filters.js');
+  wwwOnly.script('src/core/i18n.js');
+  wwwOnly.script('src/core/format-catalog.js');
+  wwwOnly.script('src/ui/options.js');
+  await settle();
+  await settle();
+  assert(wwwOnly.document.getElementById('deckEditorPermission').hidden === true,
+    'with only www.scryfall.com withdrawn the module row shows no chip');
+  assert(!/Scryfall/.test(wwwOnly.document.getElementById('status').textContent),
+    'and the status line does not name Scryfall');
+
+  // Refused while turning the module on: the switch goes back off, and so does everything that
+  // follows it, because setting `checked` by hand fires no change event of its own.
+  const refused = createPage({
+    url: 'chrome-extension://scryfall-toolkit/options.html',
+    html: read('src/ui/options.html'),
+    state: { deckEditorTools: false, settingsLanguage: 'en' }
+  });
+  refused.mock.permissions.siteOrigins.length = 0;
+  refused.mock.permissions.deny = true;
+  refused.script('src/core/set-filters.js');
+  refused.script('src/core/i18n.js');
+  refused.script('src/core/format-catalog.js');
+  refused.script('src/ui/options.js');
+  await settle();
+  const moduleBox = refused.document.getElementById('deckEditorTools');
+  moduleBox.checked = true;
+  moduleBox.dispatchEvent(new refused.window.Event('change'));
+  await settle();
+  await settle();
+  assertEqual(moduleBox.checked, false, 'a refused module switch goes back off');
+  assert(refused.mock.state.deckEditorTools !== true, 'and is not saved on');
+  assertEqual(['edhrecSuggestions', 'deckSearch', 'deckCleanUpImprover']
+    .map(id => refused.document.getElementById(id).disabled), [true, true, true],
+    'and its three tools are locked again under it');
+  assertEqual([refused.document.getElementById('deckEditorList').hidden,
+    refused.document.getElementById('deckEditorOff').hidden], [true, false],
+    'and the section is back to the one line saying the module is off');
 }
 
 // The Scryfall Deckbuilder section: one line per feature, the settings that only matter while a
@@ -1386,10 +1548,10 @@ async function grantHostsTest() {
 async function deckbuilderSectionTest() {
   console.log('options.js: the deck tools are a list of features, not a form');
   const html = read('src/ui/options.html');
-  const start = html.indexOf('<section id="deckbuilderGroup">');
-  const end = html.indexOf('<p class="hint">После изменения настроек');
-  assert(start >= 0 && end > start, 'the deck section has its own container');
-  const section = html.slice(start, end);
+  const deckPage = sectionHtml(html, 'deckbuilderGroup');
+  const editor = sectionHtml(html, 'deckEditorGroup');
+  assert(deckPage && editor, 'the deck page and the deck editor each have their own container');
+  const section = deckPage + editor;
 
   // The seven features, each a row with a square box and a name. The ids are the settings the
   // modules read; the names say what the feature does rather than what control it adds.
@@ -1399,8 +1561,9 @@ async function deckbuilderSectionTest() {
     'edhrecSuggestions', 'deckSearch', 'deckCleanUpImprover']) {
     const at = section.indexOf(`id="${id}"`);
     assert(at > 0, `${id} is in the section`);
-    assert(/class="stk-check"/.test(section.slice(Math.max(0, at - 90), at + 90)),
-      `${id} is a square box like the updated sections, not a slider`);
+    const input = /<input[^>]*>/.exec(section.slice(section.lastIndexOf('<input', at)))[0];
+    assert(/type="checkbox"/.test(input) && !/stk-check/.test(input),
+      `${id} is a switch, like every feature switch on the page`);
   }
   // No paragraph of explanation and no nested frame: the explanation is behind the "?" and
   // the frame is what the rework removed.
@@ -1479,9 +1642,9 @@ async function deckbuilderSectionTest() {
   // worst case of a page that reads as finished.
   const ru = loadOptions({ settingsLanguage: 'ru' });
   const en = loadOptions({ settingsLanguage: 'en' });
-  assertEqual(ru.document.getElementById('deckLegality').parentElement.textContent.trim(),
+  assertEqual(ru.document.querySelector('label[for=deckLegality]').textContent.trim(),
     'Проверять допустимость карт в Commander', 'the row reads its Russian name in Russian');
-  assertEqual(en.document.getElementById('deckLegality').parentElement.textContent.trim(),
+  assertEqual(en.document.querySelector('label[for=deckLegality]').textContent.trim(),
     'Check individual cards for Commander legality', 'and its English name in English');
 }
 
@@ -2152,21 +2315,108 @@ async function lockedDependentsTest() {
   cardClip.checked = false;
   fireEvent(cardClip, 'change');
   assertEqual([format.disabled, plus.disabled], [true, true], 'turning CardClip off locks the copy format and the plus button');
+  assertEqual(document.getElementById('clipboardPanel').hidden, true,
+    'the switch does not open or close the settings: the arrow does');
+  assert(document.getElementById('clipboard').closest('.feature-end'),
+    'CardClip is a row like every other feature, its switch on the right edge');
   assertEqual(mock.state.clipboard, false, 'the CardClip switch persists');
   cardClip.checked = true;
   fireEvent(cardClip, 'change');
   assertEqual([format.disabled, plus.disabled], [false, false], 'and turning it back on releases them');
 
   const tags = document.getElementById('tags');
-  const kinds = document.querySelector('section fieldset');
+  const kinds = document.getElementById('tagKinds');
   const taggerLink = document.getElementById('taggerSearchLinks');
   tags.checked = false;
   fireEvent(tags, 'change');
   assertEqual([document.getElementById('cardTags').disabled, document.getElementById('artTags').disabled,
     document.getElementById('relationships').disabled], [true, true, true], 'turning tags off locks their kinds');
-  assertEqual(kinds.disabled, true, 'and the block around them');
+  assertEqual(kinds.hidden, true, 'the kinds are behind the arrow of the Tags row, closed when the page opens');
+  document.getElementById('tagsToggle').click();
+  assertEqual(kinds.hidden, false, 'and the arrow opens them whatever the switch says');
+  assertEqual([...kinds.querySelectorAll('label > input[type=checkbox]')].map(input => input.id),
+    ['cardTags', 'artTags', 'relationships'], 'each kind a switch inside its own label');
+  assertEqual(kinds.getAttribute('role'), 'group', 'and the panel is a named group for a screen reader');
   assertEqual(taggerLink.disabled, false, 'the Tagger link stays available on its own');
   assertEqual(taggerLink.checked, false, 'and keeps its own value');
+
+  // The deck editor module is a switch over three tools, and one of them (the cleanup) is a switch
+  // over its own settings. Locks nest: the module off locks the cleanup's settings too, and turning
+  // the module back on gives back exactly what the cleanup's own switch says.
+  const q = id => document.getElementById(id);
+  const tools = ['edhrecSuggestions', 'deckSearch', 'deckCleanUpImprover'];
+  const cleanUp = ['cleanUpLandsInSingleton', 'sortEntriesPrimary', 'insertSortingHeadings'];
+  const locked = ids => ids.map(id => q(id).disabled);
+  assertEqual(q('deckEditorTools').checked, false, 'the deck editor module is off on a page with nothing stored');
+  assert(q('deckEditorTools').closest('.feature-row'), 'the module\'s switch is the first row of its section');
+  assertEqual([q('deckEditorList').hidden, q('deckEditorOff').hidden], [true, false],
+    'off, the section is one line saying so, and the three tools are not on show');
+  assertEqual([...locked(tools), ...locked(cleanUp)], [true, true, true, true, true, true],
+    'and its three tools and the cleanup\'s settings are locked under it');
+  q('deckEditorTools').checked = true;
+  fireEvent(q('deckEditorTools'), 'change');
+  await settle(); // turning the module on asks for Scryfall's own hosts first (granted at install)
+  assertEqual(mock.state.deckEditorTools, true, 'the module switch persists');
+  assertEqual([...locked(tools), ...locked(cleanUp)], [false, false, false, false, false, false],
+    'turning the module on releases the tools, and the cleanup\'s settings with the cleanup on');
+  assertEqual([q('deckEditorList').hidden, q('deckEditorOff').hidden], [false, true], 'and shows them');
+
+  q('deckCleanUpImprover').checked = false;
+  fireEvent(q('deckCleanUpImprover'), 'change');
+  assertEqual([...locked(tools), ...locked(cleanUp)], [false, false, false, true, true, true],
+    'the cleanup off locks only its own settings');
+  q('deckEditorTools').checked = false;
+  fireEvent(q('deckEditorTools'), 'change');
+  q('deckEditorTools').checked = true;
+  fireEvent(q('deckEditorTools'), 'change');
+  await settle();
+  assertEqual(locked(cleanUp), [true, true, true],
+    'and the module going off and on again does not release settings whose own switch is off');
+  assertEqual([mock.state.deckSearch, mock.state.deckCleanUpImprover], [undefined, false],
+    'the module switch never writes the tools\' own values');
+}
+
+// The page is in tabs (2.5.0). The list and the hidden panels are the script's doing, so without
+// it every section is still there; the tab is in the address and remembered for the next visit.
+async function tabsTest() {
+  console.log('options.js: the settings are in tabs');
+  const html = read('src/ui/options.html');
+  assert(/<nav class="tabs" id="tabs" role="tablist"[^>]*hidden>/.test(html),
+    'the tab list starts hidden, so the page without its script is one long page');
+  assert(!/class="tab-panel"[^>]*hidden/.test(html), 'and no panel is hidden in the markup');
+
+  const page = loadOptions({});
+  const { document } = page;
+  await settle();
+  const tabs = [...document.querySelectorAll('#tabs [role="tab"]')];
+  const panel = name => document.getElementById('tab-' + name);
+  const shown = () => tabs.filter(tab => !panel(tab.id.slice(7)).hidden).map(tab => tab.id.slice(7));
+  assertEqual(document.getElementById('tabs').hidden, false, 'the script shows the list');
+  assertEqual(shown(), ['general'], 'and opens on the first tab when nothing says otherwise');
+  assertEqual(tabs.map(tab => tab.getAttribute('aria-selected')).filter(v => v === 'true').length, 1,
+    'one tab is selected');
+  assertEqual(tabs.filter(tab => tab.getAttribute('tabindex') === '0').map(tab => tab.id), ['tabbtn-general'],
+    'and only it is in the Tab order, the rest are reached with the arrows');
+  document.getElementById('tabbtn-deck-editor').click();
+  assertEqual(shown(), ['deck-editor'], 'a click opens its panel and hides the others');
+  assertEqual(page.window.localStorage.getItem('stkOptionsTab'), 'deck-editor', 'and it is remembered');
+  const keyOn = keyDown;
+  keyOn(document.getElementById('tabbtn-deck-editor'), 'ArrowDown');
+  assertEqual(shown(), ['collection'], 'the arrow moves to the next tab');
+  keyOn(document.getElementById('tabbtn-collection'), 'End');
+  assertEqual(shown(), ['about'], 'End goes to the last');
+  keyOn(document.getElementById('tabbtn-about'), 'ArrowDown');
+  assertEqual(shown(), ['general'], 'and past the last, the arrow wraps to the first');
+  keyOn(document.getElementById('tabbtn-general'), 'ArrowUp');
+  assertEqual(shown(), ['about'], 'and back');
+
+  const again = loadOptions({}, { localStorage: { stkOptionsTab: 'search' } });
+  await settle();
+  assertEqual(again.document.getElementById('tab-search').hidden, false, 'the next visit opens on the tab left open');
+  const unknown = loadOptions({}, { localStorage: { stkOptionsTab: 'gone' } });
+  await settle();
+  assertEqual(unknown.document.getElementById('tab-general').hidden, false,
+    'and a remembered tab that no longer exists falls back to the first');
 }
 
 async function themeModeTest() {
@@ -2209,6 +2459,8 @@ async function attributeLanguageTest() {
   const token = document.getElementById('cardtraderToken');
   const price = document.getElementById('price-usd');
   const toggle = document.getElementById('diagnosticsToggle');
+  assertEqual(document.getElementById('diagnosticsPanel').hidden, true,
+    'diagnostics starts closed, so the first click below opens it');
   const cyrillic = /[Ѐ-ӿ]/;
   assert(cyrillic.test(help.getAttribute('aria-label')) && cyrillic.test(shot.title),
     'the Russian page starts with Russian names');
@@ -2437,7 +2689,7 @@ function featureShotsTest() {
   assertEqual(captions.length, named.length,
     'every illustration has a caption, and every caption has an illustration');
   const helpBlock = script.slice(script.indexOf('const FEATURE_HELP'), script.indexOf('const shotDialog'));
-  const helpText = [...helpBlock.matchAll(/'([^']{5,})'/g)].map(match => match[1]);
+  const helpText = [...helpBlock.matchAll(/'([^'\n]{1,})'/g)].map(match => match[1]);
   assert(helpText.length >= 10,
     'the help table carries a caption and its paragraphs (' + helpText.length + ' strings)');
   const i18n = read('src/core/i18n.js');
@@ -2723,86 +2975,6 @@ async function cardtraderRowTest() {
 }
 
 
-// The question about the deck editor's tools, asked once after an update.
-async function deckPollTest() {
-  console.log('settings: the deck tools poll');
-  const press = (page, answer) => page.document.querySelector(`#deckPoll [data-answer="${answer}"]`)
-    .dispatchEvent(new page.window.Event('click'));
-
-  const quiet = loadOptions({ settingsLanguage: 'en' });
-  await settle();
-  assertEqual(quiet.document.getElementById('deckPoll').hidden, true,
-    'nothing is asked unless an update asked for it');
-
-  const no = loadOptions({ settingsLanguage: 'en', deckPollPending: true, edhrecSuggestions: true });
-  await settle();
-  // The form must open only after the answer is stored: opened at once, Firefox failed the
-  // writes still in flight. The write here lands a tick late, and the order is recorded.
-  const order = [];
-  const local = no.mock.chrome.storage.local;
-  const realSet = local.set;
-  local.set = (items, callback) => {
-    if (callback) return realSet.call(local, items, callback);
-    return new Promise(resolve => setTimeout(() => {
-      realSet.call(local, items);
-      if ('deckPollAnswer' in items) order.push('answer stored');
-      resolve();
-    }, 5));
-  };
-  no.window.open = () => { throw new Error('the form goes in a tab, not a window.open'); };
-  const tabsCreate = no.mock.chrome.tabs.create;
-  no.mock.chrome.tabs.create = options => { order.push('form opened'); return tabsCreate(options); };
-  const opened = no.mock.tabsOpened;
-  const poll = no.document.getElementById('deckPoll');
-  assertEqual(poll.hidden, false, 'after an update the settings page opens with the question');
-  assertEqual(poll.querySelector('h2').textContent, 'Do you use the deck editor tools?', 'in the page language');
-  assertEqual([...poll.querySelectorAll('[data-answer]')].map(b => b.textContent),
-    ["I don't need them", 'I need them', "Don't care"], 'with the three answers');
-  press(no, 'no');
-  await settle();
-  await new Promise(resolve => setTimeout(resolve, 20));
-  assertEqual(order, ['answer stored', 'form opened'], 'the form opens once the answer is stored, not before');
-  assertEqual([no.mock.state.deckCleanUpImprover, no.mock.state.deckSearch, no.mock.state.edhrecSuggestions],
-    [false, false, false], '"I don\'t need them" turns the three editor tools off');
-  assertEqual(no.document.getElementById('deckCleanUpImprover').checked, false, 'and the switches on the page say so');
-  assertEqual(no.document.getElementById('cleanUpLandsInSingleton').disabled, true,
-    'with the settings that hang off Clean Up locked, as when it is switched off by hand');
-  assertEqual(no.mock.state.deckPollPending, false, 'the question is not asked again');
-  assertEqual(no.mock.state.deckPollAnswer.answer, 'no', 'and the answer is kept');
-  assertEqual(poll.querySelector('.deck-poll-thanks').hidden, false, 'the card thanks the reader');
-  assertEqual(poll.querySelector('.deck-poll-answers').hidden, true, 'and takes the buttons away');
-  assert(/\.deck-poll \[hidden\]\{display:none\}/.test(fs.readFileSync(path.join(__dirname, '..', 'src/ui/options.css'), 'utf8')),
-    'and the stylesheet lets them go: the row is a flex box, which would otherwise outrank [hidden]');
-  press(no, 'yes');
-  await settle();
-  await new Promise(resolve => setTimeout(resolve, 20));
-  assertEqual(no.mock.state.deckPollAnswer.answer, 'no', 'a second click does not change the answer');
-  assertEqual(opened.length, 1, 'the form opens once');
-  assert(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform\?/.test(opened[0].url),
-    'on Google Forms');
-  assert(opened[0].url.includes(encodeURIComponent("I don't need them")),
-    'with the answer filled in, in the form\'s own words');
-
-  const yes = loadOptions({ settingsLanguage: 'en', deckPollPending: true });
-  await settle();
-  press(yes, 'yes');
-  await settle();
-  assertEqual(yes.mock.tabsOpened.length, 1, '"I need them" opens the form too');
-  assertEqual([yes.mock.state.deckCleanUpImprover, yes.mock.state.deckSearch], [undefined, undefined],
-    '"I need them" changes no setting');
-  assertEqual(yes.mock.state.deckPollAnswer.answer, 'yes', 'and is kept');
-
-  const declined = loadOptions({ settingsLanguage: 'en', deckPollPending: true });
-  await settle();
-  declined.window.open = () => { throw new Error('opened'); };
-  declined.document.querySelector('#deckPoll .deck-poll-close').dispatchEvent(new declined.window.Event('click'));
-  await settle();
-  assertEqual(declined.mock.tabsOpened.length, 0, '"Don\'t answer" opens no form');
-  assertEqual([declined.mock.state.deckPollPending, declined.mock.state.deckPollAnswer.answer,
-    declined.document.getElementById('deckPoll').hidden], [false, 'declined', true],
-    '"Don\'t answer" closes the card for good and opens nothing');
-}
-
 // The deck editor's tools are on out of the box (EDHREC suggestions aside, see below), and the
 // two defaults objects — the content scripts' and the settings page's — have to agree about that:
 // a page showing a switch on while the script that switch configures boots nothing is the
@@ -2826,8 +2998,12 @@ async function deckDefaultsTest() {
     'edhrecSuggestions is off out of the box');
   assert(/edhrecSuggestions:\s*false/.test(content),
     'and the content defaults agree');
-  assert(/get\(\{ edhrecSuggestions: false \}\)/.test(read('src/background/worker.js')),
+  assert(/get\(\{ edhrecSuggestions: false, deckEditorTools: false \}\)/.test(read('src/background/worker.js')),
     'and so does the worker, which reads it before anything goes to EDHREC');
+  // The module over the editor's tools is off for a new reader (2.5.0); an update keeps what the
+  // reader had, which the worker's migration decides and test-background checks.
+  assertEqual(page.document.getElementById('deckEditorTools').checked, false, 'the deck editor module is off out of the box');
+  assert(/deckEditorTools:\s*false/.test(content), 'and the content defaults agree, so no page asks for the tools');
 }
 
 (async () => {
@@ -2853,6 +3029,7 @@ async function deckDefaultsTest() {
     await hidingMigrationTest();
     await themeModeTest();
     await lockedDependentsTest();
+    await tabsTest();
     await languageTest();
     await attributeLanguageTest();
     await discoveredFormatsTest();
@@ -2860,7 +3037,6 @@ async function deckDefaultsTest() {
     await grantHostsTest();
     await deckbuilderSectionTest();
     await deckDefaultsTest();
-    await deckPollTest();
     featureShotsTest();
     await featureRowsTest();
     await cardtraderRowTest();

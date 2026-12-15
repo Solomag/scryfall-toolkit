@@ -46,9 +46,9 @@ verbatim, and a test asserts the two are the same):
 > **Optional extras, off until you turn them on.** EDHREC deck usage and Salt Meter; CardTrader
 > prices for the exact printing, which need your own CardTrader API token.
 >
-> **In the deck editor.** A Clean Up button that sorts the deck and puts lands back in their
-> column, EDHREC's suggestions for your commander, and a Scryfall search that adds cards without
-> leaving the editor.
+> **In the deck editor, an optional module that is off until you turn it on.** A Clean Up button
+> that sorts the deck and puts lands back in their column, EDHREC's suggestions for your
+> commander, and a Scryfall search that adds cards without leaving the editor.
 >
 > Nothing is sent anywhere except to the services the features come from — Scryfall (including its
 > data host), Scryfall Tagger, EDHREC and CardTrader — and only for the card or the deck you are
@@ -92,10 +92,11 @@ extension transmits, and it has to match the privacy policy.
 `PRIVACY.md` names every request, host by host, and the same list is in the Chrome listing. A host
 the code talks to but no document mentions is what a test in the suite exists to catch.
 
-The six hosts, and what each is asked for:
+The eight hosts, and what each is asked for:
 
 | Host | What it is asked for |
 | --- | --- |
+| `scryfall.com`, `www.scryfall.com` | the pages the extension draws on; asked for by name so the optional deck editor module can load its scripts there while it is on |
 | `api.scryfall.com` | card, print, set and search lookups |
 | `data.scryfall.io` | Scryfall's published tag bulk files, read into the local cache |
 | `tagger.scryfall.com` | the card's tags and related cards |
@@ -140,8 +141,12 @@ Android floor is 142 — the versions where `data_collection_permissions` is rea
 >
 > The extension adds panels to Scryfall card pages and, for the three deck tools, to Scryfall's deck
 > editor. Those tools run in the page's own world (`world: "MAIN"`) because they read
-> `window.Scryfall` and `window.ScryfallAPI`, Scryfall's own application internals; they are on by
-> default and each has its own switch on the options page.
+> `window.Scryfall` and `window.ScryfallAPI`, Scryfall's own application internals. They are one
+> optional module, off for new installs: none of its scripts is loaded until the reader turns the
+> module on in the options page, and each tool has its own switch under it. The module's scripts
+> are registered with `scripting.registerContentScripts` when it is turned on and unregistered
+> when it is turned off — that is the only use of the `scripting` permission, and the scripts are
+> files inside the package.
 >
 > What it transmits is declared in
 > `browser_specific_settings.gecko.data_collection_permissions` and matches `PRIVACY.md` request by

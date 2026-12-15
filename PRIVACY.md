@@ -154,6 +154,8 @@ nothing. Where a fallback is in use, the panel names which of the two it is show
 | `storage`, `unlimitedStorage` | your settings, clipboard and the cached tag indexes, which are large |
 | `alarms` | refresh the bundled tag data at most once every seven days |
 | `contextMenus` | one item, "Search Scryfall for …", on selected text; it opens a Scryfall search in a new tab and keeps nothing |
+| `scripting` | load the deck editor tools into scryfall.com only while that module is turned on in the settings; it reaches no other site |
+| Host access to `scryfall.com`, `www.scryfall.com` | the pages the extension draws on; named as hosts so the optional deck editor module can load there while it is on |
 | Host access to `api.scryfall.com`, `data.scryfall.io`, `tagger.scryfall.com` | the features above |
 | Host access to `json.edhrec.com` *(asked for when the feature is turned on)* | the optional EDHREC usage and salt features |
 | Host access to `edhrec.com` *(asked for when EDHREC suggestions are turned on)* | the deck-specific recommendations, which live on that host — see the note above |
@@ -161,19 +163,10 @@ nothing. Where a fallback is in use, the panel names which of the two it is show
 
 Content scripts run only on `scryfall.com`, `www.scryfall.com` and `tagger.scryfall.com`.
 
-## The question about the deck editor's tools
-
-After an update the settings page opens once with a question: do you use the tools inside
-Scryfall's deck editor? The extension sends nothing. Your answer is kept in its local
-storage so the question is not asked again, and "I don't need them" turns those tools off.
-Each answer button also opens a Google Form in a new tab with that answer filled in; opening
-the page tells Google which answer the link carries, and the answer is recorded only if you
-press Submit there. Google's own privacy policy covers that form.
-
 ## Your choices
 
-The deck editor's Clean Up and Scryfall search are on by default, like the core clipboard
-and theme features; EDHREC usage, Salt Meter and the deck editor's EDHREC suggestions, and
+The deck editor's tools are an optional module, off on a new install; an update keeps them
+as they were. With the module off its scripts are not loaded into Scryfall's pages. EDHREC usage, Salt Meter and the deck editor's EDHREC suggestions, and
 CardTrader, are off until you turn them on. You can turn
 any feature off at any time; turning EDHREC or CardTrader off stops the requests. Removing
 the stored CardTrader token stops the token being used immediately. To delete everything at

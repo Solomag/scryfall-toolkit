@@ -149,10 +149,15 @@ function createChrome(options = {}) {
     connect: () => ({ onDisconnect: { addListener() {} }, onMessage: { addListener() {} } })
   };
 
+  const SITE_ORIGINS = ['https://scryfall.com/*', 'https://www.scryfall.com/*'];
   // EDHREC and CardTrader take optional host permissions, granted when the user
   // turns them on. Set deny to watch what happens when it is refused.
   const permissions = {
     grantedOrigins: [],
+    // Scryfall itself is in the manifest's host_permissions, so it is granted at install. The
+    // reader can still take it away (Firefox's site access, Chrome's "on click"): empty this
+    // list to watch that. A request for it puts it back here, not in grantedOrigins.
+    siteOrigins: ['https://scryfall.com/*', 'https://www.scryfall.com/*'],
     deny: false,
     // When set, the browser refuses the question outright — which is what Chrome does
     // to a permission request made outside a user gesture.
@@ -166,7 +171,13 @@ function createChrome(options = {}) {
       permissions.requestCount = (permissions.requestCount || 0) + 1;
       const refusal = permissions.refuseWith;
       const granted = refusal ? false : permissions.deny !== true;
-      if (granted) permissions.grantedOrigins.push(...(options.origins || []));
+      if (granted) {
+        for (const origin of (options.origins || [])) {
+          const site = SITE_ORIGINS.includes(origin);
+          const list = site ? permissions.siteOrigins : permissions.grantedOrigins;
+          if (!site || !list.includes(origin)) list.push(origin);
+        }
+      }
 
       // The error is delivered by assignment and taken by reading — so whether it was
       // read is observable, and nothing else can tell.
@@ -193,7 +204,8 @@ function createChrome(options = {}) {
     },
     contains(options, callback) {
       const wanted = options.origins || [];
-      const has = wanted.every(origin => permissions.grantedOrigins.includes(origin));
+      const has = wanted.every(origin => permissions.grantedOrigins.includes(origin) ||
+        permissions.siteOrigins.includes(origin));
       if (typeof callback === 'function') { callback(has); return undefined; }
       return Promise.resolve(has);
     },
@@ -207,6 +219,32 @@ function createChrome(options = {}) {
     }
   };
 
+  // Content scripts registered at run time (the deck editor module). `registered` is what the
+  // browser would inject now; `calls` is the order they were asked for.
+  const scripting = {
+    registered: [],
+    calls: [],
+    getRegisteredContentScripts(filter = {}) {
+      const ids = filter.ids;
+      return Promise.resolve(scripting.registered.filter(item => !ids || ids.includes(item.id)));
+    },
+    registerContentScripts(items) {
+      scripting.calls.push(['register', items.map(item => item.id)]);
+      for (const item of items) {
+        if (scripting.registered.some(have => have.id === item.id)) {
+          return Promise.reject(new Error(`Duplicate script ID '${item.id}'`));
+        }
+      }
+      scripting.registered.push(...items.map(item => ({ ...item })));
+      return Promise.resolve();
+    },
+    unregisterContentScripts(filter = {}) {
+      scripting.calls.push(['unregister', filter.ids]);
+      scripting.registered = scripting.registered.filter(item => filter.ids && !filter.ids.includes(item.id));
+      return Promise.resolve();
+    }
+  };
+
   const menus = [];
   const menuListeners = [];
   const omniboxListeners = [];
@@ -214,6 +252,7 @@ function createChrome(options = {}) {
   const chrome = {
     runtime,
     permissions,
+    scripting,
     storage: { local, sync: local, onChanged: { addListener: fn => changeListeners.push(fn) } },
     alarms: { create() {}, onAlarm: { addListener: fn => alarmListeners.push(fn) } },
     action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
@@ -235,7 +274,7 @@ function createChrome(options = {}) {
     menus, menuListeners, omniboxListeners, tabsOpened,
     chrome, state, sentMessages, clipboardWrites, openOptionsPageCalls,
     messageListeners, installedListeners, alarmListeners, changeListeners, fireChanges,
-    permissions
+    permissions, scripting
   };
 }
 

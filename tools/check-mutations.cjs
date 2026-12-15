@@ -420,16 +420,14 @@ const MUTATIONS = [
     expect: 'and the switch is hidden, not merely disabled'
   },
   {
-    // A feature row's label restating the layout the page's own label rule already gives it. The
-    // page rule is more specific, so the number here is one the browser never uses — a rule that
-    // reads as if it were doing something and is not, which is the class of mistake this file
-    // keeps finding.
-    name: 'the feature row restates a layout the page already gives it',
+    // A row's name drawn as a block. A long name that wraps then fills the width, and its "?"
+    // is left standing by the switch rather than after the last word.
+    name: 'the feature name is a block, so its help drifts to the switch',
     file: 'optionsCss',
     run: 'test-options',
-    find: '.feature-main{flex:1 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}',
-    replace: '.feature-main{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}',
-    expect: 'and does not restate the flex, the centring or the gap'
+    find: '.feature-main{display:inline;',
+    replace: '.feature-main{display:block;',
+    expect: 'the name runs inline'
   },
   {
     // The bug a reader reported, restored: the shop map read by its key instead of by its value.
@@ -611,8 +609,10 @@ const MUTATIONS = [
     file: 'optionsHtml',
     run: 'test-options',
     find: '<label class="stores-row"><input type="checkbox" class="stk-check" id="setStores"> Показывать блок «Купить карту»</label>\n' +
+      '<label class="stores-row"><input type="checkbox" class="stk-check" id="extraShopLinks"> Поиск карты в Card Kingdom, Mana Pool и Cardsphere</label>\n' +
       '<div class="pair-items"></div>',
-    replace: '<div class="pair-items"></div>\n' +
+    replace: '<label class="stores-row"><input type="checkbox" class="stk-check" id="extraShopLinks"> Поиск карты в Card Kingdom, Mana Pool и Cardsphere</label>\n' +
+      '<div class="pair-items"></div>\n' +
       '<label class="stores-row"><input type="checkbox" class="stk-check" id="setStores"> Показывать блок «Купить карту»</label>',
     expect: 'and the whole-block switch is above the shop boxes inside their group'
   },
@@ -689,9 +689,9 @@ const MUTATIONS = [
     name: 'the diagnostics button does not say which way it goes',
     file: 'options',
     run: 'test-options',
-    find: '        button.textContent = t(open ? opened : closed);',
-    replace: '        button.textContent = t(closed);',
-    expect: 'and the button says which way it goes'
+    find: '        window.STK_I18N.setText(button, open ? opened : closed, language);',
+    replace: '        window.STK_I18N.setText(button, closed, language);',
+    expect: 'the diagnostics button says it will hide'
   },
   {
     // And the adapter's complaints shown on a page that is not an editor, under a heading
@@ -780,12 +780,14 @@ const MUTATIONS = [
   },
   {
     // The bridge accepting any request name, so page code can reach worker requests the deck
-    // modules do not use.
+    // modules do not use. Two lists keep a name out — the names the bridge knows, and the
+    // feature each one needs — so the mutation opens both; with only the first gone the second
+    // still refuses, and the mutation would prove nothing about either.
     name: 'the page bridge forwards any request name',
     file: 'core',
     run: 'test',
-    find: '      if (typeof name !== \'string\' || !BRIDGE_REQUESTS.has(name)) return reply(false, \'Unknown request\');',
-    replace: '      if (!/^[a-zA-Z]+$/.test(String(name))) return reply(false, \'Unknown request\');',
+    find: "      if (typeof name !== 'string' || !BRIDGE_REQUESTS.has(name)) return reply(false, 'Unknown request');\n      // The list of names is not enough on its own: the page world is shared with every\n      // other script on Scryfall, and a name on the list still sends something out. So each\n      // request also needs the feature that makes it to be on, and a deck page to be open —\n      // with EDHREC switched off, nothing on the page can reach EDHREC through here.\n      const NEEDS = {\n        edhrecRecs: ['edhrecSuggestions'], edhrecCommander: ['edhrecSuggestions'], cardBySet: ['edhrecSuggestions'],\n        scryfallSearch: ['deckSearch'], cardIdentity: ['deckSearch'], deckSearchesGet: ['deckSearch'], deckSearchesSet: ['deckSearch'],\n        cardImages: ['edhrecSuggestions', 'deckSearch'], setDeckResultsView: ['edhrecSuggestions', 'deckSearch']\n      };\n      if (!/^\\/(?:@[^/]+\\/)?decks\\//.test(location.pathname)) return reply(false, 'Not a deck page');\n      // A name with no entry needs a feature that does not exist, so it is refused like one\n      // that is off, rather than thrown on inside the message listener.\n      if (!settings.deckEditorTools || !(NEEDS[name] || []).some(feature => settings[feature])) return reply(false, 'That feature is off');\n",
+    replace: "      if (!/^[a-zA-Z]+$/.test(String(name))) return reply(false, 'Unknown request');\n      // The list of names is not enough on its own: the page world is shared with every\n      // other script on Scryfall, and a name on the list still sends something out. So each\n      // request also needs the feature that makes it to be on, and a deck page to be open —\n      // with EDHREC switched off, nothing on the page can reach EDHREC through here.\n      const NEEDS = {\n        edhrecRecs: ['edhrecSuggestions'], edhrecCommander: ['edhrecSuggestions'], cardBySet: ['edhrecSuggestions'],\n        scryfallSearch: ['deckSearch'], cardIdentity: ['deckSearch'], deckSearchesGet: ['deckSearch'], deckSearchesSet: ['deckSearch'],\n        cardImages: ['edhrecSuggestions', 'deckSearch'], setDeckResultsView: ['edhrecSuggestions', 'deckSearch']\n      };\n      if (!/^\\/(?:@[^/]+\\/)?decks\\//.test(location.pathname)) return reply(false, 'Not a deck page');\n      // A name with no entry needs a feature that does not exist, so it is refused like one\n      // that is off, rather than thrown on inside the message listener.\n      if (!settings.deckEditorTools || !(NEEDS[name] || ['deckEditorTools']).some(feature => settings[feature])) return reply(false, 'That feature is off');\n",
     expect: 'a name outside the deck modules\' list is not forwarded'
   },
   {

@@ -22,19 +22,12 @@ const defaults = {
   taggerSearchLinks: false, cardSearchLinks: true, searchAutocomplete: true, savedSearches: true, defaultSearchFilter: '', extraShopLinks: true, queryBuilder: true, deckTagSummary: true, deckTagList: '', showOwned: true, deckNoPrices: true, stackedDeckCards: true, deckLegality: true,
   deckCleanUpImprover: true, cleanUpLandsInSingleton: true, sortEntriesPrimary: 'none', insertSortingHeadings: true,
   edhrecSuggestions: false, deckSearch: true,
+  // The deck editor module's own switch, over the three tools above it. The worker writes it on
+  // install (off) and on update (on if any of the three was), so this default is only a fallback.
+  deckEditorTools: false,
   legalities: true, exportFormat: "moxfield", formatOrder: null, formatVisibility: null,
-  discoveredFormats: [], premodern: true, heritage: false, classic: false, peak: false,
-  deckPollPending: false, deckPollAnswer: null
+  discoveredFormats: [], premodern: true, heritage: false, classic: false, peak: false
 };
-// The poll about the deck editor's tools (see the deckPoll section in options.html).
-const DECK_EDITOR_TOOLS = ['deckCleanUpImprover', 'deckSearch', 'edhrecSuggestions'];
-// A Google Form's pre-filled link, with {answer} where the chosen option goes. The values are
-// the form's own option texts, in English whatever the page language, so every answer lands
-// on the same option. Empty: the buttons still work here and no form is opened.
-const DECK_POLL_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSe8jK793stzCB4WxvkOEbGgMHtl2iPJs1KIpQc21PtVwoSVEQ/viewform?usp=pp_url&entry.1642237035={answer}';
-const DECK_POLL_VALUES = { no: "I don't need them", yes: 'I need them', indifferent: "Don't care" };
-const deckPollFormUrl = answer => DECK_POLL_FORM && DECK_POLL_VALUES[answer]
-  ? DECK_POLL_FORM.replace('{answer}', encodeURIComponent(DECK_POLL_VALUES[answer])) : '';
 // Two separate things, and one storage key.
 //
 // `setFilters` holds the whole hiding group; the page saves it as one value, so a
@@ -48,7 +41,7 @@ const deckPollFormUrl = answer => DECK_POLL_FORM && DECK_POLL_VALUES[answer]
 // one flag, the two category rules carry a list under them, and the four price kinds are
 // told apart by the model rather than by an id. A key-by-key save would have to be kept
 // in step with all three, and there is no test that could tell that it was not.
-const basicFields = ["clipboard", "printAddButtons", "tags", "cardTags", "artTags", "relationships", "finishBadges", "cardtraderPrices", "edhrecUsage", "edhrecSalt", "showSaltScale", "edhrecUsageDisplay", "usageColorMetric", "legalities", "exportFormat", "taggerSearchLinks", "cardSearchLinks", "searchAutocomplete", "savedSearches", "defaultSearchFilter", "extraShopLinks", "queryBuilder", "deckTagSummary", "deckTagList", "showOwned", "deckNoPrices", "stackedDeckCards", "deckLegality", "deckCleanUpImprover", "cleanUpLandsInSingleton", "sortEntriesPrimary", "insertSortingHeadings", "edhrecSuggestions", "deckSearch"];
+const basicFields = ["clipboard", "printAddButtons", "tags", "cardTags", "artTags", "relationships", "finishBadges", "cardtraderPrices", "edhrecUsage", "edhrecSalt", "showSaltScale", "edhrecUsageDisplay", "usageColorMetric", "legalities", "exportFormat", "taggerSearchLinks", "cardSearchLinks", "searchAutocomplete", "savedSearches", "defaultSearchFilter", "extraShopLinks", "queryBuilder", "deckTagSummary", "deckTagList", "showOwned", "deckNoPrices", "stackedDeckCards", "deckLegality", "deckCleanUpImprover", "cleanUpLandsInSingleton", "sortEntriesPrimary", "insertSortingHeadings", "edhrecSuggestions", "deckSearch", "deckEditorTools"];
 // EDHREC and CardTrader are optional features, and so is the access they need.
 // Chrome has a place for exactly this: optional_host_permissions, granted only
 // when the user turns one of them on. Turning a switch off and on again is also
@@ -60,13 +53,18 @@ const OPTIONAL_HOSTS = {
   // the recommendations for a deck come from the endpoint their own site posts
   // to. The deck list is what that request carries.
   edhrecSuggestions: ['https://json.edhrec.com/*', 'https://edhrec.com/*'],
-  cardtraderPrices: ['https://api.cardtrader.com/*']
+  cardtraderPrices: ['https://api.cardtrader.com/*'],
+  // Scryfall is not optional in the manifest, but a reader can still withdraw it (Firefox's site
+  // access, Chrome's "on click"). The module's scripts run on scryfall.com, so without it the
+  // module is on and does nothing; listing it here gives its row the same chip. Only the bare
+  // host: www.scryfall.com redirects to it, so a missing www limits nothing and must not say so.
+  deckEditorTools: ['https://scryfall.com/*']
 };
 // What each of those is called in the interface. Every key is listed, so adding a
 // feature with a host cannot leave the message showing a storage key to a reader.
 const OPTIONAL_HOST_NAMES = {
   edhrecUsage: 'EDHREC', edhrecSalt: 'EDHREC',
-  edhrecSuggestions: 'EDHREC', cardtraderPrices: 'CardTrader'
+  edhrecSuggestions: 'EDHREC', cardtraderPrices: 'CardTrader', deckEditorTools: 'Scryfall'
 };
 // The hosts each optional feature needs, and what turns them on. The CardTrader
 // column is the one that is easy to miss: it is a price kind inside the hiding
@@ -112,6 +110,8 @@ function reconcileHostAccess(values) {
   const checks = [];
   for (const [key, hosts] of Object.entries(OPTIONAL_HOSTS)) {
     if (!values[key] || !hosts.length) continue;
+    // Only while the deck editor module that holds it is on: off, it reaches nothing.
+    if (key === 'edhrecSuggestions' && values.deckEditorTools !== true) continue;
     checks.push(missingHostsFor(key).then(missing => missing.length ? key : null));
   }
   // The CardTrader column is a price kind inside the hiding group rather than a key of its own, so
@@ -344,12 +344,63 @@ chrome.storage.local.get(defaults, values => {
   // that argues with itself about thresholds before the reader has decided to change one is a
   // page that looks like a form to fill in, and every one of these settings works untouched.
   const FEATURE_HELP = {
+    darkTheme: {
+      caption: 'Тема Scryfall и Tagger',
+      notes: ['По умолчанию тема повторяет системную тему компьютера или телефона и переключается вместе с ней.']
+    },
+    tags: {
+      caption: 'Теги',
+      notes: ['Таблицы тегов и связанных карт на странице карты. Пока выключено, настройки ниже заблокированы.']
+    },
+    taggerSearchLinks: {
+      caption: 'Ссылка на Tagger поверх карт в результатах поиска',
+      notes: ['Ссылка на Tagger работает независимо от переключателя «Теги».']
+    },
+    clipboard: {
+      caption: 'CardClip',
+      notes: ['Общий буфер карт на Scryfall и Tagger. Пока выключено, его настройки под стрелкой заблокированы.']
+    },
+    searchAutocomplete: {
+      caption: 'Подсказки синтаксиса в поиске Scryfall',
+      notes: ['Подсказывает ключевые слова (t:, otag:, set:…) и их значения: теги из Tagger, сеты, форматы, цвета. Стрелки выбирают, Enter или Tab вставляют, Esc закрывает.']
+    },
+    savedSearches: {
+      caption: 'Сохранённые поиски',
+      notes: ['Звёздочка рядом с числом найденных карт сохраняет поиск. Сохранённые поиски появляются, когда пустое поле поиска в фокусе.']
+    },
+    queryBuilder: {
+      caption: 'Конструктор запроса',
+      notes: ['Кнопка на главной и рядом с числом найденных карт открывает форму: название, тип, текст, цвета, мановая стоимость, формат, редкость, сет. Перед поиском показывает запрос, который получится.']
+    },
+    defaultSearchFilter: {
+      caption: 'Фильтр для каждого поиска',
+      notes: ['Добавляется к каждому поиску на Scryfall, если в запросе ещё нет условия с тем же ключевым словом. Рядом с числом найденных карт видно, что фильтр добавлен, и есть ссылка на тот же поиск без него. Пусто — выключено.']
+    },
+    showOwned: {
+      caption: 'Показывать, сколько у вас копий',
+      notes: ['Загрузите CSV-экспорт коллекции из Moxfield, Manabox, Archidekt, Deckbox или похожего сервиса. Нужные колонки (название, количество, сет, номер) находятся по заголовкам. Коллекция хранится только в этом браузере и никуда не отправляется. На страницах карт, в результатах поиска и в колодах появится, сколько у вас копий.']
+    },
+    deckEditorTools: {
+      caption: 'Инструменты редактора колод',
+      notes: [
+        'Дополнительный модуль для редактора колод Scryfall: улучшенный Clean Up с сортировкой, поиск Scryfall и рекомендации EDHREC.',
+        'Пока модуль выключен, его скрипты не загружаются на страницы Scryfall. Включённый модуль начинает работать после перезагрузки открытых вкладок Scryfall; каждый инструмент включается своим переключателем.'
+      ]
+    },
     finishes: {
       caption: 'Доступная отделка изданий',
       notes: [
         'У издания бывает не вся отделка: только фойл, только нефойл, только etched или особый фойл. Когда это так, в таблице изданий между названием и ценами появляется узкий столбец с тем, что у издания есть.',
         'Обычные звёздочки фойла в названиях изданий при этом не дублируются. Данные приходят из Scryfall и могут появиться после загрузки страницы.'
       ]
+    },
+    cardSearchLinks: {
+      caption: 'Поиск по клику на тип и мановую стоимость',
+      notes: ['На странице карты каждое слово строки типа и мановая стоимость становятся ссылками: клик ищет карты с тем же типом или с той же стоимостью.']
+    },
+    legalities: {
+      caption: 'Дополнительные форматы',
+      notes: ['Добавляет в блок легальности на странице карты форматы, которых нет у Scryfall: Heritage, Classic Legacy, Peak Legacy и Premodern. Ниже любой формат можно скрыть или перетащить на другое место.']
     },
     usage: {
       caption: 'Популярность в Commander',
@@ -507,7 +558,8 @@ chrome.storage.local.get(defaults, values => {
     { key: 'edhrecUsage', chip: 'edhrecUsagePermission', text: 'edhrecUsagePermissionText', grant: 'grantEdhrecUsage' },
     { key: 'edhrecSalt', chip: 'edhrecSaltPermission', text: 'edhrecSaltPermissionText', grant: 'grantEdhrecSalt' },
     { key: 'edhrecSuggestions', chip: 'edhrecSuggestPermission', text: 'edhrecPermissionText', grant: 'grantEdhrecSuggest' },
-    { key: 'cardtraderPrices', chip: 'cardtraderPermission', text: 'cardtraderPermissionText', grant: 'grantCardtrader' }
+    { key: 'cardtraderPrices', chip: 'cardtraderPermission', text: 'cardtraderPermissionText', grant: 'grantCardtrader' },
+    { key: 'deckEditorTools', chip: 'deckEditorPermission', text: 'deckEditorPermissionText', grant: 'grantDeckEditor' }
   ].map(row => ({
     ...row,
     box: document.getElementById(row.key),
@@ -515,8 +567,12 @@ chrome.storage.local.get(defaults, values => {
     textEl: document.getElementById(row.text),
     grantEl: document.getElementById(row.grant)
   })).filter(row => row.box && row.chipEl && row.textEl);
+  // EDHREC suggestions sit under the deck editor module: with the module off they cannot run, and
+  // asking for their host then would send the reader to a switch that is locked.
+  const deckModuleBox = document.getElementById('deckEditorTools');
+  const runs = row => row.box.checked && (row.key !== 'edhrecSuggestions' || !deckModuleBox || deckModuleBox.checked);
   const refreshPermission = row => {
-    if (!row.box.checked) { row.chipEl.hidden = true; return; }
+    if (!runs(row)) { row.chipEl.hidden = true; return; }
     missingHostsFor(row.key).then(missing => {
       if (!missing.length) { row.chipEl.hidden = true; return; }
       const hosts = OPTIONAL_HOSTS[row.key] || [];
@@ -565,7 +621,7 @@ chrome.storage.local.get(defaults, values => {
     chrome.storage.local.set({ [key]: wanted }, () => {
       accepted[key] = wanted;
       status.textContent = t('Сохранено');
-      if (OPTIONAL_HOSTS[key]) refreshPermissions();
+      if (OPTIONAL_HOSTS[key] || key === 'deckEditorTools') refreshPermissions();
     });
   };
   for (const key of basicFields) {
@@ -592,6 +648,9 @@ chrome.storage.local.get(defaults, values => {
             // while the store block is hidden; the revert has to reach that copy too, or a
             // later repaint would draw the box from the answer the permission was refused for.
             if (key === 'cardtraderPrices') { cardtraderWanted = element.checked; repaintCardtrader?.(); }
+            // Setting `checked` fires no change event, so what follows the switch is redrawn by
+            // hand: a refused module would otherwise stay off with its tools unlocked under it.
+            if (key === 'deckEditorTools') { applyLocks(); showDeckStatus(); }
             status.textContent = answer.reason
               ? t('Браузер не дал спросить: ') + answer.reason
               : t('Доступ не выдан.');
@@ -605,72 +664,35 @@ chrome.storage.local.get(defaults, values => {
     });
   }
   // Master switches lock the settings that only mean something while they are
-  // on, so a disabled control can never look active.
+  // on, so a disabled control can never look active. The groups nest: the deck editor module
+  // locks its three tools, and Clean Up locks its own settings, so those are locked when either
+  // switch above them is off. A master that is itself locked counts as off.
   const lockGroups = [
     { master: 'clipboard', inside: ['exportFormat', 'printAddButtons'] },
-    { master: 'tags', inside: ['cardTags', 'artTags', 'relationships'], fieldset: true },
+    { master: 'tags', inside: ['cardTags', 'artTags', 'relationships'] },
+    { master: 'deckEditorTools', inside: ['edhrecSuggestions', 'deckSearch', 'deckCleanUpImprover'], body: 'deckEditorList', off: 'deckEditorOff' },
     { master: 'deckCleanUpImprover', inside: ['cleanUpLandsInSingleton', 'sortEntriesPrimary', 'insertSortingHeadings'] }
   ];
-  for (const group of lockGroups) {
-    const master = document.getElementById(group.master);
-    const apply = () => {
-      for (const id of group.inside) document.getElementById(id).disabled = !master.checked;
-      if (group.fieldset) master.closest('section').querySelector('fieldset').disabled = !master.checked;
-    };
-    master.addEventListener('change', apply);
-    apply();
-  }
-  // The question about the deck editor's tools, asked once after an update. The worker sets
-  // deckPollPending when it opens this page; answering or declining clears it, so the card
-  // does not come back. "Not needed" turns the three tools off through their own switches, so
-  // the page, the locks and the stored values all agree. The answer itself leaves only through
-  // the form, and only if the reader sends it there.
-  const deckPoll = document.getElementById('deckPoll');
-  if (deckPoll && values.deckPollPending === true && !values.deckPollAnswer) {
-    deckPoll.hidden = false;
-    // One answer per page: a second click would overwrite the first and open another form.
-    let answered = false;
-    // Returns the write, so the form is opened only once it has landed (see below).
-    const finish = (answer, also = {}) => {
-      answered = true;
-      deckPoll.querySelector('.deck-poll-answers').hidden = true;
-      deckPoll.querySelector('.deck-poll-note').hidden = true;
-      deckPoll.querySelector('.deck-poll-close').hidden = true;
-      return Promise.resolve(chrome.storage.local.set({ ...also, deckPollPending: false, deckPollAnswer: { answer, at: Date.now() } }));
-    };
-    for (const button of deckPoll.querySelectorAll('[data-answer]')) {
-      button.addEventListener('click', () => {
-        if (answered) return;
-        const answer = button.dataset.answer;
-        const off = {};
-        if (answer === 'no') {
-          for (const key of DECK_EDITOR_TOOLS) {
-            off[key] = false;
-            const box = document.getElementById(key);
-            if (box && box.checked) {
-              box.checked = false;
-              box.dispatchEvent(new Event('change'));
-            }
-          }
-        }
-        deckPoll.querySelector('.deck-poll-thanks').hidden = false;
-        const url = deckPollFormUrl(answer);
-        // The form opens after the answer and the switched-off tools are stored, in a tab of its
-        // own. Opened at once with window.open, Firefox failed every storage write still in
-        // flight ("An unexpected error occurred"): the page showed the tools off, nothing was
-        // saved, and the question came back. The tools go into the same write as the answer, so
-        // what the page shows is what is stored whatever became of the switches' own saves.
-        // A failed write still opens the form: the answer can be sent from there.
-        const open = () => { if (url) Promise.resolve(chrome.tabs.create({ url })).catch(() => {}); };
-        finish(answer, off).then(open, open);
-      });
+  const applyLocks = () => {
+    const locked = new Set();
+    for (const group of lockGroups) {
+      const master = document.getElementById(group.master);
+      if (!master.checked || locked.has(group.master)) group.inside.forEach(id => locked.add(id));
     }
-    deckPoll.querySelector('.deck-poll-close').addEventListener('click', () => {
-      if (answered) return;
-      finish('declined').catch(() => {});
-      deckPoll.hidden = true;
-    });
-  }
+    for (const group of lockGroups) {
+      for (const id of group.inside) document.getElementById(id).disabled = locked.has(id);
+      // The deck editor module hides its tools while it is off, and one line under its switch
+      // says so.
+      if (group.body) {
+        const on = document.getElementById(group.master).checked;
+        document.getElementById(group.body).hidden = !on;
+        document.getElementById(group.off).hidden = on;
+      }
+    }
+  };
+
+  for (const group of lockGroups) document.getElementById(group.master).addEventListener('change', applyLocks);
+  applyLocks();
   // The deck modules run against Scryfall's application internals, and every hook they need is
   // optional. When one does not take, the module says so — and that report is the only way to
   // tell "the feature is off" from "the feature could not attach". It lives in the diagnostics
@@ -683,8 +705,10 @@ chrome.storage.local.get(defaults, values => {
   // always about a page visited before this one, so it says which page that was.
   const DECK_EDITOR_PATH = /^\/(?:@[^/]+\/decks\/|decks\/)/;
   const deckStatus = document.getElementById('deckModuleStatus');
-  if (deckStatus) {
-    chrome.storage.local.get({ deckModuleStatus: null }).then(({ deckModuleStatus }) => {
+  const moduleBox = document.getElementById('deckEditorTools');
+  // Drawn again when the module's switch flips: a report kept from before it went off describes
+  // scripts that no longer load, so with the module off it is not shown at all.
+  const showDeckStatus = () => chrome.storage.local.get({ deckModuleStatus: null }).then(({ deckModuleStatus }) => {
       const s = deckModuleStatus;
       const lines = [];
       const add = (text, className) => {
@@ -693,6 +717,11 @@ chrome.storage.local.get(defaults, values => {
         p.textContent = text;
         lines.push(p);
       };
+      if (moduleBox && !moduleBox.checked) {
+        add(t('Модуль редактора колод выключен: его скрипты не загружаются, проверять нечего.'), 'diagnostic-state');
+        deckStatus.replaceChildren(...lines);
+        return;
+      }
       if (!s) {
         add(t('Проверка ещё не выполнена: откройте редактор колоды Scryfall с включённым модулем.'), 'diagnostic-state');
         deckStatus.replaceChildren(...lines);
@@ -746,6 +775,9 @@ chrome.storage.local.get(defaults, values => {
       }
       deckStatus.replaceChildren(...lines);
     }).catch(() => {});
+  if (deckStatus) {
+    showDeckStatus();
+    moduleBox?.addEventListener('change', showDeckStatus);
   }
   // --- the hiding group, drawn from the model -----------------------------------
   //
@@ -1209,6 +1241,60 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
   }
   render();
 });
+
+// ---- tabs --------------------------------------------------------------------------------
+//
+// The list is shown and the panels are hidden only here, so without the script every section
+// is on the page. The open tab is in the address (#deck-editor opens the deck editor's tab) and
+// remembered for the next visit. Arrow keys move along the list, Home and End go to its ends.
+(() => {
+  const list = document.getElementById('tabs');
+  if (!list) return;
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const nameOf = tab => tab.id.replace(/^tabbtn-/, '');
+  const byName = name => tabs.find(tab => nameOf(tab) === name);
+  const KEY = 'stkOptionsTab';
+  const remembered = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const fromAddress = () => byName(String((typeof location !== 'undefined' && location.hash) || '').slice(1));
+  const select = (tab, { focus = false, remember = true } = {}) => {
+    for (const other of tabs) {
+      const on = other === tab;
+      other.setAttribute('aria-selected', String(on));
+      other.setAttribute('tabindex', on ? '0' : '-1');
+      const panel = document.getElementById(other.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    }
+    if (focus) tab.focus();
+    // On narrow screens the tabs are a scrolling strip: bring the chosen one into it, sideways only.
+    if (list.scrollWidth > list.clientWidth && typeof tab.getBoundingClientRect === 'function') {
+      const strip = list.getBoundingClientRect(), box = tab.getBoundingClientRect();
+      if (box.left < strip.left || box.right > strip.right) list.scrollLeft += box.left - strip.left - (strip.width - box.width) / 2;
+    }
+    if (!remember) return;
+    // A page without storage just forgets the tab.
+    try { localStorage.setItem(KEY, nameOf(tab)); } catch { }
+    if (typeof history !== 'undefined' && history.replaceState) history.replaceState(null, '', '#' + nameOf(tab));
+  };
+  list.hidden = false;
+  select(fromAddress() || byName(remembered()) || tabs[0], { remember: false });
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', event => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+      let target = null;
+      if (step) target = tabs[(index + step + tabs.length) % tabs.length];
+      else if (event.key === 'Home') target = tabs[0];
+      else if (event.key === 'End') target = tabs[tabs.length - 1];
+      if (!target) return;
+      event.preventDefault();
+      select(target, { focus: true });
+    });
+  });
+  window.addEventListener('hashchange', () => {
+    const tab = fromAddress();
+    if (tab) select(tab, { remember: false });
+  });
+})();
 
 // The collection: a CSV export read here, in the settings page, and kept as two count
 // tables in storage. Only the counts are kept, not the file, and nothing leaves the browser.

@@ -553,27 +553,102 @@ async function firefoxBackgroundTest() {
     assertEqual(mock.changeListeners.length, 1, 'storage.onChanged listener registered');
     assert(ctx.STK_FORMAT_OVERRIDES, 'format-overrides.js loaded through importScripts');
 
-    console.log('background.js: the deck tools poll after an update');
+    console.log('background.js: the deck editor module — who has it on, and its scripts');
     {
-      const opened = mock.openOptionsPageCalls.length;
-      await ctx.askDeckPoll();
-      assertEqual(mock.state.deckPollPending, true, 'an update marks the poll as waiting');
-      assertEqual(mock.openOptionsPageCalls.length, opened + 1, 'and opens the settings page, where it is asked');
-      await ctx.askDeckPoll();
-      assertEqual([mock.state.deckPollPending, mock.openOptionsPageCalls.length], [true, opened + 1],
-        'a later update with no answer yet leaves the question waiting but opens no page again');
-      delete mock.state.deckPollAsked;
-      mock.state.deckPollAnswer = { answer: 'yes', at: 1 };
-      mock.state.deckPollPending = false;
-      await ctx.askDeckPoll();
-      assertEqual([mock.state.deckPollPending, mock.openOptionsPageCalls.length], [false, opened + 1],
-        'once answered, a later update asks nothing and opens nothing');
-      delete mock.state.deckPollAnswer;
-      delete mock.state.deckPollPending;
-      delete mock.state.deckPollAsked;
-      assert(/onInstalled\.addListener\(details => \{[\s\S]*?details\.reason === "update"\) askDeckPoll\(\)/
+      const vm = require('node:vm');
+      const script = vm.runInContext('DECK_EDITOR_SCRIPT', ctx);
+      const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
+      assertEqual([script.world, script.runAt, script.persistAcrossSessions], ['MAIN', 'document_idle', true],
+        'the module\'s scripts run in the page, after it loads, and stay registered across restarts');
+      assert(script.js.length === 7 && script.js.every(file => fs.existsSync(path.join(__dirname, '..', file))),
+        'every file it registers is there, so a rename cannot leave the editor without a script');
+      // Chrome injects a registered script only where the extension has host permission: the
+      // manifest's own content scripts on these pages do not count (checked live, 2.5.0).
+      assert(script.matches.every(pattern => manifest.host_permissions.includes(pattern)),
+        'and the pages it runs on are in host_permissions, without which Chrome registers it and injects nothing');
+      assert(script.matches.every(pattern => manifest.content_scripts.some(entry => entry.matches.includes(pattern))),
+        'and they are pages the content scripts already run on, so the install prompt asks for nothing new');
+      assert(!(manifest.content_scripts || []).some(entry => entry.world === 'MAIN'),
+        'the manifest no longer injects them on every Scryfall page');
+      // The worker syncs once when it starts; with the module never set, nothing is registered.
+      await vm.runInContext('deckEditorStart', ctx);
+      await vm.runInContext('deckEditorSync', ctx);
+      assertEqual(mock.scripting.registered, [], 'with the module never set, nothing is registered');
+
+      const keys = ['deckEditorTools', 'deckCleanUpImprover', 'deckSearch', 'edhrecSuggestions',
+        'deckPollPending', 'deckPollAsked', 'deckPollAnswer'];
+      const reset = values => { for (const key of keys) delete mock.state[key]; Object.assign(mock.state, values); };
+      const migrate = async (reason, values) => {
+        reset(values);
+        await ctx.migrateDeckEditorTools(reason);
+        await vm.runInContext('deckEditorSync', ctx);
+        return mock.state.deckEditorTools;
+      };
+      assertEqual(await migrate('install', {}), false, 'a new install has the module off');
+      assertEqual(mock.scripting.registered, [], 'and registers nothing');
+      assertEqual(await migrate('update', {}), true,
+        'an update from a version with the tools on by default keeps them on, so nothing a reader used goes away');
+      assertEqual(mock.scripting.registered.map(item => item.id), ['stk-deck-editor'], 'and registers the scripts');
+      assertEqual(await migrate('update', { deckCleanUpImprover: false, deckSearch: false, edhrecSuggestions: false }), false,
+        'a reader who had all three off (the poll\'s "not needed") stays off');
+      assertEqual(mock.scripting.registered, [], 'and the scripts go');
+      assertEqual(await migrate('update', { deckCleanUpImprover: false, deckSearch: false, edhrecSuggestions: true }), true,
+        'one tool on is enough to keep the module on');
+      assertEqual(await migrate('update', { deckEditorTools: false }), false,
+        'a reader who already has the switch keeps it, whatever the tools say');
+      assertEqual(await migrate('install', { deckEditorTools: true }), true,
+        'including when the browser calls it an install (a re-sync keeps what was stored)');
+      await migrate('update', { deckPollPending: true, deckPollAsked: true, deckPollAnswer: { answer: 'no', at: 1 } });
+      assertEqual(['deckPollPending', 'deckPollAsked', 'deckPollAnswer'].filter(key => key in mock.state), [],
+        'the poll\'s keys are cleared on the update');
+
+      // An update whose onInstalled never came: the next start of the worker migrates it.
+      const start = async values => {
+        reset(values);
+        delete mock.state.tagIndexes;
+        if (values.tagIndexes) mock.state.tagIndexes = values.tagIndexes;
+        await ctx.startDeckEditorModule();
+        await vm.runInContext('deckEditorSync', ctx);
+        const result = mock.state.deckEditorTools;
+        delete mock.state.tagIndexes;
+        return result;
+      };
+      assertEqual(await start({ tagIndexes: { card: [] } }), true,
+        'a start that finds an older install without the switch gives it what an update would');
+      assertEqual(mock.scripting.registered.map(item => item.id), ['stk-deck-editor'], 'and registers the scripts');
+      assertEqual(await start({ deckCleanUpImprover: false, deckSearch: false, edhrecSuggestions: false }), false,
+        'the same rule as the update: all three off stays off');
+      assertEqual(await start({}), undefined, 'a fresh install\'s first start leaves the switch to its onInstalled');
+      assertEqual(await start({ deckEditorTools: false, tagIndexes: { card: [] } }), false,
+        'and a start never touches a switch that is set');
+
+      // The update re-registers even when the module was already on, so a new file list takes.
+      reset({ deckEditorTools: true });
+      mock.scripting.registered = [{ id: 'stk-deck-editor', js: ['src/deck-page/old.js'] }];
+      mock.scripting.calls.length = 0;
+      await ctx.migrateDeckEditorTools('update');
+      assertEqual(mock.scripting.calls.map(call => call[0]), ['unregister', 'register'],
+        'an update replaces the registered scripts, so the old file list does not outlive it');
+      assertEqual(mock.scripting.registered[0].js, script.js, 'with the current files');
+
+      // The switch on the settings page takes effect without a restart.
+      mock.scripting.calls.length = 0;
+      await mock.chrome.storage.local.set({ deckEditorTools: false });
+      await vm.runInContext('deckEditorSync', ctx);
+      assertEqual(mock.scripting.registered, [], 'switching the module off unregisters the scripts');
+      await mock.chrome.storage.local.set({ deckEditorTools: true });
+      await vm.runInContext('deckEditorSync', ctx);
+      assertEqual(mock.scripting.registered.map(item => item.id), ['stk-deck-editor'], 'and switching it on registers them');
+      await ctx.syncDeckEditorScripts();
+      assertEqual(mock.scripting.calls.filter(call => call[0] === 'register').length, 1,
+        'a sync with nothing changed does not register twice');
+      assert(/onInstalled\.addListener\(details => \{[\s\S]*?migrateDeckEditorTools\(details && details\.reason\)/
         .test(fs.readFileSync(path.join(__dirname, '..', 'src/background/worker.js'), 'utf8')),
-        'it is asked on an update only, not on a fresh install');
+        'the migration runs from onInstalled, with the reason');
+      reset({});
+      await mock.chrome.storage.local.set({ deckEditorTools: false });
+      await vm.runInContext('deckEditorSync', ctx);
+      delete mock.state.deckEditorTools;
     }
 
     console.log('background.js: searching Scryfall from the menu and the address bar');
@@ -624,12 +699,19 @@ async function firefoxBackgroundTest() {
       assertEqual(empty, { ok: false, error: 'Invalid card identifiers' },
         'an empty id is refused, not read as a set and number of "undefined"');
       mock.state.edhrecSuggestions = false;
+      mock.state.deckEditorTools = true;
       assertEqual(await send({ type: 'edhrecRecs', commanders: ['Tameshi'], cards: ['1 Counterspell'] }),
         { ok: false, error: 'EDHREC suggestions are off' }, 'with EDHREC suggestions off, the worker sends nothing to EDHREC');
       delete mock.state.edhrecSuggestions;
       // Off until the reader turns it on (2.4.8): turning it on is what asks for edhrec.com.
       assertEqual(await send({ type: 'edhrecRecs', commanders: ['Tameshi'], cards: ['1 Counterspell'] }),
         { ok: false, error: 'EDHREC suggestions are off' }, 'and never set counts as off, which is the default');
+      mock.state.edhrecSuggestions = true;
+      mock.state.deckEditorTools = false;
+      assertEqual(await send({ type: 'edhrecRecs', commanders: ['Tameshi'], cards: ['1 Counterspell'] }),
+        { ok: false, error: 'EDHREC suggestions are off' }, 'and with the deck editor module off, its own switch on is not enough');
+      delete mock.state.edhrecSuggestions;
+      delete mock.state.deckEditorTools;
     }
 
     {
@@ -908,6 +990,7 @@ async function firefoxBackgroundTest() {
       // and the second reader got the first deck's suggestions.
       const posted = [];
       mock.state.edhrecSuggestions = true;
+      mock.state.deckEditorTools = true;
       const realFetch = ctx.fetch;
       ctx.fetch = async (url, init) => {
         if (String(url) === 'https://edhrec.com/api/recs/') {
@@ -924,6 +1007,7 @@ async function firefoxBackgroundTest() {
       } finally {
         ctx.fetch = realFetch;
         delete mock.state.edhrecSuggestions;
+        delete mock.state.deckEditorTools;
       }
       assertEqual(posted.length, 2,
         'two decks of the same size and commander are two requests, not one');

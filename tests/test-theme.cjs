@@ -38,13 +38,22 @@ async function manifestIntegrity() {
   for (const file of referenced) assert(exists(file), `manifest references existing file: ${file}`);
 
   // The deck features run in Scryfall's own page world, because they work
-  // through Scryfall's application state and a content script cannot see it.
-  const pageWorld = manifest.content_scripts.filter(group => group.world === 'MAIN');
-  assertEqual(pageWorld.length, 1, 'exactly one script group runs in the page world');
-  assertEqual(pageWorld[0].js,
+  // through Scryfall's application state and a content script cannot see it. They are an
+  // optional module (2.5.0): the worker registers them only while it is on, so the manifest
+  // lists none of them, and the list the worker registers is the one checked here.
+  assertEqual(manifest.content_scripts.filter(group => group.world === 'MAIN').length, 0,
+    'the manifest injects nothing into the page world; the deck editor module registers its own');
+  const worker = read('src/background/worker.js');
+  const registered = worker.match(/const DECK_EDITOR_SCRIPT = \{[\s\S]*?\n\};/);
+  assert(registered, 'the worker defines the deck editor module\'s scripts');
+  const listed = [...registered[0].match(/js:\s*\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  assertEqual(listed,
     ['src/deck-page/tools.js', 'src/deck-page/scryfall.js', 'src/deck-page/results.js', 'src/deck-page/clean-up.js', 'src/deck-page/edhrec.js', 'src/deck-page/search.js', 'src/deck-page/bridge.js'],
     'the page world loads the deck tools, the Scryfall adapter, the shared results area, the features and the bridge');
-  assertEqual(pageWorld[0].run_at, 'document_idle', 'and starts once the page is up');
+  for (const file of listed) assert(exists(file), `the module's script exists: ${file}`);
+  assert(/world:\s*'MAIN'/.test(registered[0]) && /runAt:\s*'document_idle'/.test(registered[0]),
+    'in the page world, starting once the page is up');
+  assert((manifest.permissions || []).includes('scripting'), 'which needs the scripting permission');
   for (const group of manifest.content_scripts) {
     if (group.world === 'MAIN') continue;
     assert(!group.world || group.world === 'ISOLATED',
@@ -243,6 +252,10 @@ function cssCheck() {
     'stk-copied-pop', 'padding:14px 2px 16.5px 25px',
     '#main .card-text:has(.card-legality #stk-edhrec){padding-bottom:0!important}'
   ]) assert(css.includes(selector), `content.css styles ${selector}`);
+  // The tag icons are bare SVGs with only a viewBox. Scryfall's redesigned page stopped sizing an svg
+  // in a table cell, and one with no size fills its cell: hundreds of pixels for an icon.
+  assert(/#stk-tags \.stk-tag-icon svg\{width:16px;height:16px/.test(css),
+    'the tag icons carry their own 16px size rather than relying on Scryfall to give them one');
   assert(/stk-copied-pop \.15s/.test(css), 'copied pop animation is quick');
   // The note under the legality list says what the check did not do, and it has to stay
   // on screen while a hundred rows scroll under it. Rendered in Chrome with a deck of a

@@ -73,6 +73,8 @@
     deckCleanUpImprover: true, cleanUpLandsInSingleton: true,
     sortEntriesPrimary: 'none', insertSortingHeadings: true,
     edhrecSuggestions: false, deckSearch: true, deckResultsView: 'images',
+    // The deck editor module's own switch. The worker sets it on install and on update.
+    deckEditorTools: false,
     exportFormat: "moxfield", cards: null,
     // Read with no default, on purpose: passing one here would make every old key look
     // as though it had a value, and the migration reads those keys to decide what the
@@ -149,7 +151,10 @@
   // in an isolated world that can see neither. Only this side can read the
   // settings. So the two meet at the window itself.
   const deckSettingsNow = () => {
-    const wanted = settings.deckCleanUpImprover || settings.edhrecSuggestions || settings.deckSearch;
+    // The module's switch is over the three: with it off nothing runs, whatever each one says.
+    // (Its scripts are not even loaded then; this covers a page that was open when it went off.)
+    const wanted = settings.deckEditorTools &&
+      (settings.deckCleanUpImprover || settings.edhrecSuggestions || settings.deckSearch);
     if (!wanted) return {};
     const value = {};
     if (settings.deckCleanUpImprover) {
@@ -243,7 +248,9 @@
         cardImages: ['edhrecSuggestions', 'deckSearch'], setDeckResultsView: ['edhrecSuggestions', 'deckSearch']
       };
       if (!/^\/(?:@[^/]+\/)?decks\//.test(location.pathname)) return reply(false, 'Not a deck page');
-      if (!NEEDS[name].some(feature => settings[feature])) return reply(false, 'That feature is off');
+      // A name with no entry needs a feature that does not exist, so it is refused like one
+      // that is off, rather than thrown on inside the message listener.
+      if (!settings.deckEditorTools || !(NEEDS[name] || []).some(feature => settings[feature])) return reply(false, 'That feature is off');
       // And a ceiling on how often: the modules make a handful of requests per action, so a
       // page asking for more than 240 in a minute is not one of them.
       const now = Date.now();
@@ -296,7 +303,7 @@
   sendDeckSettings();
   // Turning the feature on or off should not need a page reload.
   chrome.storage.onChanged.addListener(changes => {
-    const keys = ['deckCleanUpImprover', 'cleanUpLandsInSingleton', 'sortEntriesPrimary', 'insertSortingHeadings', 'edhrecSuggestions', 'deckSearch', 'deckResultsView'];
+    const keys = ['deckEditorTools', 'deckCleanUpImprover', 'cleanUpLandsInSingleton', 'sortEntriesPrimary', 'insertSortingHeadings', 'edhrecSuggestions', 'deckSearch', 'deckResultsView'];
     if (!keys.some(key => changes[key])) return;
     keys.forEach(key => { if (changes[key]) settings[key] = changes[key].newValue; });
     sendDeckSettings();

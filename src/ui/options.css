@@ -10,11 +10,42 @@
  */
 *{box-sizing:border-box}
 body{font:14px/1.5 system-ui,sans-serif;margin:0;min-width:340px;background:#211f28;color:#e9e5ee}
-.hero{padding:26px max(18px,calc((100% - 850px)/2));background:linear-gradient(115deg,#292434,#583b59);border-bottom:2px solid #8b7194}
-h1{font-size:28px;margin:0;font-weight:700}h2{margin:0 0 12px;color:#f0d5f3;font-size:18px}
+.hero{padding:22px max(18px,calc((100% - 1060px)/2));background:linear-gradient(115deg,#292434,#583b59);border-bottom:2px solid #8b7194}
+h1{font-size:26px;margin:0;font-weight:700}h2{margin:0 0 12px;color:#f0d5f3;font-size:18px}
 .hero p{margin:3px 0 0;color:#d7c8d8}
-main{max-width:880px;padding:22px 16px 35px;margin:auto}
+/* The tab list beside the panels on a window that has the room. Without the script the list
+   stays hidden and the page is one column of every section, as it always was. */
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;max-width:1092px;margin:auto;padding:22px 16px 35px}
+.layout:has(> .tabs[hidden]){grid-template-columns:minmax(0,1fr);max-width:912px}
+main{min-width:0}
 section{padding:18px;margin:0 0 15px;background:#2d2c34;border:1px solid #514858;border-radius:6px;box-shadow:0 3px 12px #0003}
+.tabs{display:flex;flex-direction:column;gap:2px;position:sticky;top:16px;align-self:start}
+.tabs[hidden]{display:none}
+.tabs [role=tab]{display:block;width:100%;text-align:left;padding:8px 12px;background:transparent;border:1px solid transparent;border-radius:6px;color:#cfc8d8;font-size:14px}
+.tabs [role=tab]:hover{background:#2d2c34;border-color:#514858}
+.tabs [role=tab][aria-selected=true]{background:#3d3346;border-color:#8b7194;color:#fff}
+.tabs [role=tab]:focus-visible{outline:2px solid #c9a4d5;outline-offset:1px}
+.tab-panel[hidden]{display:none}
+/* The status line and the reload note are under whichever tab is open. */
+.page-foot{padding:4px 2px 0}
+.page-foot .hint{margin:0 0 8px}
+/* A field's name with its "?" on the same line, for the settings that are a field and not a
+   switch. */
+.field-head{display:flex;align-items:center;gap:8px;margin:12px 0 0;max-width:440px}
+/* A select or a text field as wide as the section reads as the most important thing on the
+   page; these are a choice of a few words. */
+section>select,section>input[type=text]{max-width:440px}
+.field-head label{flex:1 1 auto;margin:0}
+/* The deck editor module's switch is the section's first row; while it is off the rows under
+   it are hidden and one line says so. */
+.section-body[hidden],.section-off[hidden]{display:none}
+#deckEditorList{margin-top:4px;padding-top:4px;border-top:1px solid #4d4656}
+.section-off{margin:0;padding:8px 0 4px;font-size:13px;color:#bdb6c2}
+@media (max-width:760px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  .tabs{flex-direction:row;position:static;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .tabs [role=tab]{width:auto;white-space:nowrap;padding:6px 10px}
+}
 label{display:block;margin:9px 0;cursor:pointer}input{accent-color:#aa85b5}
 /* The visibility section: two columns, a table on the left and four short lines on the right,
    told apart by headings and space rather than by frames. Its own padding is a little wider
@@ -183,13 +214,25 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .feature-list{margin:0}
 /* 40px a line, and the line may wrap: a label is a sentence and a narrow window makes it two
    lines, which is better than a sentence clipped or a row that grows unevenly. */
-.feature-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:1px 0}
-/* The row's own layout — flex, centred, 11px between a box and its words — is the page's own
-   `label:has(> input[type=checkbox])` rule, which is what every switch on this page already
-   sits in and which beats this rule on specificity. Restating those three properties here would
-   be a rule that never applies, so only what this rule actually wins is written: the label takes
-   the free space, so the button lands on the common right edge. */
-.feature-main{flex:1 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}
+.feature-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 0}
+.feature-row+.feature-row,.feature-panel+.feature-row{border-top:1px solid #3d3846}
+/* The left side of a row: the name and its "?". The name is inline, so when a long name wraps
+   in a narrow window the "?" follows its last word instead of standing by the switch. */
+.feature-name{flex:0 1 auto;min-width:0}
+.feature-main{display:inline;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}
+.feature-name .feature-help{margin-left:8px;vertical-align:middle}
+/* Everything that acts on the feature sits on the right edge, in one order on every row: a
+   state or a permission, the switch, the arrow that opens the settings. The help belongs to
+   the name and sits beside it. */
+.feature-end{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:10px}
+/* A row with nothing to open keeps the arrow's place empty, so every switch on the page is in
+   one column. */
+.feature-end:not(:has(.feature-toggle))::after{content:"";flex:0 0 28px}
+/* CardTrader's name is two words in a half-width column with a state and a button beside it.
+   Squeezed, the name broke under itself; now the name keeps its line and the state and the
+   button go to the next one when the three do not fit. */
+#cardtraderRow{flex-wrap:wrap;margin-top:10px}
+#cardtraderMain{white-space:nowrap}
 /* The connection state, which is a fact about the feature rather than a control: it sits
    between the name and the button and never takes the room the name needs. */
 .feature-state{flex:0 0 auto;font-size:13px;color:#bdb6c2;white-space:nowrap}
@@ -200,6 +243,15 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
   border-radius:4px;cursor:pointer;font-size:13px;line-height:1;
 }
 .feature-toggle{padding:7px 10px}
+/* In a row the disclosure is an arrow, as in a settings expander: the word stays in the button
+   for a screen reader and is drawn as nothing; the arrow points down while the panel is shut
+   and up while it is open. A
+   CardTrader row without a token keeps its word, because "Подключить" is an action. */
+.feature-row .feature-toggle{position:relative;width:28px;height:28px;padding:0;border-color:transparent;font-size:0;color:transparent}
+.feature-row .feature-toggle::before{content:"";position:absolute;left:10px;top:8px;width:7px;height:7px;border:solid #cfc8d8;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.feature-row .feature-toggle[aria-expanded=true]::before{top:12px;transform:rotate(-135deg)}
+#cardtraderRow:has(.is-unconnected) .feature-toggle{width:auto;height:auto;padding:7px 10px;border-color:#6b6474;font-size:13px;color:#cfc8d8}
+#cardtraderRow:has(.is-unconnected) .feature-toggle::before{content:none}
 .feature-toggle:hover,.feature-help:hover,.feature-reset:hover,.feature-grant:hover{background:#3a3342;border-color:#88758d}
 .feature-help{width:22px;height:22px;padding:0;border-radius:50%;font-weight:600}
 .feature-reset{padding:7px 10px}
@@ -211,15 +263,17 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .feature-permission{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#ffd76a;white-space:nowrap}
 .feature-permission[hidden]{display:none}
 .feature-grant{padding:4px 8px;font-size:12px}
-/* The panel belongs to the row above it, so it is indented from it by a little more than the
-   box it sits under. `[hidden]` is written out because the page-wide `display` rules on the
+/* The panel belongs to the row above it: it sits on the card with no box or line of its own,
+   set in from the left under its row. `[hidden]` is written out because the page-wide `display` rules on the
    controls inside it would otherwise beat the browser's own hidden rule. */
-.feature-panel{margin:2px 0 12px 28px;display:block}
+.feature-panel{margin:0 0 10px;padding:0 37px 4px 18px;display:block}
 .feature-panel[hidden]{display:none}
 /* A label in a panel is a row like the ones in the list: a field name, or a box and its words.
    The gap is 11px to match the page's own label rule, which is what a label holding a checkbox
    actually gets — a rule that asked for 10 would be a number the browser never uses. */
-.feature-panel>label{display:flex;align-items:center;gap:11px;margin:12px 0 0;font-size:13px;color:#d7c8d8}
+.feature-panel>label{display:flex;align-items:center;gap:11px;margin:12px 0 0;font-size:13px;color:#e9e5ee}
+/* A switch in a panel is on the right too, like the one in the row above it. */
+.feature-panel>label:has(> input[type=checkbox]){flex-direction:row-reverse;justify-content:space-between;min-height:28px}
 /* A select in a panel is as wide as the longest option and no wider: a control stretched to
    the whole card reads as the most important thing in the section, and it is a detail. */
 .feature-panel select{width:auto;min-width:190px;max-width:260px;margin-top:4px}
@@ -229,17 +283,22 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .feature-actions .feature-reset{margin-left:auto}
 /* CardTrader with no token. The switch is not drawn at all — there is nothing for it to turn
    on — and the row is the name, the state and the button. */
-.feature-main.is-unconnected input{display:none}
+#cardtraderRow:has(.is-unconnected) input[type=checkbox]{display:none}
 /* A panel that belongs to a section rather than to a row, so it is not indented from a row it
    does not sit under. Diagnostics is the one. */
-.feature-panel-wide{margin-left:0}
-/* The "?" next to a section heading, and the picture it opens. The illustrations
+.feature-panel-wide{margin-top:10px}
+/* The eye next to a section heading, and the picture it opens. The eye is a mask over the text
+   colour; in forced colours that background would be painted over, so it takes the button
+   text colour there instead. The illustrations
    are a reference and not a banner: they open over the settings at a size the panel
    can actually be read at, and never scale up past the size they were drawn at. */
 .section-head{display:flex;align-items:center;gap:8px}
 .section-head h2{flex:1 1 auto;margin:0}
-.shot-button{flex:0 0 auto;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid #6b6474;background:#24252b;color:#cfc8d8;font:600 13px/1 system-ui,sans-serif;cursor:pointer}
-.shot-button:hover,.shot-button:focus-visible{background:#33313a;color:#fff;border-color:#9b93a8}
+.shot-button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:#c6a8d8;font-size:0;cursor:pointer}
+.shot-button::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--eye) center/contain no-repeat;mask:var(--eye) center/contain no-repeat}
+.shot-button{--eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.shot-button:hover,.shot-button:focus-visible{background:#3a3342;color:#fff}
+@media (forced-colors:active){.shot-button::before{forced-color-adjust:none;background:ButtonText}}
 /* The dialog scrolls. An illustration can be taller than the window — a card page's
    right column with a card that has printings in four dozen sets is several thousand
    pixels — and without this the image simply runs off the bottom of the dialog with no
@@ -279,4 +338,4 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .format-item.is-hidden{opacity:.48}
 .format-item .handle{color:#bba9c2;font-size:15px;line-height:1}.format-item label{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .format-item:focus-visible{outline:2px solid #c9a4d5}
-@media(max-width:520px){main{padding:12px 9px}section{padding:13px}.hero{padding:18px 15px}h1{font-size:23px}#formatList{gap:4px}.format-item{font-size:12px;padding:5px 3px}.token-row{flex-wrap:wrap}.token-row input{flex-basis:100%}}.deck-poll{border-color:#c9a4d5;background:#3a3044}.deck-poll h2{margin-top:0}.deck-poll-answers{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.deck-poll-answers button{font-weight:600}.deck-poll-note,.deck-poll-thanks{color:#d7c8d8;font-size:13px}.deck-poll-close{background:transparent;border-color:#6d5f72}.deck-poll [hidden]{display:none}
+@media(max-width:520px){.layout{padding:12px 9px}section{padding:13px}.hero{padding:18px 15px}h1{font-size:23px}#formatList{gap:4px}.format-item{font-size:12px;padding:5px 3px}.token-row{flex-wrap:wrap}.token-row input{flex-basis:100%}}

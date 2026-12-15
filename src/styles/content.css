@@ -55,6 +55,7 @@ td.stk-add-cell>.stk-add:not(.stk-selected)::after{width:10px;height:10px;backgr
 #stk-tags .stk-tags-table:first-child{margin-top:0}
 #stk-tags .stk-tags-table td a{overflow-wrap:anywhere}
 #stk-tags .stk-tags-table td a:hover{text-decoration:underline}
+#stk-tags .stk-tag-icon svg{width:16px;height:16px;vertical-align:middle}
 #stk-tags .stk-tag-icon.icon-upside-down svg{transform:scale(-1)}
 #stk-tags .stk-tag-icon.icon-flipped svg{transform:scale(-1,1)}
 #stk-tags .stk-tag-fallback{font-size:11px;opacity:.7;margin:6px 0}

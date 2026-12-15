@@ -85,22 +85,7 @@ function readContract() {
 // the answers with --host-resolver-rules, so one dead resolver does not blind the check.
 // Returns a rules string, or null if even the public servers cannot resolve (truly offline).
 async function fallbackResolverRules() {
-  const { Resolver } = require('node:dns').promises;
-  const publicServers = [['1.1.1.1', '1.0.0.1'], ['8.8.8.8', '8.8.4.4']];
-  const resolve = async host => {
-    for (const servers of publicServers) {
-      for (const method of ['resolve4', 'resolve6']) {   // A first, then AAAA for an IPv6-only path
-        try {
-          const r = new Resolver();
-          r.setServers(servers);
-          const ips = await r[method](host);
-          if (ips && ips.length) return ips[0];
-        } catch { /* try the next method, then the next server */ }
-      }
-    }
-    return null;
-  };
-  const toRule = (host, ip) => 'MAP ' + host + ' ' + (ip.includes(':') ? '[' + ip + ']' : ip);
+  const { resolvePublic: resolve, toRule } = require('./shots/dns-fallback.cjs');
   const hosts = [...new Set(PAGES.map(url => new URL(url).hostname))];
   const rules = [];
   let comIp = null;
