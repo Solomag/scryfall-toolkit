@@ -869,8 +869,11 @@ assert(/\.feature-row\{[^}]*min-height:40px/.test(css) && /\.feature-row\{[^}]*d
   'a feature row is 40px tall and lays its label and its buttons out on one line');
 assert(/\.feature-end\{[^}]*margin-left:auto/.test(css),
   'the switch and the arrow are pushed to the right edge, the same edge on every row');
-assert(!/\.feature-main\{[^}]*\bgap:/.test(css) && !/\.feature-main\{[^}]*\bdisplay:/.test(css),
-  'the name is a plain label, with no layout of its own to restate');
+assert(/\.feature-name\{[^}]*flex:0 1 auto/.test(css) && /\.feature-main\{display:inline;/.test(css),
+  'the name runs inline, so its "?" follows the last word when a long name wraps');
+assert((read('src/ui/options.html').match(/<span class="feature-name"><label class="feature-main"/g) || []).length ===
+  (read('src/ui/options.html').match(/class="feature-main"/g) || []).length,
+  'every row keeps its name and its "?" together on the left');
 assert(/\.feature-row \.feature-toggle\{[^}]*font-size:0/.test(css),
   'the disclosure in a row is an arrow, its word kept for a screen reader');
 assert(/\.feature-panel>label:has\(> input\[type=checkbox\]\)\{[^}]*flex-direction:row-reverse/.test(css),
@@ -1145,8 +1148,8 @@ function sectionOrderTest() {
   // entry in the page's own help table, and a name the table does not have disables the button
   // rather than opening an empty dialog. CardTrader's is in Visibility now, with the row it
   // explains, and the section-wide check below still counts it.
-  const helps = [...additional.matchAll(/data-help="([a-z]+)"/g)].map(match => match[1]);
-  assertEqual(helps, ['finishes', 'usage', 'salt'],
+  const helps = [...additional.matchAll(/data-help="([A-Za-z]+)"/g)].map(match => match[1]);
+  assertEqual(helps, ['finishes', 'cardSearchLinks', 'usage', 'salt'],
     'each feature that has more to say than its name carries a help button');
   // The one that used to be here and is not: the nicknames feature was cut, so its row and its
   // help went with it. A "?" whose feature is gone is a button that explains nothing.

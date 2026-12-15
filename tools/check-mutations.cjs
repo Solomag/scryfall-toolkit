@@ -420,16 +420,14 @@ const MUTATIONS = [
     expect: 'and the switch is hidden, not merely disabled'
   },
   {
-    // A feature row's label restating the layout the page's own label rule already gives it. The
-    // page rule is more specific, so the number here is one the browser never uses — a rule that
-    // reads as if it were doing something and is not, which is the class of mistake this file
-    // keeps finding.
-    name: 'the feature row restates a layout the page already gives it',
+    // A row's name drawn as a block. A long name that wraps then fills the width, and its "?"
+    // is left standing by the switch rather than after the last word.
+    name: 'the feature name is a block, so its help drifts to the switch',
     file: 'optionsCss',
     run: 'test-options',
-    find: '.feature-main{flex:0 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}',
-    replace: '.feature-main{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}',
-    expect: 'the name is a plain label, with no layout of its own to restate'
+    find: '.feature-main{display:inline;',
+    replace: '.feature-main{display:block;',
+    expect: 'the name runs inline'
   },
   {
     // The bug a reader reported, restored: the shop map read by its key instead of by its value.

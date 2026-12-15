@@ -216,12 +216,11 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
    lines, which is better than a sentence clipped or a row that grows unevenly. */
 .feature-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 0}
 .feature-row+.feature-row,.feature-panel+.feature-row{border-top:1px solid #3d3846}
-/* The row's own layout — flex, centred, 11px between a box and its words — is the page's own
-   `label:has(> input[type=checkbox])` rule, which is what every switch on this page already
-   sits in and which beats this rule on specificity. Restating those three properties here would
-   be a rule that never applies, so only what this rule actually wins is written: the label takes
-   the free space, so the button lands on the common right edge. */
-.feature-main{flex:0 1 auto;min-width:0;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}
+/* The left side of a row: the name and its "?". The name is inline, so when a long name wraps
+   in a narrow window the "?" follows its last word instead of standing by the switch. */
+.feature-name{flex:0 1 auto;min-width:0}
+.feature-main{display:inline;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}
+.feature-name .feature-help{margin-left:8px;vertical-align:middle}
 /* Everything that acts on the feature sits on the right edge, in one order on every row: a
    state or a permission, the switch, the arrow that opens the settings. The help belongs to
    the name and sits beside it. */

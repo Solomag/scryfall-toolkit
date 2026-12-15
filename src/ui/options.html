@@ -48,8 +48,7 @@
 <button type="button" class="shot-button" data-shot="tags" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
 <div class="feature-list">
 <div class="feature-row">
-<label class="feature-main" for="tags">Теги</label>
-<button type="button" class="feature-help" data-help="tags" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="tags">Теги</label><button type="button" class="feature-help" data-help="tags" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="tags"><button type="button" class="feature-toggle" id="tagsToggle" aria-expanded="false" aria-controls="tagKinds">Настроить</button></span>
 </div>
 <div class="feature-panel" id="tagKinds" role="group" aria-label="Какие теги показывать" hidden>
@@ -58,8 +57,7 @@
 <label><input type="checkbox" id="relationships"> Связанные карты</label>
 </div>
 <div class="feature-row">
-<label class="feature-main" for="taggerSearchLinks">Ссылка на Tagger поверх карт в результатах поиска</label>
-<button type="button" class="feature-help" data-help="taggerSearchLinks" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="taggerSearchLinks">Ссылка на Tagger поверх карт в результатах поиска</label><button type="button" class="feature-help" data-help="taggerSearchLinks" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="taggerSearchLinks"></span>
 </div>
 </div>
@@ -68,8 +66,7 @@
 <button type="button" class="shot-button" data-shot="cardclip" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
 <div class="feature-list">
 <div class="feature-row">
-<label class="feature-main" for="clipboard">Общий буфер карт</label>
-<button type="button" class="feature-help" data-help="clipboard" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="clipboard">Общий буфер карт</label><button type="button" class="feature-help" data-help="clipboard" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="clipboard"><button type="button" class="feature-toggle" id="clipboardToggle" aria-expanded="false" aria-controls="clipboardPanel">Настроить</button></span>
 </div>
 <div class="feature-panel" id="clipboardPanel" hidden>
@@ -91,18 +88,17 @@
 <div class="feature-list">
 
 <div class="feature-row">
-<label class="feature-main" for="finishBadges">Доступная отделка изданий</label>
-<button type="button" class="feature-help" data-help="finishes" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="finishBadges">Доступная отделка изданий</label><button type="button" class="feature-help" data-help="finishes" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="finishBadges"></span>
 </div>
 
 <div class="feature-row">
-<label class="feature-main" for="cardSearchLinks">Поиск по клику на тип и мановую стоимость</label>
+<span class="feature-name"><label class="feature-main" for="cardSearchLinks">Поиск по клику на тип и мановую стоимость</label><button type="button" class="feature-help" data-help="cardSearchLinks" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="cardSearchLinks"></span>
 </div>
 
 <div class="feature-row">
-<label class="feature-main" for="edhrecUsage">Популярность в Commander</label>
+<span class="feature-name"><label class="feature-main" for="edhrecUsage">Популярность в Commander</label><button type="button" class="feature-help" data-help="usage" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><span class="feature-permission" id="edhrecUsagePermission" hidden><span id="edhrecUsagePermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantEdhrecUsage">Предоставить</button></span><input type="checkbox" id="edhrecUsage"><button type="button" class="feature-toggle" id="edhrecUsageToggle" aria-expanded="false" aria-controls="edhrecUsagePanel">Настроить</button></span>
 </div>
 <div class="feature-panel" id="edhrecUsagePanel" hidden>
@@ -113,20 +109,18 @@
 <div class="salt-thresholds" id="usageCountThresholds"><label for="usageMediumDecks">Жёлтый: от <input type="number" id="usageMediumDecks" min="0" step="1000"> колод</label><label for="usageHighDecks">Красный: от <input type="number" id="usageHighDecks" min="1" step="1000"> колод</label></div>
 <div class="salt-thresholds" id="usagePercentThresholds" hidden><label for="usageMediumPercent">Жёлтый: более <input type="number" id="usageMediumPercent" min="0" max="100" step="0.1"> %</label><label for="usageHighPercent">Красный: от <input type="number" id="usageHighPercent" min="0.1" max="100" step="0.1"> %</label></div>
 <div class="feature-actions">
-<button type="button" class="feature-help" data-help="usage" aria-haspopup="dialog" title="Что это">?</button>
 <button type="button" class="feature-reset" id="resetUsage">Вернуть стандартные настройки</button>
 </div>
 </div>
 
 <div class="feature-row">
-<label class="feature-main" for="edhrecSalt">Salt Meter</label>
+<span class="feature-name"><label class="feature-main" for="edhrecSalt">Salt Meter</label><button type="button" class="feature-help" data-help="salt" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><span class="feature-permission" id="edhrecSaltPermission" hidden><span id="edhrecSaltPermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantEdhrecSalt">Предоставить</button></span><input type="checkbox" id="edhrecSalt"><button type="button" class="feature-toggle" id="edhrecSaltToggle" aria-expanded="false" aria-controls="edhrecSaltPanel">Настроить</button></span>
 </div>
 <div class="feature-panel" id="edhrecSaltPanel" hidden>
 <label><input type="checkbox" id="showSaltScale"> Показывать шкалу «/4»</label>
 <div class="salt-thresholds"><label for="saltMediumThreshold">Жёлтый: от <input type="number" id="saltMediumThreshold" min="0" max="4" step="0.1"></label><label for="saltHighThreshold">Красный: от <input type="number" id="saltHighThreshold" min="0" max="4" step="0.1"></label></div>
 <div class="feature-actions">
-<button type="button" class="feature-help" data-help="salt" aria-haspopup="dialog" title="Что это">?</button>
 <button type="button" class="feature-reset" id="resetSalt">Вернуть стандартные настройки</button>
 </div>
 </div>
@@ -144,18 +138,15 @@
 <section id="searchGroup"><div class="section-head"><h2>Поиск</h2></div>
 <div class="feature-list">
 <div class="feature-row">
-<label class="feature-main" for="searchAutocomplete">Подсказки синтаксиса в поиске Scryfall</label>
-<button type="button" class="feature-help" data-help="searchAutocomplete" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="searchAutocomplete">Подсказки синтаксиса в поиске Scryfall</label><button type="button" class="feature-help" data-help="searchAutocomplete" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="searchAutocomplete"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main" for="savedSearches">Сохранённые поиски</label>
-<button type="button" class="feature-help" data-help="savedSearches" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="savedSearches">Сохранённые поиски</label><button type="button" class="feature-help" data-help="savedSearches" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="savedSearches"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main" for="queryBuilder">Конструктор запроса</label>
-<button type="button" class="feature-help" data-help="queryBuilder" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="queryBuilder">Конструктор запроса</label><button type="button" class="feature-help" data-help="queryBuilder" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="queryBuilder"></span>
 </div>
 </div>
@@ -226,7 +217,7 @@
      column to the prints table, and it sits here rather than with the price groups so that the
      store links are one place. -->
 <div class="feature-row" id="cardtraderRow">
-<label class="feature-main" id="cardtraderMain" for="cardtraderPrices">Предложения CardTrader</label>
+<span class="feature-name"><label class="feature-main" id="cardtraderMain" for="cardtraderPrices">Предложения CardTrader</label><button type="button" class="feature-help" data-help="cardtrader" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><span class="feature-permission" id="cardtraderPermission" hidden><span id="cardtraderPermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantCardtrader">Предоставить</button></span><span class="feature-state" id="tokenStatus">Не подключено</span><input type="checkbox" id="cardtraderPrices"><button type="button" class="feature-toggle" id="cardtraderToggle" aria-expanded="false" aria-controls="cardtraderPanel">Подключить</button></span>
 </div>
 <div class="feature-panel" id="cardtraderPanel" hidden>
@@ -235,9 +226,6 @@
 <div class="feature-actions" id="cardtraderTokenActions" hidden>
 <button type="button" id="replaceToken">Заменить токен</button>
 <button type="button" id="removeToken">Удалить токен</button>
-</div>
-<div class="feature-actions">
-<button type="button" class="feature-help" data-help="cardtrader" aria-haspopup="dialog" title="Что это">?</button>
 </div>
 </div>
 </div>
@@ -248,7 +236,7 @@
 <section id="legalityGroup"><div class="section-head"><h2>Легальность</h2>
 <button type="button" class="shot-button" data-shot="legality" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
 <div class="feature-row">
-<label class="feature-main" for="legalities">Дополнительные форматы</label>
+<span class="feature-name"><label class="feature-main" for="legalities">Дополнительные форматы</label><button type="button" class="feature-help" data-help="legalities" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="legalities"></span>
 </div>
 <fieldset><legend>Форматы: показывать и порядок</legend>
@@ -268,28 +256,23 @@
      changes nothing. -->
 <div class="feature-list">
 <div class="feature-row">
-<label class="feature-main" for="deckNoPrices">Режим без цен в меню колоды</label>
-<button type="button" class="feature-help" data-help="deckNoPrices" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="deckNoPrices">Режим без цен в меню колоды</label><button type="button" class="feature-help" data-help="deckNoPrices" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="deckNoPrices"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main" for="setTokens">Показывать создаваемые картами токены</label>
-<button type="button" class="feature-help" data-help="deckTokens" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="setTokens">Показывать создаваемые картами токены</label><button type="button" class="feature-help" data-help="deckTokens" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="setTokens"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main" for="stackedDeckCards">Отображать карты стопками</label>
-<button type="button" class="feature-help" data-help="stackedDeckCards" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="stackedDeckCards">Отображать карты стопками</label><button type="button" class="feature-help" data-help="stackedDeckCards" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="stackedDeckCards"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main" for="deckLegality">Проверять допустимость карт в Commander</label>
-<button type="button" class="feature-help" data-help="deckLegality" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="deckLegality">Проверять допустимость карт в Commander</label><button type="button" class="feature-help" data-help="deckLegality" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="deckLegality"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main" for="deckTagSummary">Сводка тегов колоды</label>
-<button type="button" class="feature-help" data-help="deckTagSummary" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="deckTagSummary">Сводка тегов колоды</label><button type="button" class="feature-help" data-help="deckTagSummary" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="deckTagSummary"></span>
 </div>
 <div class="feature-panel" id="deckTagListPanel">
@@ -309,8 +292,7 @@
 <section id="deckEditorGroup"><h2>Редактор колод</h2>
 <div class="feature-list">
 <div class="feature-row">
-<label class="feature-main" for="deckEditorTools">Инструменты редактора колод</label>
-<button type="button" class="feature-help" data-help="deckEditorTools" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="deckEditorTools">Инструменты редактора колод</label><button type="button" class="feature-help" data-help="deckEditorTools" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="deckEditorTools"></span>
 </div>
 </div>
@@ -322,18 +304,15 @@
      page never asks on its own. A limited mode is the case where only part of the access is
      missing, and it says so rather than reading as a broken feature. -->
 <div class="feature-row">
-<label class="feature-main" for="edhrecSuggestions">Рекомендации EDHREC в редакторе колод</label>
-<button type="button" class="feature-help" data-help="edhrecSuggestions" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="edhrecSuggestions">Рекомендации EDHREC в редакторе колод</label><button type="button" class="feature-help" data-help="edhrecSuggestions" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><span class="feature-permission" id="edhrecSuggestPermission" hidden><span id="edhrecPermissionText">Требуется разрешение</span> <button type="button" class="feature-grant" id="grantEdhrecSuggest">Предоставить</button></span><input type="checkbox" id="edhrecSuggestions"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main" for="deckSearch">Поиск карт в редакторе</label>
-<button type="button" class="feature-help" data-help="deckSearch" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="deckSearch">Поиск карт в редакторе</label><button type="button" class="feature-help" data-help="deckSearch" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="deckSearch"></span>
 </div>
 <div class="feature-row">
-<label class="feature-main" for="deckCleanUpImprover">Улучшенная уборка колоды</label>
-<button type="button" class="feature-help" data-help="deckCleanUp" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="deckCleanUpImprover">Улучшенная уборка колоды</label><button type="button" class="feature-help" data-help="deckCleanUp" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="deckCleanUpImprover"><button type="button" class="feature-toggle" id="deckCleanUpToggle" aria-expanded="false" aria-controls="deckCleanUpPanel">Настроить</button></span>
 </div>
 <div class="feature-panel" id="deckCleanUpPanel" hidden>
@@ -358,8 +337,7 @@
 <div class="tab-panel" id="tab-collection" role="tabpanel" aria-labelledby="tabbtn-collection">
 <section id="collectionGroup"><h2>Коллекция</h2>
 <div class="feature-row">
-<label class="feature-main" for="showOwned">Показывать, сколько у вас копий</label>
-<button type="button" class="feature-help" data-help="showOwned" aria-haspopup="dialog" title="Что это">?</button>
+<span class="feature-name"><label class="feature-main" for="showOwned">Показывать, сколько у вас копий</label><button type="button" class="feature-help" data-help="showOwned" aria-haspopup="dialog" title="Что это">?</button></span>
 <span class="feature-end"><input type="checkbox" id="showOwned"></span>
 </div>
 <label for="collectionFile">Файл CSV</label>
