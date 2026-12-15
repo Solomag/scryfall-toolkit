@@ -875,8 +875,8 @@ assert(/\.feature-row \.feature-toggle\{[^}]*font-size:0/.test(css),
   'the disclosure in a row is an arrow, its word kept for a screen reader');
 assert(/\.feature-panel>label:has\(> input\[type=checkbox\]\)\{[^}]*flex-direction:row-reverse/.test(css),
   'a switch inside a panel is on the right too');
-assert(/\.feature-panel\{[^}]*border-left:2px solid/.test(css) && !/\.feature-panel\{[^}]*background/.test(css),
-  'a panel hangs under its row on the card itself, marked by a line on its left, not a box of another colour');
+assert(/\.feature-panel\{[^}]*padding:[^;}]*18px/.test(css) && !/\.feature-panel\{[^}]*border/.test(css) && !/\.feature-panel\{[^}]*background/.test(css),
+  'a panel hangs under its row on the card itself, set in from the left, with no box or line around it');
 assert(/\.feature-panel\[hidden\]\{display:none\}/.test(css),
   'and hidden really hides it: the page sets `display` on the controls inside, which would beat ' +
   'the browser\'s own rule for the hidden attribute');

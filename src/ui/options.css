@@ -266,7 +266,7 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 /* The panel belongs to the row above it, so it is indented from it by a little more than the
    box it sits under. `[hidden]` is written out because the page-wide `display` rules on the
    controls inside it would otherwise beat the browser's own hidden rule. */
-.feature-panel{margin:0 0 10px 2px;padding:0 37px 4px 14px;display:block;border-left:2px solid #5a4f63}
+.feature-panel{margin:0 0 10px;padding:0 37px 4px 18px;display:block}
 .feature-panel[hidden]{display:none}
 /* A label in a panel is a row like the ones in the list: a field name, or a box and its words.
    The gap is 11px to match the page's own label rule, which is what a label holding a checkbox
@@ -292,8 +292,8 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
    can actually be read at, and never scale up past the size they were drawn at. */
 .section-head{display:flex;align-items:center;gap:8px}
 .section-head h2{flex:1 1 auto;margin:0}
-.shot-button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:0;border-radius:4px;background:none;color:#c6a8d8;font:13px/1 system-ui,sans-serif;cursor:pointer}
-.shot-button::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--eye) center/contain no-repeat;mask:var(--eye) center/contain no-repeat}
+.shot-button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:#c6a8d8;font-size:0;cursor:pointer}
+.shot-button::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--eye) center/contain no-repeat;mask:var(--eye) center/contain no-repeat}
 .shot-button{--eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 .shot-button:hover,.shot-button:focus-visible{background:#3a3342;color:#fff}
 /* The dialog scrolls. An illustration can be taller than the window — a card page's
