@@ -214,8 +214,8 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 .feature-list{margin:0}
 /* 40px a line, and the line may wrap: a label is a sentence and a narrow window makes it two
    lines, which is better than a sentence clipped or a row that grows unevenly. */
-.feature-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 0;border-top:1px solid #3d3846}
-.feature-list>.feature-row:first-child{border-top:0}
+.feature-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 0}
+.feature-row+.feature-row,.feature-panel+.feature-row{border-top:1px solid #3d3846}
 /* The row's own layout — flex, centred, 11px between a box and its words — is the page's own
    `label:has(> input[type=checkbox])` rule, which is what every switch on this page already
    sits in and which beats this rule on specificity. Restating those three properties here would
