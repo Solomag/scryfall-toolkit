@@ -8,14 +8,19 @@
  * Third-party data, images and code in this project keep their own licence and
  * are described in THIRD_PARTY_NOTICES.md. The MPL does not cover them.
  */
+/* The palette. The page follows the Scryfall theme setting: options.js puts data-theme="light" on the
+   root when the setting is light, or auto while the system is light. Every colour below is a
+   variable so the light palette is one block rather than a second copy of the rules. */
+:root{--knob-off:#c8c1d0;--knob-on:#fff;--c191820:#191820;--c1d1d23:#1d1d23;--c211f28:#211f28;--c232229:#232229;--c24242a:#24242a;--c24252b:#24252b;--c292434:#292434;--c2d2c34:#2d2c34;--c3a3342:#3a3342;--c3a3644:#3a3644;--c3b3642:#3b3642;--c3d3346:#3d3346;--c3d3846:#3d3846;--c473b50:#473b50;--c484250:#484250;--c4d4656:#4d4656;--c514858:#514858;--c55505e:#55505e;--c583b59:#583b59;--c58525e:#58525e;--c5d4b68:#5d4b68;--c655968:#655968;--c6a6070:#6a6070;--c6b6474:#6b6474;--c7b5c8c:#7b5c8c;--c88758d:#88758d;--c8b7194:#8b7194;--ca49fb0:#a49fb0;--ca98cbb:#a98cbb;--caa85b5:#aa85b5;--cabdfb7:#abdfb7;--cb9b2c4:#b9b2c4;--cbba9c2:#bba9c2;--cbdb6c2:#bdb6c2;--cbfb3c5:#bfb3c5;--cc6a8d8:#c6a8d8;--cc8c1d0:#c8c1d0;--cc9a4d5:#c9a4d5;--ccfc8d8:#cfc8d8;--cd7c8d8:#d7c8d8;--ce4c7ea:#e4c7ea;--ce8e4ee:#e8e4ee;--ce9e5ee:#e9e5ee;--cf0d5f3:#f0d5f3;--cf1e8f3:#f1e8f3;--cffd76a:#ffd76a;--cffffff:#ffffff;}
+html[data-theme="light"]{color-scheme:light;--knob-off:#ffffff;--knob-on:#ffffff;--c191820:#d7d6e0;--c1d1d23:#d4d4db;--c211f28:#ece8f1;--c232229:#cfced6;--c24242a:#cdcdd4;--c24252b:#ccced5;--c292434:#c9c3d6;--c2d2c34:#ffffff;--c3a3342:#beb7c7;--c3a3644:#b9b5c4;--c3b3642:#bdb7c4;--c3d3346:#beb3c7;--c3d3846:#b9b3c2;--c473b50:#b6aac0;--c484250:#b1aab9;--c4d4656:#aca5b5;--c514858:#aca3b4;--c55505e:#a39dac;--c583b59:#c0a1c1;--c58525e:#a49eaa;--c5d4b68:#a693b1;--c655968:#a194a4;--c6a6070:#978d9d;--c6b6474:#90899a;--c7b5c8c:#9172a2;--c88758d:#85728a;--c8b7194:#856b8e;--ca49fb0:#544f60;--ca98cbb:#614473;--caa85b5:#6f4a7a;--cabdfb7:#20542c;--cb9b2c4:#423b4d;--cbba9c2:#4f3d56;--cbdb6c2:#443d49;--cbfb3c5:#463a4c;--cc6a8d8:#452757;--cc8c1d0:#362f3e;--cc9a4d5:#4f2a5b;--ccfc8d8:#2e2737;--cd7c8d8:#362737;--ce4c7ea:#321538;--ce8e4ee:#15111b;--ce9e5ee:#15111a;--cf0d5f3:#270c2a;--cf1e8f3:#150c17;--cffd76a:#956d00;--cffffff:#000000;}
 *{box-sizing:border-box}
-body{font:14px/1.5 system-ui,sans-serif;margin:0;min-width:340px;background:#211f28;color:#e9e5ee}
-.hero{padding:22px max(18px,calc((100% - 1060px)/2));background:linear-gradient(115deg,#292434,#583b59);border-bottom:2px solid #8b7194}
-h1{font-size:26px;margin:0;font-weight:700}h2{margin:0 0 12px;color:#f0d5f3;font-size:18px}
-.hero p{margin:3px 0 0;color:#d7c8d8}
+body{font:14px/1.5 system-ui,sans-serif;margin:0;min-width:340px;background:var(--c211f28);color:var(--ce9e5ee)}
+.hero{padding:22px max(18px,calc((100% - 1060px)/2));background:linear-gradient(115deg,var(--c292434),var(--c583b59));border-bottom:2px solid var(--c8b7194)}
+h1{font-size:26px;margin:0;font-weight:700}h2{margin:0 0 12px;color:var(--cf0d5f3);font-size:18px}
+.hero p{margin:3px 0 0;color:var(--cd7c8d8)}
 .hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
 .hero-tools{display:flex;flex-wrap:wrap;gap:10px 16px}
-.hero-field{display:flex;flex-direction:column;gap:3px;margin:0;font-size:13px;color:#d7c8d8;cursor:default}
+.hero-field{display:flex;flex-direction:column;gap:3px;margin:0;font-size:13px;color:var(--cd7c8d8);cursor:default}
 .hero-field select{max-width:220px}
 .hero-field .field-head{margin:0}
 /* The tab list beside the panels on a window that has the room. Without the script the list
@@ -23,13 +28,13 @@ h1{font-size:26px;margin:0;font-weight:700}h2{margin:0 0 12px;color:#f0d5f3;font
 .layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;max-width:1092px;margin:auto;padding:22px 16px 35px}
 .layout:has(> .tabs[hidden]){grid-template-columns:minmax(0,1fr);max-width:912px}
 main{min-width:0}
-section{padding:18px;margin:0 0 15px;background:#2d2c34;border:1px solid #514858;border-radius:6px;box-shadow:0 3px 12px #0003}
+section{padding:18px;margin:0 0 15px;background:var(--c2d2c34);border:1px solid var(--c514858);border-radius:6px;box-shadow:0 3px 12px #0003}
 .tabs{display:flex;flex-direction:column;gap:2px;position:sticky;top:16px;align-self:start}
 .tabs[hidden]{display:none}
-.tabs [role=tab]{display:block;width:100%;text-align:left;padding:8px 12px;background:transparent;border:1px solid transparent;border-radius:6px;color:#cfc8d8;font-size:14px}
-.tabs [role=tab]:hover{background:#2d2c34;border-color:#514858}
-.tabs [role=tab][aria-selected=true]{background:#3d3346;border-color:#8b7194;color:#fff}
-.tabs [role=tab]:focus-visible{outline:2px solid #c9a4d5;outline-offset:1px}
+.tabs [role=tab]{display:block;width:100%;text-align:left;padding:8px 12px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--ccfc8d8);font-size:14px}
+.tabs [role=tab]:hover{background:var(--c2d2c34);border-color:var(--c514858)}
+.tabs [role=tab][aria-selected=true]{background:var(--c3d3346);border-color:var(--c8b7194);color:var(--cffffff)}
+.tabs [role=tab]:focus-visible{outline:2px solid var(--cc9a4d5);outline-offset:1px}
 .tab-panel[hidden]{display:none}
 /* The status line and the reload note are under whichever tab is open. */
 .page-foot{padding:4px 2px 0}
@@ -44,14 +49,14 @@ section>select,section>input[type=text]{max-width:440px}
 /* The deck editor module's switch is the section's first row; while it is off the rows under
    it are hidden and one line says so. */
 .section-body[hidden],.section-off[hidden]{display:none}
-#deckEditorList{margin-top:4px;padding-top:4px;border-top:1px solid #4d4656}
-.section-off{margin:0;padding:8px 0 4px;font-size:13px;color:#bdb6c2}
+#deckEditorList{margin-top:4px;padding-top:4px;border-top:1px solid var(--c4d4656)}
+.section-off{margin:0;padding:8px 0 4px;font-size:13px;color:var(--cbdb6c2)}
 @media (max-width:760px){
   .layout{grid-template-columns:minmax(0,1fr);gap:12px}
   .tabs{flex-direction:row;position:static;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
   .tabs [role=tab]{width:auto;white-space:nowrap;padding:6px 10px}
 }
-label{display:block;margin:9px 0;cursor:pointer}input{accent-color:#aa85b5}
+label{display:block;margin:9px 0;cursor:pointer}input{accent-color:var(--caa85b5)}
 /* The visibility section: two columns, a table on the left and four short lines on the right,
    told apart by headings and space rather than by frames. Its own padding is a little wider
    than a section's, because a table against an 18px edge looks like it is falling out of the
@@ -62,10 +67,10 @@ label{display:block;margin:9px 0;cursor:pointer}input{accent-color:#aa85b5}
    frames rather than at what is in them. So the boxes go here and the structure is a heading,
    a little space, and the next heading.
 
-   The colours and the type are the section's own: #e4c7ea is the colour this page already used
+   The colours and the type are the section's own: var(--ce4c7ea) is the colour this page already used
    for a sub-heading, and everything else is inherited. */
 #visibilityGroup{padding:24px}
-#visibilityGroup h3{margin:0 0 12px;font-size:15px;font-weight:600;color:#e4c7ea}
+#visibilityGroup h3{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--ce4c7ea)}
 /* The left column is a little wider than the right, because it holds a table and the right
    holds four short lines. `minmax(0, …)` and not a bare `1.15fr`: a grid track's automatic
    minimum is its content, so without the zero the table's natural width would push the grid
@@ -89,13 +94,13 @@ label{display:block;margin:9px 0;cursor:pointer}input{accent-color:#aa85b5}
    `scope="row"` is on the name in the markup so a screen reader announces it with each box in
    that row rather than leaving the reader to count columns. */
 .platform-table th[scope=row]{
-  text-align:left;padding:0 14px 0 0;color:#e9e5ee;font-size:14px;white-space:nowrap;
+  text-align:left;padding:0 14px 0 0;color:var(--ce9e5ee);font-size:14px;white-space:nowrap;
 }
 /* 40px a row, with no padding of its own above or below it: the row is the row, and an 18px box
    is comfortable to press because the label around it fills the whole cell. */
 .platform-table tbody tr{height:40px}
 .platform-table thead th{
-  padding:0 8px 6px;font-size:12px;font-weight:600;color:#bdb6c2;vertical-align:bottom;
+  padding:0 8px 6px;font-size:12px;font-weight:600;color:var(--cbdb6c2);vertical-align:bottom;
 }
 /* The name column is left-aligned in its heading as well as in its rows, so the word sits over
    the names it names rather than over the middle of them. */
@@ -104,7 +109,7 @@ label{display:block;margin:9px 0;cursor:pointer}input{accent-color:#aa85b5}
    box are what the reader uses to read the row and turn it back on, and a control that has
    faded is a control that has stopped being one. Only the name goes a shade quieter, and only
    the three places the switch governs go quiet at all. */
-.platform-table tbody tr.is-off th[scope=row]{color:#b9b2c4}
+.platform-table tbody tr.is-off th[scope=row]{color:var(--cb9b2c4)}
 /* The cell is the hit area, not the box. A label that fills its cell turns an 18px target into
    a 40px one without moving anything, which is why the box is a child of the label rather than
    beside it.
@@ -118,7 +123,7 @@ label{display:block;margin:9px 0;cursor:pointer}input{accent-color:#aa85b5}
    the wide grey gap the group used to have between a label and its own boxes. */
 .pair-group{margin:0 0 16px}
 .pair-group:last-child{margin-bottom:0}
-.pair-caption{margin:0 0 8px;font-size:14px;color:#e9e5ee}
+.pair-caption{margin:0 0 8px;font-size:14px;color:var(--ce9e5ee)}
 .pair-items{display:flex;flex-wrap:wrap;gap:8px 18px}
 .pair-item{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer}
 /* The general switch over the shop block, above the shops it governs and inside their group. */
@@ -144,7 +149,7 @@ label{display:block;margin:9px 0;cursor:pointer}input{accent-color:#aa85b5}
    would come down to where this block happens to sit in the file. */
 input[type=checkbox].stk-check{
   appearance:none;-webkit-appearance:none;position:relative;flex:0 0 auto;
-  width:18px;height:18px;margin:0;padding:0;border:1px solid #6a6070;border-radius:4px;
+  width:18px;height:18px;margin:0;padding:0;border:1px solid var(--c6a6070);border-radius:4px;
   background-color:transparent;background-image:none;background-repeat:no-repeat;
   cursor:pointer;transition:background-color .15s,border-color .15s;
 }
@@ -152,26 +157,26 @@ input[type=checkbox].stk-check{
    pseudo-element — a pseudo-element on a form control is computed but never painted, which is
    why the switch above draws its knob as a background instead. */
 input[type=checkbox].stk-check:checked{
-  background-color:#7b5c8c;background-image:none;border-color:#a98cbb;
+  background-color:var(--c7b5c8c);background-image:none;border-color:var(--ca98cbb);
 }
 input[type=checkbox].stk-check:checked::after{
   content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;
-  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(43deg);
+  border:solid var(--cffffff);border-width:0 2px 2px 0;transform:rotate(43deg);
 }
 /* Focus is never removed. A twelve-box table is exactly where a keyboard user needs to see
    which box they are on, and the outline is the only thing that says it. */
-input[type=checkbox].stk-check:focus-visible{outline:2px solid #c9a4d5;outline-offset:2px}
+input[type=checkbox].stk-check:focus-visible{outline:2px solid var(--cc9a4d5);outline-offset:2px}
 /* The three places of a platform that is switched off, and the shop boxes under a hidden store
    block. They keep a border and a recessed fill and they do not fade to nothing — a control that
    has faded reads as a rendering fault rather than as a state — but the difference from a box
    that is merely unticked has to be *visible*, because that difference is the whole message: a
-   grey that is two shades off the card is a grey nobody notices. So the border goes to #3b3642
-   and the fill to #232229, against an unticked box's #6a6070 on the card's own colour. */
+   grey that is two shades off the card is a grey nobody notices. So the border goes to var(--c3b3642)
+   and the fill to var(--c232229), against an unticked box's var(--c6a6070) on the card's own colour. */
 #visibilityGroup input[type=checkbox].stk-check:disabled,
 #visibilityGroup .pair-item input[type=checkbox].stk-check:disabled,
 #visibilityGroup .feature-row input[type=checkbox].stk-check:disabled,
 #deckbuilderGroup input[type=checkbox].stk-check:disabled{
-  background-color:#232229;border-color:#3b3642;opacity:1;cursor:default;
+  background-color:var(--c232229);border-color:var(--c3b3642);opacity:1;cursor:default;
 }
 /* And the words beside them go quieter with them, which is the page's own rule for a label
    around a disabled switch — except in the platforms table, where the name and the platform's
@@ -197,17 +202,17 @@ input[type=checkbox].stk-check:focus-visible{outline:2px solid #c9a4d5;outline-o
    knob is a background of the input itself — a pseudo-element on a form control
    is computed but never painted. */
 label:has(> input[type=checkbox]){display:flex;align-items:center;gap:11px}
-input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:0 0 auto;width:40px;height:22px;margin:0;border:1px solid #6a6070;border-radius:12px;background-color:#484250;background-image:radial-gradient(circle 8px at 9px 50%,#c8c1d0 99%,transparent);background-repeat:no-repeat;cursor:pointer;transition:background-color .15s,border-color .15s}
-input[type=checkbox]:checked{background-color:#7b5c8c;border-color:#a98cbb;background-image:radial-gradient(circle 8px at 29px 50%,#fff 99%,transparent)}
-input[type=checkbox]:focus-visible{outline:2px solid #c9a4d5;outline-offset:2px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:0 0 auto;width:40px;height:22px;margin:0;border:1px solid var(--c6a6070);border-radius:12px;background-color:var(--c484250);background-image:radial-gradient(circle 8px at 9px 50%,var(--knob-off) 99%,transparent);background-repeat:no-repeat;cursor:pointer;transition:background-color .15s,border-color .15s}
+input[type=checkbox]:checked{background-color:var(--c7b5c8c);border-color:var(--ca98cbb);background-image:radial-gradient(circle 8px at 29px 50%,var(--knob-on) 99%,transparent)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--cc9a4d5);outline-offset:2px}
 input[type=checkbox]:disabled{opacity:.4;cursor:default}
 label:has(> input[type=checkbox]:disabled){cursor:default;opacity:.55}
 fieldset:disabled{opacity:.55}
-fieldset{border:1px solid #655968;border-radius:5px;margin:16px 0 4px;padding:7px 12px 12px}legend{padding:0 6px;color:#e4c7ea}
-select,input[type=password],input[type=text]{width:100%;padding:8px;margin-top:4px;color:#e9e5ee;background:#24242a;border:1px solid #6a6070;border-radius:4px}
-.salt-thresholds{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.salt-thresholds label{display:flex;align-items:center;gap:8px}.salt-thresholds input{width:72px;padding:5px;color:#e9e5ee;background:#24242a;border:1px solid #6a6070;border-radius:4px}
+fieldset{border:1px solid var(--c655968);border-radius:5px;margin:16px 0 4px;padding:7px 12px 12px}legend{padding:0 6px;color:var(--ce4c7ea)}
+select,input[type=password],input[type=text]{width:100%;padding:8px;margin-top:4px;color:var(--ce9e5ee);background:var(--c24242a);border:1px solid var(--c6a6070);border-radius:4px}
+.salt-thresholds{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.salt-thresholds label{display:flex;align-items:center;gap:8px}.salt-thresholds input{width:72px;padding:5px;color:var(--ce9e5ee);background:var(--c24242a);border:1px solid var(--c6a6070);border-radius:4px}
 .salt-thresholds[hidden]{display:none}
-button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4px;cursor:pointer;padding:7px 10px}button:hover{background:#5d4b68}
+button{background:var(--c473b50);color:var(--cf1e8f3);border:1px solid var(--c88758d);border-radius:4px;cursor:pointer;padding:7px 10px}button:hover{background:var(--c5d4b68)}
 .token-row{display:flex;gap:6px;align-items:center}.token-row input{min-width:0;flex:1}.token-row button{white-space:nowrap}.token-row[hidden]{display:none}
 /* Additional info: a list of features, one line each, and each feature's settings behind its
    own button.
@@ -220,11 +225,11 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 /* 40px a line, and the line may wrap: a label is a sentence and a narrow window makes it two
    lines, which is better than a sentence clipped or a row that grows unevenly. */
 .feature-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 0}
-.feature-row+.feature-row,.feature-panel+.feature-row{border-top:1px solid #3d3846}
+.feature-row+.feature-row,.feature-panel+.feature-row{border-top:1px solid var(--c3d3846)}
 /* The left side of a row: the name and its "?". The name is inline, so when a long name wraps
    in a narrow window the "?" follows its last word instead of standing by the switch. */
 .feature-name{flex:0 1 auto;min-width:0}
-.feature-main{display:inline;margin:0;font-size:14px;color:#e9e5ee;cursor:pointer}
+.feature-main{display:inline;margin:0;font-size:14px;color:var(--ce9e5ee);cursor:pointer}
 .feature-name .feature-help{margin-left:8px;vertical-align:middle}
 /* Everything that acts on the feature sits on the right edge, in one order on every row: a
    state or a permission, the switch, the arrow that opens the settings. The help belongs to
@@ -240,11 +245,11 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 #cardtraderMain{white-space:nowrap}
 /* The connection state, which is a fact about the feature rather than a control: it sits
    between the name and the button and never takes the room the name needs. */
-.feature-state{flex:0 0 auto;font-size:13px;color:#bdb6c2;white-space:nowrap}
+.feature-state{flex:0 0 auto;font-size:13px;color:var(--cbdb6c2);white-space:nowrap}
 /* Secondary by construction: outlined, on the card's own colour, and never the loudest thing
    in the row. The switch beside it is the decision; this is a way to look inside. */
 .feature-toggle,.feature-help,.feature-reset,.feature-grant{
-  flex:0 0 auto;background:transparent;border:1px solid #6b6474;color:#cfc8d8;
+  flex:0 0 auto;background:transparent;border:1px solid var(--c6b6474);color:var(--ccfc8d8);
   border-radius:4px;cursor:pointer;font-size:13px;line-height:1;
 }
 .feature-toggle{padding:7px 10px}
@@ -253,11 +258,11 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
    and up while it is open. A
    CardTrader row without a token keeps its word, because "Подключить" is an action. */
 .feature-row .feature-toggle{position:relative;width:28px;height:28px;padding:0;border-color:transparent;font-size:0;color:transparent}
-.feature-row .feature-toggle::before{content:"";position:absolute;left:10px;top:8px;width:7px;height:7px;border:solid #cfc8d8;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.feature-row .feature-toggle::before{content:"";position:absolute;left:10px;top:8px;width:7px;height:7px;border:solid var(--ccfc8d8);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
 .feature-row .feature-toggle[aria-expanded=true]::before{top:12px;transform:rotate(-135deg)}
-#cardtraderRow:has(.is-unconnected) .feature-toggle{width:auto;height:auto;padding:7px 10px;border-color:#6b6474;font-size:13px;color:#cfc8d8}
+#cardtraderRow:has(.is-unconnected) .feature-toggle{width:auto;height:auto;padding:7px 10px;border-color:var(--c6b6474);font-size:13px;color:var(--ccfc8d8)}
 #cardtraderRow:has(.is-unconnected) .feature-toggle::before{content:none}
-.feature-toggle:hover,.feature-help:hover,.feature-reset:hover,.feature-grant:hover{background:#3a3342;border-color:#88758d}
+.feature-toggle:hover,.feature-help:hover,.feature-reset:hover,.feature-grant:hover{background:var(--c3a3342);border-color:var(--c88758d)}
 .feature-help{width:22px;height:22px;padding:0;border-radius:50%;font-weight:600}
 .feature-reset{padding:7px 10px}
 /* The permission chip on a feature that is on without the host access it needs. It is a fact
@@ -265,7 +270,7 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
    actually missing — a warning left standing after the access is granted would be a warning a
    reader learns to ignore. The button in it is the only thing on this page that asks for a
    host, and it asks from a click, because the browser refuses anything else. */
-.feature-permission{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#ffd76a;white-space:nowrap}
+.feature-permission{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--cffd76a);white-space:nowrap}
 .feature-permission[hidden]{display:none}
 .feature-grant{padding:4px 8px;font-size:12px}
 /* The panel belongs to the row above it: it sits on the card with no box or line of its own,
@@ -276,7 +281,7 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
 /* A label in a panel is a row like the ones in the list: a field name, or a box and its words.
    The gap is 11px to match the page's own label rule, which is what a label holding a checkbox
    actually gets — a rule that asked for 10 would be a number the browser never uses. */
-.feature-panel>label{display:flex;align-items:center;gap:11px;margin:12px 0 0;font-size:13px;color:#e9e5ee}
+.feature-panel>label{display:flex;align-items:center;gap:11px;margin:12px 0 0;font-size:13px;color:var(--ce9e5ee)}
 /* A switch in a panel is on the right too, like the one in the row above it. */
 .feature-panel>label:has(> input[type=checkbox]){flex-direction:row-reverse;justify-content:space-between;min-height:28px}
 /* A select in a panel is as wide as the longest option and no wider: a control stretched to
@@ -299,48 +304,48 @@ button{background:#473b50;color:#f1e8f3;border:1px solid #88758d;border-radius:4
    can actually be read at, and never scale up past the size they were drawn at. */
 .section-head{display:flex;align-items:center;gap:8px}
 .section-head h2{flex:1 1 auto;margin:0}
-.shot-button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:#c6a8d8;font-size:0;cursor:pointer}
+.shot-button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--cc6a8d8);font-size:0;cursor:pointer}
 .shot-button::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--eye) center/contain no-repeat;mask:var(--eye) center/contain no-repeat}
 .shot-button{--eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
-.shot-button:hover,.shot-button:focus-visible{background:#3a3342;color:#fff}
+.shot-button:hover,.shot-button:focus-visible{background:var(--c3a3342);color:var(--cffffff)}
 @media (forced-colors:active){.shot-button::before{forced-color-adjust:none;background:ButtonText}}
 /* The dialog scrolls. An illustration can be taller than the window — a card page's
    right column with a card that has printings in four dozen sets is several thousand
    pixels — and without this the image simply runs off the bottom of the dialog with no
    way to reach the rest of it. The bottom padding is kept off the scroll so the caption
    ends flush, and the caption itself is outside the scroller so it stays put. */
-.shot-dialog{width:min(920px,92vw);max-height:88vh;overflow:auto;padding:14px 14px 10px;background:#1d1d23;color:#e8e4ee;border:1px solid #55505e;border-radius:8px}
+.shot-dialog{width:min(920px,92vw);max-height:88vh;overflow:auto;padding:14px 14px 10px;background:var(--c1d1d23);color:var(--ce8e4ee);border:1px solid var(--c55505e);border-radius:8px}
 .shot-dialog::backdrop{background:rgba(8,8,12,.72)}
 .shot-dialog-close{float:right;margin:0}
-.shot-dialog-close button{border:1px solid #6b6474;background:#24252b;color:#cfc8d8;border-radius:4px;font-size:16px;line-height:1;padding:4px 9px;cursor:pointer}
-.shot-dialog img{display:block;max-width:100%;height:auto;margin:10px auto 0;border:1px solid #3a3644;border-radius:6px;background:#191820}
+.shot-dialog-close button{border:1px solid var(--c6b6474);background:var(--c24252b);color:var(--ccfc8d8);border-radius:4px;font-size:16px;line-height:1;padding:4px 9px;cursor:pointer}
+.shot-dialog img{display:block;max-width:100%;height:auto;margin:10px auto 0;border:1px solid var(--c3a3644);border-radius:6px;background:var(--c191820)}
 /* The feature help has no picture. `[hidden]` is written out because the rule above is a
    `display` on the same element, and a rule that sets `display` beats the browser's own rule
    for the hidden attribute. */
 .shot-dialog img[hidden]{display:none}
-.shot-dialog p{margin:9px 0 0;color:#a49fb0;font-size:12px;line-height:1.45}
+.shot-dialog p{margin:9px 0 0;color:var(--ca49fb0);font-size:12px;line-height:1.45}
 /* The notes moved off the settings page and into here. A little more room than the caption and
    a rule above them, because they are read rather than glanced at: this is the only place the
    explanation of a section's rules now exists. */
-.shot-notes{margin:0 0 2px;padding-bottom:10px;border-bottom:1px solid #3a3644}
-.shot-notes p{margin:7px 0 0;color:#bdb6c2;font-size:13px;line-height:1.5}
+.shot-notes{margin:0 0 2px;padding-bottom:10px;border-bottom:1px solid var(--c3a3644)}
+.shot-notes p{margin:7px 0 0;color:var(--cbdb6c2);font-size:13px;line-height:1.5}
 /* Diagnostics: the deck modules' own report. Each line is a paragraph, so a long problem wraps
    rather than running off the card, and the state is the first line and the loudest. The
    technical details are quieter than the state on purpose — they are what a reader copies into
    a bug report, not what they came to read. */
-.diagnostic-report{font-size:13px;color:#cfc8d8}
+.diagnostic-report{font-size:13px;color:var(--ccfc8d8)}
 .diagnostic-report p{margin:0 0 8px}
 .diagnostic-report p:last-child{margin-bottom:0}
-.diagnostic-state{font-weight:600;color:#e9e5ee}
-.diagnostic-state-ok{color:#abdfb7}
-.diagnostic-state-error{color:#ffd76a}
-.diagnostic-where,.diagnostic-problem{color:#bdb6c2}
-.hint{font-size:12px;color:#bdb6c2;margin:12px 0 0}#status{color:#abdfb7;min-height:18px}
-.columns-header{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#bfb3c5;font-size:12px;margin:3px 0 7px}
+.diagnostic-state{font-weight:600;color:var(--ce9e5ee)}
+.diagnostic-state-ok{color:var(--cabdfb7)}
+.diagnostic-state-error{color:var(--cffd76a)}
+.diagnostic-where,.diagnostic-problem{color:var(--cbdb6c2)}
+.hint{font-size:12px;color:var(--cbdb6c2);margin:12px 0 0}#status{color:var(--cabdfb7);min-height:18px}
+.columns-header{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--cbfb3c5);font-size:12px;margin:3px 0 7px}
 #formatList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
-.format-item{display:flex;align-items:center;gap:6px;min-width:0;padding:7px 8px;background:#24252b;border:1px solid #58525e;border-radius:4px;cursor:grab}
-.format-item:active{cursor:grabbing}.format-item.dragging{opacity:.4}.format-item.drag-over{outline:2px solid #c9a4d5}
+.format-item{display:flex;align-items:center;gap:6px;min-width:0;padding:7px 8px;background:var(--c24252b);border:1px solid var(--c58525e);border-radius:4px;cursor:grab}
+.format-item:active{cursor:grabbing}.format-item.dragging{opacity:.4}.format-item.drag-over{outline:2px solid var(--cc9a4d5)}
 .format-item.is-hidden{opacity:.48}
-.format-item .handle{color:#bba9c2;font-size:15px;line-height:1}.format-item label{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.format-item:focus-visible{outline:2px solid #c9a4d5}
+.format-item .handle{color:var(--cbba9c2);font-size:15px;line-height:1}.format-item label{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.format-item:focus-visible{outline:2px solid var(--cc9a4d5)}
 @media(max-width:520px){.layout{padding:12px 9px}section{padding:13px}.hero{padding:18px 15px}h1{font-size:23px}#formatList{gap:4px}.format-item{font-size:12px;padding:5px 3px}.token-row{flex-wrap:wrap}.token-row input{flex-basis:100%}}

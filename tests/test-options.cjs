@@ -727,7 +727,8 @@ function modelLabelsTest() {
 
 function switchStyleTest() {
   console.log('options.css: checkboxes are drawn as switches');
-  const css = read('src/ui/options.css');
+  // The colours are variables since the light theme; the dark palette's values are read back into the rules.
+  const css = read('src/ui/options.css').replace(/var\(--c([0-9a-f]{6})\)/g, '#$1');
   assert(/input\[type=checkbox\]\s*\{[^}]*appearance:\s*none/.test(css), 'the native checkbox look is removed');
   assert(/input\[type=checkbox\]\s*\{[^}]*width:\s*40px[^}]*height:\s*22px/.test(css), 'the control is a pill of a fixed size');
   assert(/input\[type=checkbox\]\s*\{[^}]*background-image:\s*radial-gradient/.test(css),
@@ -2432,6 +2433,25 @@ async function tabsTest() {
     'and a remembered tab that no longer exists falls back to the first');
 }
 
+// The settings page wears the Scryfall theme setting: light when it says light, dark when it says dark.
+async function pageThemeTest() {
+  console.log('options.js: the page follows the theme setting');
+  const light = loadOptions({ darkTheme: 'light' });
+  await settle();
+  assertEqual(light.document.documentElement.dataset.theme, 'light', 'a stored light theme lights the page');
+  const select = light.document.getElementById('darkTheme');
+  select.value = 'dark';
+  fireEvent(select, 'change');
+  assertEqual(light.document.documentElement.dataset.theme, 'dark', 'and choosing dark darkens it at once');
+  const dark = loadOptions({ darkTheme: 'dark' });
+  await settle();
+  assertEqual(dark.document.documentElement.dataset.theme, 'dark', 'a stored dark theme keeps it dark');
+  const css = read('src/ui/options.css');
+  assert(/html\[data-theme="light"\]\{[^}]*--c211f28/.test(css), 'and the light palette is a block of variables in the stylesheet');
+  assert(!/#[0-9a-fA-F]{6}\b/.test(css.replace(/(:root|html\[data-theme="light"\])\{[^}]*\}/g, '')),
+    'with no colour written outside the two palettes, so no rule can stay dark in the light theme');
+}
+
 async function themeModeTest() {
   console.log('options.js: theme mode');
   // Installations from before the three-way choice stored a boolean, so the
@@ -3043,6 +3063,7 @@ async function deckDefaultsTest() {
     await themeModeTest();
     await lockedDependentsTest();
     await tabsTest();
+    await pageThemeTest();
     await languageTest();
     await attributeLanguageTest();
     await discoveredFormatsTest();

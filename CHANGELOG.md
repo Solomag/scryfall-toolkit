@@ -10,7 +10,7 @@ All releases: <https://github.com/Solomag/scryfall-toolkit/releases>
 
 ### 2.6.0 - language and theme in the header, and settings tabs that stayed empty
 
-The settings language and the Scryfall theme are no longer a tab of their own: they are two controls in the header, one click away from any tab, and the "General" tab is gone. They save and behave as before.
+The settings language and the Scryfall theme are no longer a tab of their own: they are two controls in the header, one click away from any tab, and the "General" tab is gone. They save and behave as before. The settings page also has a light version now: it follows the Scryfall theme setting, and the system theme when that is set to follow the system.
 
 Fixed: a tab on the settings page sometimes showed nothing under its name until the page was reloaded. Clicking a tab opened its panel and a second handler shut it again.
 

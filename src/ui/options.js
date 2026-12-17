@@ -538,6 +538,17 @@ chrome.storage.local.get(defaults, values => {
   const darkTheme = document.getElementById('darkTheme');
   const storedTheme = values.darkTheme === true ? 'dark' : values.darkTheme === false ? 'light' : values.darkTheme;
   darkTheme.value = ['auto', 'light', 'dark'].includes(storedTheme) ? storedTheme : 'auto';
+  // This page wears the same theme: light when the setting says light, or says auto while the
+  // system is light. The page's own colours are variables, and the light palette is one block of
+  // them under data-theme="light" in options.css.
+  const systemLight = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  const applyPageTheme = () => {
+    const light = darkTheme.value === 'light' || (darkTheme.value === 'auto' && Boolean(systemLight && systemLight.matches));
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  };
+  applyPageTheme();
+  if (systemLight && systemLight.addEventListener) systemLight.addEventListener('change', applyPageTheme);
+  darkTheme.addEventListener('change', applyPageTheme);
   darkTheme.addEventListener('change', () => {
     chrome.storage.local.set({ darkTheme: darkTheme.value }, () => { status.textContent = t('Сохранено'); });
   });
