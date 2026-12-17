@@ -1121,7 +1121,8 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
 
   // ---- the feature rows and their panels -------------------------------------------
   //
-  // One rule for every disclosure on the page: the button carries `aria-controls` and
+  // One rule for every disclosure on the page (the tabs name their panels the same way but are not
+  // disclosures; the tab script above owns them): the button carries `aria-controls` and
   // `aria-expanded`, and the panel is the element it names. Nothing here writes to storage,
   // which is the whole of "opening a panel changes nothing": the settings inside it were saved
   // when they were last edited and they keep working while the panel is shut.
@@ -1129,7 +1130,7 @@ for (const group of FILTERS.PRICE_GROUP_NAMES) {
   // `aria-expanded` is on the button rather than on the panel because that is what a screen
   // reader reads out when the button is reached — "Настроить, collapsed" — and a state a
   // reader cannot hear is a state that does not exist for them.
-  document.querySelectorAll('button[aria-controls]').forEach(button => {
+  document.querySelectorAll('button[aria-controls]:not([role="tab"])').forEach(button => {
     const panel = document.getElementById(button.getAttribute('aria-controls'));
     if (!panel) {
       console.error('no panel named ' + button.getAttribute('aria-controls') + '; the button will do nothing');

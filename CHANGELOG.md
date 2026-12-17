@@ -8,6 +8,10 @@ All releases: <https://github.com/Solomag/scryfall-toolkit/releases>
 
 ---
 
+### 2.5.1 - settings tabs that stayed empty
+
+On the settings page a tab sometimes showed nothing under its name until the page was reloaded. Clicking a tab opened its panel and a second handler shut it again; the tabs are now left to the tab script alone.
+
 ### 2.5.0 - the deck editor tools become a module, and a new settings page
 
 **Deck editor module.** Clean Up and sorting, the Scryfall search and the EDHREC suggestions inside Scryfall's deck editor are now one optional module, with its own switch on its own tab of the settings. It is off for new installs, and while it is off none of its code is loaded into Scryfall. If you are updating, nothing changes for you: the module is on if you used any of the three tools, and off if you had turned them all off.

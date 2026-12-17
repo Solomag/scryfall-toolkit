@@ -2400,6 +2400,16 @@ async function tabsTest() {
   document.getElementById('tabbtn-deck-editor').click();
   assertEqual(shown(), ['deck-editor'], 'a click opens its panel and hides the others');
   assertEqual(page.window.localStorage.getItem('stkOptionsTab'), 'deck-editor', 'and it is remembered');
+  // The tab buttons name their panel with aria-controls, as the feature rows' disclosure buttons do,
+  // and the disclosure rule once took them too: each click then flipped the panel a second time, so
+  // a tab opened its panel and shut it again, and the page showed nothing until it was reloaded.
+  for (const name of ['visibility', 'legality', 'visibility', 'visibility']) {
+    document.getElementById('tabbtn-' + name).click();
+    assertEqual(shown(), [name], 'a click on "' + name + '" leaves its panel shown, however often it is clicked');
+    assertEqual(document.getElementById('tabbtn-' + name).hasAttribute('aria-expanded'), false,
+      'and the tab is not a disclosure button');
+  }
+  document.getElementById('tabbtn-deck-editor').click();
   const keyOn = keyDown;
   keyOn(document.getElementById('tabbtn-deck-editor'), 'ArrowDown');
   assertEqual(shown(), ['collection'], 'the arrow moves to the next tab');
