@@ -8,6 +8,12 @@ All releases: <https://github.com/Solomag/scryfall-toolkit/releases>
 
 ---
 
+### 2.6.0 - language and theme in the header, and settings tabs that stayed empty
+
+The settings language and the Scryfall theme are no longer a tab of their own: they are two controls in the header, one click away from any tab, and the "General" tab is gone. They save and behave as before. The settings page also has a light version now: it follows the Scryfall theme setting, and the system theme when that is set to follow the system.
+
+Fixed: a tab on the settings page sometimes showed nothing under its name until the page was reloaded. Clicking a tab opened its panel and a second handler shut it again.
+
 ### 2.5.0 - the deck editor tools become a module, and a new settings page
 
 **Deck editor module.** Clean Up and sorting, the Scryfall search and the EDHREC suggestions inside Scryfall's deck editor are now one optional module, with its own switch on its own tab of the settings. It is off for new installs, and while it is off none of its code is loaded into Scryfall. If you are updating, nothing changes for you: the module is on if you used any of the three tools, and off if you had turned them all off.

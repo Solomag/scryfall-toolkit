@@ -727,7 +727,8 @@ function modelLabelsTest() {
 
 function switchStyleTest() {
   console.log('options.css: checkboxes are drawn as switches');
-  const css = read('src/ui/options.css');
+  // The colours are variables since the light theme; the dark palette's values are read back into the rules.
+  const css = read('src/ui/options.css').replace(/var\(--c([0-9a-f]{6})\)/g, '#$1');
   assert(/input\[type=checkbox\]\s*\{[^}]*appearance:\s*none/.test(css), 'the native checkbox look is removed');
   assert(/input\[type=checkbox\]\s*\{[^}]*width:\s*40px[^}]*height:\s*22px/.test(css), 'the control is a pill of a fixed size');
   assert(/input\[type=checkbox\]\s*\{[^}]*background-image:\s*radial-gradient/.test(css),
@@ -909,14 +910,14 @@ function sectionOrderTest() {
   console.log('options.html: section order and grouping');
   const html = read('src/ui/options.html');
   const headings = [...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
-  assertEqual(headings, ['Общее', 'Теги', 'CardClip', 'Дополнительная информация', 'Поиск', 'Видимость',
+  assertEqual(headings, ['Теги', 'CardClip', 'Дополнительная информация', 'Поиск', 'Видимость',
     'Легальность', 'Страница колоды', 'Редактор колод', 'Диагностика', 'Коллекция', 'Авторы и сторонние проекты'],
     'sections follow the tabs they are in: the card page\'s three together, the deck page apart from ' +
     'the deck editor, and diagnostics with the editor modules it reports on');
   // Each tab is a panel named by its button, and every section is in exactly one of them.
   const tabNames = [...html.matchAll(/<button[^>]*id="tabbtn-([a-z-]+)"[^>]*aria-controls="tab-([a-z-]+)"/g)];
   assertEqual(tabNames.map(match => match[1]),
-    ['general', 'card', 'search', 'visibility', 'legality', 'decks', 'deck-editor', 'collection', 'about'],
+    ['card', 'search', 'visibility', 'legality', 'decks', 'deck-editor', 'collection', 'about'],
     'the tabs, in the order the list shows them');
   assert(tabNames.every(match => match[1] === match[2]), 'and each button names its own panel');
   const panels = [...html.matchAll(/<div class="tab-panel" id="tab-([a-z-]+)" role="tabpanel" aria-labelledby="tabbtn-([a-z-]+)"/g)];
@@ -927,9 +928,9 @@ function sectionOrderTest() {
     const open = html.lastIndexOf('<div class="tab-panel" id="tab-', at);
     return open < 0 ? null : /id="tab-([a-z-]+)"/.exec(html.slice(open, open + 60))[1];
   };
-  assertEqual(['generalGroup', 'tagsGroup', 'cardclipGroup', 'additionalSection', 'searchGroup', 'visibilityGroup',
+  assertEqual(['tagsGroup', 'cardclipGroup', 'additionalSection', 'searchGroup', 'visibilityGroup',
     'legalityGroup', 'deckbuilderGroup', 'deckEditorGroup', 'diagnosticsGroup', 'collectionGroup'].map(tabOf),
-  ['general', 'card', 'card', 'card', 'search', 'visibility', 'legality', 'decks', 'deck-editor', 'deck-editor', 'collection'],
+  ['card', 'card', 'card', 'search', 'visibility', 'legality', 'decks', 'deck-editor', 'deck-editor', 'collection'],
   'every section sits in the tab the reader looks for it in');
   // The installed extension has to say out loud what it is not, and where the
   // full notices are, because a reviewer reads the settings page and not the repo.
@@ -963,8 +964,11 @@ function sectionOrderTest() {
     const headings = [...html.slice(0, at).matchAll(/<h2>([^<]+)<\/h2>/g)];
     return headings.length ? headings[headings.length - 1][1] : null;
   };
-  assertEqual(sectionOf('settingsLanguage'), 'Общее', 'the settings language sits in Общее');
-  assertEqual(sectionOf('darkTheme'), 'Общее', 'the theme selector sits in Общее');
+  // The language and the theme are in the header, over every tab, and not in a tab of their own.
+  for (const id of ['settingsLanguage', 'darkTheme']) {
+    const at = html.indexOf('id="' + id + '"');
+    assert(at > html.indexOf('<header class="hero">') && at < html.indexOf('</header>'), id + ' sits in the header, visible from every tab');
+  }
   assertEqual(sectionOf('tags'), 'Теги', 'card page tags got their own category');
   assertEqual(sectionOf('cardTags'), 'Теги', 'the tag kinds stay with the tag switch');
   assertEqual(sectionOf('taggerSearchLinks'), 'Теги', 'the Tagger link on search results stays in Tags');
@@ -2392,22 +2396,32 @@ async function tabsTest() {
   const panel = name => document.getElementById('tab-' + name);
   const shown = () => tabs.filter(tab => !panel(tab.id.slice(7)).hidden).map(tab => tab.id.slice(7));
   assertEqual(document.getElementById('tabs').hidden, false, 'the script shows the list');
-  assertEqual(shown(), ['general'], 'and opens on the first tab when nothing says otherwise');
+  assertEqual(shown(), ['card'], 'and opens on the first tab when nothing says otherwise');
   assertEqual(tabs.map(tab => tab.getAttribute('aria-selected')).filter(v => v === 'true').length, 1,
     'one tab is selected');
-  assertEqual(tabs.filter(tab => tab.getAttribute('tabindex') === '0').map(tab => tab.id), ['tabbtn-general'],
+  assertEqual(tabs.filter(tab => tab.getAttribute('tabindex') === '0').map(tab => tab.id), ['tabbtn-card'],
     'and only it is in the Tab order, the rest are reached with the arrows');
   document.getElementById('tabbtn-deck-editor').click();
   assertEqual(shown(), ['deck-editor'], 'a click opens its panel and hides the others');
   assertEqual(page.window.localStorage.getItem('stkOptionsTab'), 'deck-editor', 'and it is remembered');
+  // The tab buttons name their panel with aria-controls, as the feature rows' disclosure buttons do,
+  // and the disclosure rule once took them too: each click then flipped the panel a second time, so
+  // a tab opened its panel and shut it again, and the page showed nothing until it was reloaded.
+  for (const name of ['visibility', 'legality', 'visibility', 'visibility']) {
+    document.getElementById('tabbtn-' + name).click();
+    assertEqual(shown(), [name], 'a click on "' + name + '" leaves its panel shown, however often it is clicked');
+    assertEqual(document.getElementById('tabbtn-' + name).hasAttribute('aria-expanded'), false,
+      'and the tab is not a disclosure button');
+  }
+  document.getElementById('tabbtn-deck-editor').click();
   const keyOn = keyDown;
   keyOn(document.getElementById('tabbtn-deck-editor'), 'ArrowDown');
   assertEqual(shown(), ['collection'], 'the arrow moves to the next tab');
   keyOn(document.getElementById('tabbtn-collection'), 'End');
   assertEqual(shown(), ['about'], 'End goes to the last');
   keyOn(document.getElementById('tabbtn-about'), 'ArrowDown');
-  assertEqual(shown(), ['general'], 'and past the last, the arrow wraps to the first');
-  keyOn(document.getElementById('tabbtn-general'), 'ArrowUp');
+  assertEqual(shown(), ['card'], 'and past the last, the arrow wraps to the first');
+  keyOn(document.getElementById('tabbtn-card'), 'ArrowUp');
   assertEqual(shown(), ['about'], 'and back');
 
   const again = loadOptions({}, { localStorage: { stkOptionsTab: 'search' } });
@@ -2415,8 +2429,27 @@ async function tabsTest() {
   assertEqual(again.document.getElementById('tab-search').hidden, false, 'the next visit opens on the tab left open');
   const unknown = loadOptions({}, { localStorage: { stkOptionsTab: 'gone' } });
   await settle();
-  assertEqual(unknown.document.getElementById('tab-general').hidden, false,
+  assertEqual(unknown.document.getElementById('tab-card').hidden, false,
     'and a remembered tab that no longer exists falls back to the first');
+}
+
+// The settings page wears the Scryfall theme setting: light when it says light, dark when it says dark.
+async function pageThemeTest() {
+  console.log('options.js: the page follows the theme setting');
+  const light = loadOptions({ darkTheme: 'light' });
+  await settle();
+  assertEqual(light.document.documentElement.dataset.theme, 'light', 'a stored light theme lights the page');
+  const select = light.document.getElementById('darkTheme');
+  select.value = 'dark';
+  fireEvent(select, 'change');
+  assertEqual(light.document.documentElement.dataset.theme, 'dark', 'and choosing dark darkens it at once');
+  const dark = loadOptions({ darkTheme: 'dark' });
+  await settle();
+  assertEqual(dark.document.documentElement.dataset.theme, 'dark', 'a stored dark theme keeps it dark');
+  const css = read('src/ui/options.css');
+  assert(/html\[data-theme="light"\]\{[^}]*--c211f28/.test(css), 'and the light palette is a block of variables in the stylesheet');
+  assert(!/#[0-9a-fA-F]{6}\b/.test(css.replace(/(:root|html\[data-theme="light"\][^{]*)\{[^}]*\}/g, '')),
+    'with no colour written outside the two palettes and the light theme own rules, so no rule can stay dark in the light theme');
 }
 
 async function themeModeTest() {
@@ -3030,6 +3063,7 @@ async function deckDefaultsTest() {
     await themeModeTest();
     await lockedDependentsTest();
     await tabsTest();
+    await pageThemeTest();
     await languageTest();
     await attributeLanguageTest();
     await discoveredFormatsTest();

@@ -11,7 +11,16 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scryfall Toolkit</title><link rel="stylesheet" href="options.css"></head>
-<body><header class="hero"><h1>Scryfall Toolkit</h1><p>Настройки расширения для Scryfall</p></header>
+<body><header class="hero"><div class="hero-title"><h1>Scryfall Toolkit</h1><p>Настройки расширения для Scryfall</p></div>
+<!-- The language of this page and the Scryfall theme are not a tab: they apply to everything, so they
+     stay in the header, one click from any tab. -->
+<div class="hero-tools">
+<label class="hero-field" for="settingsLanguage"><span>Язык настроек</span>
+<select id="settingsLanguage"><option value="auto">Как в браузере</option><option value="ru">Русский</option><option value="en">Английский</option></select></label>
+<span class="hero-field"><span class="field-head"><label for="darkTheme">Тема Scryfall и Tagger</label>
+<button type="button" class="feature-help" data-help="darkTheme" aria-haspopup="dialog" title="Что это">?</button></span>
+<select id="darkTheme"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></span>
+</div></header>
 <!-- Tabs: the page used to be one column of ten sections, 3800 pixels long, and the setting a
      reader came for was always somewhere below the fold. Each tab is one or a few sections that
      belong together; the tab list is drawn as a column beside them on a wide window and as a
@@ -23,7 +32,6 @@
      inside a group (the platforms table, the price kinds, the shops), never for a feature. -->
 <div class="layout">
 <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы настроек" hidden>
-<button type="button" role="tab" id="tabbtn-general" aria-controls="tab-general">Общее</button>
 <button type="button" role="tab" id="tabbtn-card" aria-controls="tab-card">Страница карты</button>
 <button type="button" role="tab" id="tabbtn-search" aria-controls="tab-search">Поиск</button>
 <button type="button" role="tab" id="tabbtn-visibility" aria-controls="tab-visibility">Цены и платформы</button>
@@ -34,15 +42,6 @@
 <button type="button" role="tab" id="tabbtn-about" aria-controls="tab-about">О расширении</button>
 </nav>
 <main>
-<div class="tab-panel" id="tab-general" role="tabpanel" aria-labelledby="tabbtn-general">
-<section id="generalGroup"><h2>Общее</h2>
-<label for="settingsLanguage">Язык настроек</label>
-<select id="settingsLanguage"><option value="auto">Как в браузере</option><option value="ru">Русский</option><option value="en">Английский</option></select>
-<div class="field-head"><label for="darkTheme">Тема Scryfall и Tagger</label>
-<button type="button" class="feature-help" data-help="darkTheme" aria-haspopup="dialog" title="Что это">?</button></div>
-<select id="darkTheme"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
-</section>
-</div>
 <div class="tab-panel" id="tab-card" role="tabpanel" aria-labelledby="tabbtn-card">
 <section id="tagsGroup"><div class="section-head"><h2>Теги</h2>
 <button type="button" class="shot-button" data-shot="tags" aria-haspopup="dialog" title="Показать, как это выглядит">Пример</button></div>
