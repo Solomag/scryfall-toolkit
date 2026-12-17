@@ -12,7 +12,7 @@
    root when the setting is light, or auto while the system is light. Every colour below is a
    variable so the light palette is one block rather than a second copy of the rules. */
 :root{--knob-off:#c8c1d0;--knob-on:#fff;--c191820:#191820;--c1d1d23:#1d1d23;--c211f28:#211f28;--c232229:#232229;--c24242a:#24242a;--c24252b:#24252b;--c292434:#292434;--c2d2c34:#2d2c34;--c3a3342:#3a3342;--c3a3644:#3a3644;--c3b3642:#3b3642;--c3d3346:#3d3346;--c3d3846:#3d3846;--c473b50:#473b50;--c484250:#484250;--c4d4656:#4d4656;--c514858:#514858;--c55505e:#55505e;--c583b59:#583b59;--c58525e:#58525e;--c5d4b68:#5d4b68;--c655968:#655968;--c6a6070:#6a6070;--c6b6474:#6b6474;--c7b5c8c:#7b5c8c;--c88758d:#88758d;--c8b7194:#8b7194;--ca49fb0:#a49fb0;--ca98cbb:#a98cbb;--caa85b5:#aa85b5;--cabdfb7:#abdfb7;--cb9b2c4:#b9b2c4;--cbba9c2:#bba9c2;--cbdb6c2:#bdb6c2;--cbfb3c5:#bfb3c5;--cc6a8d8:#c6a8d8;--cc8c1d0:#c8c1d0;--cc9a4d5:#c9a4d5;--ccfc8d8:#cfc8d8;--cd7c8d8:#d7c8d8;--ce4c7ea:#e4c7ea;--ce8e4ee:#e8e4ee;--ce9e5ee:#e9e5ee;--cf0d5f3:#f0d5f3;--cf1e8f3:#f1e8f3;--cffd76a:#ffd76a;--cffffff:#ffffff;}
-html[data-theme="light"]{color-scheme:light;--knob-off:#ffffff;--knob-on:#ffffff;--c191820:#d7d6e0;--c1d1d23:#d4d4db;--c211f28:#ece8f1;--c232229:#cfced6;--c24242a:#cdcdd4;--c24252b:#ccced5;--c292434:#c9c3d6;--c2d2c34:#ffffff;--c3a3342:#beb7c7;--c3a3644:#b9b5c4;--c3b3642:#bdb7c4;--c3d3346:#beb3c7;--c3d3846:#b9b3c2;--c473b50:#b6aac0;--c484250:#b1aab9;--c4d4656:#aca5b5;--c514858:#aca3b4;--c55505e:#a39dac;--c583b59:#c0a1c1;--c58525e:#a49eaa;--c5d4b68:#a693b1;--c655968:#a194a4;--c6a6070:#978d9d;--c6b6474:#90899a;--c7b5c8c:#9172a2;--c88758d:#85728a;--c8b7194:#856b8e;--ca49fb0:#544f60;--ca98cbb:#614473;--caa85b5:#6f4a7a;--cabdfb7:#20542c;--cb9b2c4:#423b4d;--cbba9c2:#4f3d56;--cbdb6c2:#443d49;--cbfb3c5:#463a4c;--cc6a8d8:#452757;--cc8c1d0:#362f3e;--cc9a4d5:#4f2a5b;--ccfc8d8:#2e2737;--cd7c8d8:#362737;--ce4c7ea:#321538;--ce8e4ee:#15111b;--ce9e5ee:#15111a;--cf0d5f3:#270c2a;--cf1e8f3:#150c17;--cffd76a:#956d00;--cffffff:#000000;}
+html[data-theme="light"]{color-scheme:light;--knob-off:#ffffff;--knob-on:#ffffff;--c191820:#d7d6e0;--c1d1d23:#d4d4db;--c211f28:#f5f6f7;--c232229:#cfced6;--c24242a:#cdcdd4;--c24252b:#ccced5;--c292434:#c9c3d6;--c2d2c34:#ffffff;--c3a3342:#beb7c7;--c3a3644:#b9b5c4;--c3b3642:#bdb7c4;--c3d3346:#beb3c7;--c3d3846:#b9b3c2;--c473b50:#b6aac0;--c484250:#b1aab9;--c4d4656:#aca5b5;--c514858:#aca3b4;--c55505e:#a39dac;--c583b59:#c0a1c1;--c58525e:#a49eaa;--c5d4b68:#a693b1;--c655968:#a194a4;--c6a6070:#978d9d;--c6b6474:#90899a;--c7b5c8c:#9172a2;--c88758d:#85728a;--c8b7194:#856b8e;--ca49fb0:#544f60;--ca98cbb:#614473;--caa85b5:#6f4a7a;--cabdfb7:#20542c;--cb9b2c4:#423b4d;--cbba9c2:#4f3d56;--cbdb6c2:#443d49;--cbfb3c5:#463a4c;--cc6a8d8:#452757;--cc8c1d0:#362f3e;--cc9a4d5:#4f2a5b;--ccfc8d8:#2e2737;--cd7c8d8:#362737;--ce4c7ea:#321538;--ce8e4ee:#15111b;--ce9e5ee:#323232;--cf0d5f3:#270c2a;--cf1e8f3:#150c17;--cffd76a:#956d00;--cffffff:#000000;}
 *{box-sizing:border-box}
 body{font:14px/1.5 system-ui,sans-serif;margin:0;min-width:340px;background:var(--c211f28);color:var(--ce9e5ee)}
 .hero{padding:22px max(18px,calc((100% - 1060px)/2));background:linear-gradient(115deg,var(--c292434),var(--c583b59));border-bottom:2px solid var(--c8b7194)}
@@ -161,7 +161,7 @@ input[type=checkbox].stk-check:checked{
 }
 input[type=checkbox].stk-check:checked::after{
   content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;
-  border:solid var(--cffffff);border-width:0 2px 2px 0;transform:rotate(43deg);
+  border:solid var(--knob-on);border-width:0 2px 2px 0;transform:rotate(43deg);
 }
 /* Focus is never removed. A twelve-box table is exactly where a keyboard user needs to see
    which box they are on, and the outline is the only thing that says it. */
@@ -349,3 +349,9 @@ button{background:var(--c473b50);color:var(--cf1e8f3);border:1px solid var(--c88
 .format-item .handle{color:var(--cbba9c2);font-size:15px;line-height:1}.format-item label{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .format-item:focus-visible{outline:2px solid var(--cc9a4d5)}
 @media(max-width:520px){.layout{padding:12px 9px}section{padding:13px}.hero{padding:18px 15px}h1{font-size:23px}#formatList{gap:4px}.format-item{font-size:12px;padding:5px 3px}.token-row{flex-wrap:wrap}.token-row input{flex-basis:100%}}
+/* The light page borrows Scryfall's own light look: the header stays the dark purple it has on
+   scryfall.com, with light type, over a near-white page of white cards. */
+html[data-theme="light"] .hero{background:linear-gradient(115deg,#2b253a,#3d3350);border-bottom-color:#514858}
+html[data-theme="light"] .hero h1{color:#fff}
+html[data-theme="light"] .hero p,html[data-theme="light"] .hero-field{color:#d7c8d8}
+html[data-theme="light"] .hero .feature-help{color:#e9e5ee;border-color:#8b7194;background:transparent}

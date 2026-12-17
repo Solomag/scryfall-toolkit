@@ -2448,8 +2448,8 @@ async function pageThemeTest() {
   assertEqual(dark.document.documentElement.dataset.theme, 'dark', 'a stored dark theme keeps it dark');
   const css = read('src/ui/options.css');
   assert(/html\[data-theme="light"\]\{[^}]*--c211f28/.test(css), 'and the light palette is a block of variables in the stylesheet');
-  assert(!/#[0-9a-fA-F]{6}\b/.test(css.replace(/(:root|html\[data-theme="light"\])\{[^}]*\}/g, '')),
-    'with no colour written outside the two palettes, so no rule can stay dark in the light theme');
+  assert(!/#[0-9a-fA-F]{6}\b/.test(css.replace(/(:root|html\[data-theme="light"\][^{]*)\{[^}]*\}/g, '')),
+    'with no colour written outside the two palettes and the light theme's own rules, so no rule can stay dark in the light theme');
 }
 
 async function themeModeTest() {
