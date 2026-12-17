@@ -8,9 +8,11 @@ All releases: <https://github.com/Solomag/scryfall-toolkit/releases>
 
 ---
 
-### 2.5.1 - settings tabs that stayed empty
+### 2.6.0 - language and theme in the header, and settings tabs that stayed empty
 
-On the settings page a tab sometimes showed nothing under its name until the page was reloaded. Clicking a tab opened its panel and a second handler shut it again; the tabs are now left to the tab script alone.
+The settings language and the Scryfall theme are no longer a tab of their own: they are two controls in the header, one click away from any tab, and the "General" tab is gone. They save and behave as before.
+
+Fixed: a tab on the settings page sometimes showed nothing under its name until the page was reloaded. Clicking a tab opened its panel and a second handler shut it again.
 
 ### 2.5.0 - the deck editor tools become a module, and a new settings page
 
